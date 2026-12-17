@@ -1,4 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{ "path": "/api/keepalive", "schedule": "17 6 * * *" }]
+  "crons": [{ "path": "/api/keepalive", "schedule": "17 6 * * *" }],
+  "functions": {
+    "app/api/extract/route.ts": { "maxDuration": 60 },
+    "app/api/chat/route.ts": { "maxDuration": 60 }
+  }
 }
