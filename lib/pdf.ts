@@ -34,7 +34,8 @@ export function looksScanned(pageTexts: string[]): boolean {
   return chars / pageTexts.length < MIN_CHARS_PER_PAGE;
 }
 
-export async function extractPdfText(file: File): Promise<string> {
+/** Reads the text and the page count. */
+export async function readPdf(file: File): Promise<{ text: string; pages: number }> {
   if (typeof window === "undefined") throw new PdfError("PDF reading runs in the browser only.", "server");
   if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) throw new PdfError("Please choose a PDF file.", "not_pdf");
   if (file.size > MAX_PDF_BYTES) throw new PdfError(`This PDF is larger than ${MAX_PDF_BYTES / 1024 / 1024} MB.`, "too_big");
@@ -59,8 +60,12 @@ export async function extractPdfText(file: File): Promise<string> {
       pages.push(itemsToText(content.items as { str?: string; hasEOL?: boolean }[]));
     }
     if (looksScanned(pages)) throw new PdfError(SCANNED_MESSAGE, "scanned");
-    return pages.join("\n\n");
+    return { text: pages.join("\n\n"), pages: pages.length };
   } finally {
     void task.destroy();
   }
+}
+
+export async function extractPdfText(file: File): Promise<string> {
+  return (await readPdf(file)).text;
 }

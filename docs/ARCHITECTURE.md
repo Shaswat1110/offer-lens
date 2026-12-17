@@ -66,6 +66,25 @@ Colour key: orange = AI step, blue = plain code, green = human checkpoint, grey 
 | Brief, lawyer questions | **AI** drafts the text | Starts from the confirmed terms and the founder's priorities. |
 | `.ics` reminder file | Code | A fixed file format. No AI needed. |
 
+## Attached files
+
+`lib/files/readFile.ts` is the one entry point. It picks a reader by file name and reads **in the browser**; the file is never uploaded. Parsers load lazily (dynamic import), so the first page stays light.
+
+| Type | Reader |
+|---|---|
+| PDF | pdf.js (`lib/pdf.ts`) |
+| .docx | `mammoth` (BSD-2-Clause) |
+| .xlsx | `read-excel-file` (MIT). The `xlsx` npm package is not used: it is unmaintained and has known vulnerabilities. Old `.xls` is refused with a plain message. |
+| CSV, TXT, MD, JSON, RTF | small readers in `lib/files/parsers.ts` |
+
+Limits: 10 MB per file, text cut to 16,000 characters, spreadsheets cut to 5 sheets, 200 rows and 30 columns. Errors are plain (password protected, empty, damaged, unsupported, too big, scanned image).
+
+How an attachment is used:
+- At the input step, a file that `offerDetect` reads as an offer fills the box, like pasted text. The founder still presses Send.
+- Any other file, and every file at a later step (including paused checkpoints), is **context for a question only**. It goes in `attachment` on `POST /api/chat`. It cannot change the step, the terms or a checkpoint.
+- The server validates it (shape, kind, 16,000 character input limit, 6,000 characters kept), removes personal data, drops lines that give orders to an AI, and puts it in the system prompt inside `<attached_file>` as untrusted DATA.
+- The saved chat keeps the file name, kind, size and a clipped text. Only the 3 newest attachments keep their text.
+
 ## Data flow
 
 1. **Input.** The founder pastes text, clicks "Try a sample", or uploads a PDF. PDF text is read in the browser.

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import type { Message } from "@/lib/flow/types";
+import { FileChip } from "./Attach";
 import { RichText } from "./RichText";
 import { Toggle } from "./ui";
 
@@ -32,6 +33,7 @@ export function MessageBubble({ message, stream, startOpen, children }: Props) {
   return (
     <div className={`ol-enter flex ${mine ? "justify-end" : "justify-start"}`}>
       <div className={`max-w-[92%] space-y-2 ${mine ? "rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-sm text-white" : "w-full text-sm text-ink-2"}`}>
+        {message.attachment && <FileChip file={message.attachment} tone="dark" />}
         <div>
           <StreamText text={message.text} stream={stream} />
         </div>

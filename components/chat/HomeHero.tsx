@@ -1,10 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { adapters } from "@/lib/flow/adapters";
+import { useEffect, useState } from "react";
 import { createState, reduce } from "@/lib/flow/machine";
 import { looksLikeOffer } from "@/lib/chat/offerDetect";
-import type { ChatTurn } from "@/lib/chat/chatClient";
+import { SEND_ATTACHMENT_CHARS, type ChatTurn } from "@/lib/chat/chatClient";
+import type { FileAttachment } from "@/lib/flow/types";
 import { SAMPLE_TERM_SHEET } from "@/lib/flow/sample";
 import type { InputKind } from "@/lib/flow/types";
 import { getOfferStore } from "@/lib/storage";
@@ -14,6 +14,7 @@ import { HeroChart } from "./HeroChart";
 import { Reveal, RevealWords } from "./Reveal";
 import { PaperFolds } from "./PaperFolds";
 import { PreferenceChips } from "./PreferenceChips";
+import { AttachButton, FileChip, useFileDrop, useFileReader, type Picked } from "./Attach";
 import { MessageBubble } from "./MessageBubble";
 import { Button } from "./ui";
 import { useSmallTalk } from "./useSmallTalk";
@@ -32,6 +33,8 @@ const TRUST = [
   { title: "Nothing is ever sent to investors", d: "M4 12 20 5l-4 15-4-6-8-2zM12 14l8-9", tile: "bg-warn-soft text-warn", card: "from-surface to-warn-soft/60" },
 ];
 
+const DEFAULT_FILE_QUESTION = "What should I know about this file for my fundraising?";
+
 const delay = (i: number) => ({ animationDelay: `${i * 80}ms` });
 
 export function HomeHero() {
@@ -39,51 +42,58 @@ export function HomeHero() {
   const [text, setText] = useState("");
   const [kind, setKind] = useState<InputKind>("paste");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   /** Small talk before an offer. Saved with the offer when it is sent. */
-  const [turns, setTurns] = useState<{ q: string; a: string; at: string }[]>([]);
+  const [turns, setTurns] = useState<{ q: string; a: string; at: string; file?: FileAttachment }[]>([]);
+  /** A file that is not an offer. It goes with the next question as context. */
+  const [pending, setPending] = useState<Picked | null>(null);
+  const [hint, setHint] = useState<string | null>(null);
   const talk = useSmallTalk();
   // The page stays mounted when you come back with the browser back button, so clear the sending state.
   useEffect(() => {
     const t = setTimeout(() => setBusy(false), 0);
     return () => clearTimeout(t);
   }, []);
-  const file = useRef<HTMLInputElement>(null);
+  const reader = useFileReader((f) => {
+    setHint(null);
+    if (looksLikeOffer(f.text)) {
+      // An offer file fills the box, like pasted text.
+      setText(f.text);
+      setKind(f.kind === "pdf" ? "pdf" : "paste");
+      setPending(null);
+      setHint(`Read the offer from ${f.name}. Press Send to start.`);
+    } else setPending(f);
+  });
+  const drop = useFileDrop((f) => void reader.pick(f), busy || talk.busy);
 
   async function start(body: string, k: InputKind) {
     if (talk.busy) return;
-    if (k === "paste" && !looksLikeOffer(body)) {
+    if (k === "paste" && (!looksLikeOffer(body) || (pending && !body.trim()))) {
       // Not an offer: talk to the assistant, keep the box open for the offer.
-      const q = body.trim();
+      const q = body.trim() || DEFAULT_FILE_QUESTION;
+      const sent = pending;
+      const file = sent ?? [...turns].reverse().find((t) => t.file?.text)?.file ?? null;
       const history: ChatTurn[] = turns.flatMap((t) => [{ role: "user" as const, content: t.q }, { role: "assistant" as const, content: t.a }]);
       setText("");
-      const a = await talk.ask(q, history);
-      if (a) setTurns((x) => [...x, { q, a, at: new Date().toISOString() }]);
-      else setText(q);
+      setPending(null);
+      setHint(null);
+      const a = await talk.ask(q, history, undefined, file ? { name: file.name, kind: file.kind, text: file.text.slice(0, SEND_ATTACHMENT_CHARS) } : null);
+      if (a) setTurns((x) => [...x, { q, a, at: new Date().toISOString(), ...(sent ? { file: { ...sent, text: sent.text.slice(0, SEND_ATTACHMENT_CHARS) } } : {}) }]);
+      else {
+        setText(body.trim());
+        setPending(sent);
+      }
       return;
     }
     setBusy(true);
     const id = crypto.randomUUID();
     const at = new Date().toISOString();
     let s = createState(id, at);
-    for (const t of turns) s = reduce(s, { type: "CHAT_TURN", question: t.q, answer: t.a, at: t.at });
+    for (const t of turns) s = reduce(s, { type: "CHAT_TURN", question: t.q, answer: t.a, attachment: t.file, at: t.at });
     await getOfferStore().save(reduce(s, { type: "SUBMIT", text: body, kind: k, at }));
     router.push(`/chat/${id}`);
   }
 
-  async function onFile(f: File | undefined) {
-    if (!f) return;
-    setError(null);
-    try {
-      setText(await adapters.readPdf(f));
-      setKind("pdf");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not read that file.");
-    }
-    if (file.current) file.current.value = "";
-  }
-
-  const empty = !text.trim();
+  const empty = !text.trim() && !pending;
   return (
     <div className="flex flex-1 flex-col">
       {/* 1. Hero: paper, contour lines, folded shapes behind the chat box */}
@@ -105,7 +115,7 @@ export function HomeHero() {
               <div role="log" aria-label="Chat" aria-live="polite" className="relative mb-3 max-h-80 space-y-3 overflow-y-auto rounded-xl border border-line bg-surface/90 p-4 text-left">
                 {turns.map((t, i) => (
                   <div key={t.at + i} className="space-y-3">
-                    <MessageBubble message={{ id: `q${i}`, role: "user", text: t.q, at: t.at }} stream={false} startOpen={false} />
+                    <MessageBubble message={{ id: `q${i}`, role: "user", text: t.q, attachment: t.file, at: t.at }} stream={false} startOpen={false} />
                     <MessageBubble message={{ id: `a${i}`, role: "assistant", text: t.a, at: t.at }} stream={false} startOpen={false} />
                   </div>
                 ))}
@@ -114,6 +124,7 @@ export function HomeHero() {
               </div>
             )}
             <form
+              {...drop.props}
               className="ol-enter relative text-left"
               style={delay(2)}
               onSubmit={(e) => {
@@ -121,7 +132,13 @@ export function HomeHero() {
                 if (!empty && !busy && !talk.busy) void start(text, kind);
               }}
             >
-              <div className="rounded-xl border border-line-strong bg-surface p-2 shadow-float transition-shadow duration-200 focus-within:border-accent focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_16%,transparent),var(--shadow-2)]">
+              <div className={`rounded-xl border bg-surface p-2 shadow-float ${drop.over ? "border-accent" : "border-line-strong"} transition-shadow duration-200 focus-within:border-accent focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_16%,transparent),var(--shadow-2)]`}>
+                {drop.over && <p aria-hidden className="px-3 pt-1 text-sm font-medium text-accent-ink">Drop a file to attach it</p>}
+                {pending && (
+                  <div className="px-2 pt-1">
+                    <FileChip file={pending} onRemove={() => setPending(null)} />
+                  </div>
+                )}
                 <label htmlFor="offer-text" className="sr-only">
                   Offer text
                 </label>
@@ -141,9 +158,9 @@ export function HomeHero() {
                     {talk.error}
                   </p>
                 )}
-                {error && (
-                  <p role="alert" className="px-3 pb-1 text-xs text-bad">
-                    {error}
+                {(reader.error || hint) && (
+                  <p role="alert" className={`px-3 pb-1 text-xs ${reader.error ? "text-bad" : "text-ink-2"}`}>
+                    {reader.error ?? hint}
                   </p>
                 )}
                 <div className="flex flex-wrap items-end justify-between gap-3 px-2 pb-1 pt-1">
@@ -151,12 +168,9 @@ export function HomeHero() {
                     <Button type="button" disabled={busy || talk.busy} onClick={() => void start(SAMPLE_TERM_SHEET, "sample")}>
                       Try a sample
                     </Button>
-                    <Button type="button" disabled={busy || talk.busy} onClick={() => file.current?.click()}>
-                      Upload PDF
-                    </Button>
-                    <input ref={file} type="file" accept=".pdf,application/pdf" className="sr-only" tabIndex={-1} aria-label="Upload a PDF" onChange={(e) => void onFile(e.target.files?.[0])} />
+                    <AttachButton onFile={(f) => void reader.pick(f)} busy={reader.busy} disabled={busy || talk.busy} />
                   </div>
-                  <Button id="send" type="submit" variant="primary" loading={busy || talk.busy} disabled={empty} disabledReason={empty ? "Paste an offer first." : undefined}>
+                  <Button id="send" type="submit" variant="primary" loading={busy || talk.busy} disabled={empty} disabledReason={empty ? "Paste an offer or attach a file first." : undefined}>
                     Send
                   </Button>
                 </div>

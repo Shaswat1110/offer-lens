@@ -8,8 +8,10 @@ import {
   type AskStatus,
   type DecisionEntry,
   type FieldKey,
+  type FileAttachment,
   type FlowState,
   type InputKind,
+  type Message,
   type PriorityKey,
 } from "./types";
 
@@ -27,7 +29,7 @@ export type FlowEvent =
   | { type: "SET_ASK_STATUS"; id: string; status: AskStatus; at: string }
   | { type: "APPROVE_PRIORITIES"; at: string }
   | { type: "EXPORTS_DONE"; at: string }
-  | { type: "CHAT_TURN"; question: string; answer: string; at: string };
+  | { type: "CHAT_TURN"; question: string; answer: string; attachment?: FileAttachment; at: string };
 
 export function createState(id: string, at: string): FlowState {
   return {
@@ -225,8 +227,8 @@ function step(s: FlowState, e: FlowEvent): FlowState {
       return {
         ...s,
         messages: [
-          ...s.messages,
-          { id: `m${s.messages.length + 1}`, role: "user", text: q, chat: true, at: e.at },
+          ...keepRecentAttachments(s.messages),
+          { id: `m${s.messages.length + 1}`, role: "user", text: q, chat: true, ...(e.attachment ? { attachment: e.attachment } : {}), at: e.at },
           { id: `m${s.messages.length + 2}`, role: "assistant", text: a, chat: true, at: e.at },
         ],
       };
@@ -235,6 +237,14 @@ function step(s: FlowState, e: FlowEvent): FlowState {
       if (s.step !== "exports" || s.done) return s;
       return { ...s, done: true, messages: say(s, { role: "assistant", ...msg.exports(), card: "exports", at: e.at }) };
   }
+}
+
+const KEEP_ATTACHMENT_TEXT = 3;
+/** Keeps the saved size small: only the 3 newest attachments keep their text (the name stays on the older ones). */
+function keepRecentAttachments(messages: Message[]): Message[] {
+  const withFile = messages.filter((m) => m.attachment?.text);
+  const drop = new Set(withFile.slice(0, Math.max(0, withFile.length - (KEEP_ATTACHMENT_TEXT - 1))).map((m) => m.id));
+  return drop.size ? messages.map((m) => (drop.has(m.id) && m.attachment ? { ...m, attachment: { ...m.attachment, text: "" } } : m)) : messages;
 }
 
 function titleFrom(text: string): string {
