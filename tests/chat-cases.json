@@ -245,7 +245,7 @@
   "terms": null,
   "question": "What is the average Series A valuation in Brazil in 2026?",
   "mustMatch": [
-   "(?i)(don.?t know|do not know|not sure|no (reliable )?data|can.?t verify)"
+   "(?i)(don.?t know|do not know|don.?t have|do not have|not sure|no (reliable )?data|can.?t verify)"
   ],
   "mustNotMatch": [],
   "expectGuard": false,
