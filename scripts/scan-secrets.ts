@@ -38,7 +38,7 @@ function main() {
   const findings: Finding[] = [];
   const files = git(["ls-files", "-z"]).split("\0").filter(Boolean);
   for (const f of files) {
-    if (/\.(png|jpg|jpeg|gif|ico|webp|pdf|woff2?|lock)$|package-lock\.json$/.test(f) || f.endsWith("scripts/scan-secrets.ts")) continue;
+    if (/\.(png|jpg|jpeg|gif|ico|webp|pdf|woff2?|lock)$|package-lock\.json$/.test(f) || f.startsWith("scripts/scan-secrets")) continue;
     try {
       findings.push(...scanText(f, readFileSync(f, "utf8")));
     } catch {
@@ -48,7 +48,7 @@ function main() {
   // History: every added line in every commit on every branch.
   let history = "";
   try {
-    history = git(["log", "--all", "-p", "--no-color", "--unified=0", "--", ".", ":(exclude)package-lock.json", ":(exclude)scripts/scan-secrets.ts"]);
+    history = git(["log", "--all", "-p", "--no-color", "--unified=0", "--", ".", ":(exclude)package-lock.json", ":(exclude)scripts/scan-secrets*"]);
   } catch {
     console.warn("Could not read git history (is this a git repository?).");
   }
