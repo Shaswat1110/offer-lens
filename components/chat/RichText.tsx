@@ -7,7 +7,7 @@ function inline(text: string): ReactNode[] {
   return text.split(TOKEN).map((part, i) => {
     if (!part) return null;
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i} className="font-semibold text-ink">{part.slice(2, -2)}</strong>;
-    if (i % 2 === 1) return <span key={i} className="whitespace-nowrap rounded-md bg-soft px-1.5 py-0.5 font-mono text-[0.86em] font-medium text-ink">{part.trim()}</span>;
+    if (i % 2 === 1) return <span key={i} className="whitespace-nowrap rounded-md bg-soft px-1.5 py-0.5 text-[0.95em] font-semibold text-ink">{part.trim()}</span>;
     return part;
   });
 }

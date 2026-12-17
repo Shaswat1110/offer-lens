@@ -57,7 +57,7 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
   }
 
   const primary =
-    "flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.98] active:bg-accent-press disabled:bg-line disabled:text-ink-3 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "btn-fx flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.98] active:bg-accent-press disabled:bg-line disabled:text-ink-3 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
   const field =
     "h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-3 transition-shadow focus-visible:border-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/15";
   const spinner = <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />;
@@ -143,7 +143,7 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 placeholder="000000"
-                className={`${field} text-center font-mono text-2xl tracking-[0.5em]`}
+                className={`${field} text-center text-2xl font-semibold tabular-nums tracking-[0.4em]`}
               />
               <button type="submit" disabled={busy !== null || code.length < 6} className={primary}>
                 {busy === "verify" && spinner}

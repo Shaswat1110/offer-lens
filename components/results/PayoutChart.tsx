@@ -111,7 +111,7 @@ export function PayoutChart({ a, b, crossoverExit, height = 340, metric = "usd" 
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <figcaption className="mt-1 text-xs text-ink-3">{pct ? "Share of the sale price that reaches the founders after the investor is paid." : "Founder payout = sale price minus what the investor takes. Each point has a formula in the table below."}</figcaption>
+      <figcaption className="mt-1 text-xs text-ink-3">{pct ? "How much of the sale price you keep after the investor is paid." : "Founder payout = sale price minus what the investor takes. Each point has a formula in the table below."}</figcaption>
     </figure>
   );
 }

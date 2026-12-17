@@ -6,7 +6,7 @@ export const linkBtn =
 
 /** The one filled button style. Use once per screen. */
 export const primaryBtn =
-  "inline-flex h-11 items-center justify-center rounded-lg bg-accent px-6 text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] active:bg-accent-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:bg-line disabled:text-ink-3 disabled:shadow-none";
+  "btn-fx inline-flex h-11 items-center justify-center rounded-lg bg-accent px-6 text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] active:bg-accent-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:bg-line disabled:text-ink-3 disabled:shadow-none";
 
 export function Card({ title, children, aside }: { title?: string; children: ReactNode; aside?: ReactNode }) {
   return (

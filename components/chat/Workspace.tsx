@@ -89,21 +89,22 @@ export function Workspace({ id }: { id: string }) {
   return (
     <PageShell className="h-dvh flex-none overflow-hidden" footer={false}>
       <AppHeader>
-        <button type="button" className={`${pillBtn} hidden border-transparent text-ink-2 hover:bg-surface/70 hover:text-ink md:inline-flex`} onClick={() => showRight("log")}>
+        <button type="button" className={`${pillBtn} max-md:hidden border-transparent text-ink-2 hover:bg-surface/70 hover:text-ink`} onClick={() => showRight("log")}>
           Decision log
           {logCount > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-[11px] font-semibold leading-5 text-canvas">{logCount}</span>}
         </button>
       </AppHeader>
 
-      <div role="tablist" aria-label="View" className="flex border-b border-line md:hidden">
+      <div role="tablist" aria-label="View" className="relative flex border-b border-line md:hidden">
+        <span aria-hidden className="absolute bottom-0 left-0 h-0.5 w-1/2 bg-accent transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: side === "results" ? "translateX(100%)" : "none" }} />
         {(["chat", "results"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={side === t} onClick={() => setSide(t)} className={`flex-1 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-accent ${side === t ? "border-b-2 border-accent text-ink" : "text-ink-3"}`}>
+          <button key={t} role="tab" aria-selected={side === t} onClick={() => setSide(t)} className={`flex-1 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-accent ${side === t ? "text-ink" : "text-ink-3"}`}>
             {t === "chat" ? "Chat" : "Results"}
           </button>
         ))}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <section aria-label="Chat" className={`min-h-0 flex-col md:flex md:border-r md:border-line ${side === "chat" ? "flex" : "hidden"}`}>
           <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
             <Disclaimer />

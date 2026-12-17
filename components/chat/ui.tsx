@@ -19,7 +19,7 @@ export function Button({ variant = "quiet", loading, disabledReason, disabled, c
   const base = `inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,transform,box-shadow] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed ${focus}`;
   const look =
     variant === "primary"
-      ? "h-11 rounded-lg bg-accent px-6 text-[15px] text-white shadow-card hover:bg-accent-hover active:bg-accent-press disabled:bg-line disabled:text-ink-3 disabled:shadow-none disabled:active:scale-100"
+      ? "btn-fx h-11 rounded-lg bg-accent px-6 text-[15px] text-white shadow-card hover:bg-accent-hover active:bg-accent-press disabled:bg-line disabled:text-ink-3 disabled:shadow-none disabled:active:scale-100"
       : "rounded-md px-1 py-0.5 text-sm text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-current disabled:text-ink-3 disabled:no-underline disabled:active:scale-100";
   const reasonId = disabledReason && off ? `${rest.id ?? "btn"}-reason` : undefined;
   return (
@@ -40,7 +40,7 @@ export function Button({ variant = "quiet", loading, disabledReason, disabled, c
 /** A link that looks like the primary button (for navigation that is the screen's main action). */
 export function PrimaryLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className={`inline-flex h-11 items-center rounded-lg bg-accent px-6 text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] active:bg-accent-press ${focus}`}>
+    <Link href={href} className={`btn-fx inline-flex h-11 items-center rounded-lg bg-accent px-6 text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] active:bg-accent-press ${focus}`}>
       {children}
     </Link>
   );
@@ -103,7 +103,7 @@ export const inputClass = `w-full rounded-md border border-line-strong bg-surfac
 /** Page wrapper: canvas background and the legal footer. Pass footer={false} for the full-height chat screen. */
 export function PageShell({ children, className = "", footer = true }: { children: ReactNode; className?: string; footer?: boolean }) {
   return (
-    <div className={`relative isolate flex min-h-dvh flex-1 flex-col bg-canvas text-ink ${className}`}>
+    <div className={`relative isolate flex min-h-dvh flex-1 flex-col text-ink ${className}`}>
       {footer && (
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] overflow-hidden">
           <div className="art-contours absolute inset-0 opacity-70" />

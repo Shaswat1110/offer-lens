@@ -7,10 +7,10 @@ import { GlassHeader } from "./GlassHeader";
 export function LogoMark({ className = "size-8" }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 32 32" className={className} fill="none">
-      <rect width="32" height="32" rx="9" fill="#2a1d17" />
-      <circle cx="12.2" cy="16" r="7.2" stroke="#f6f0e6" strokeOpacity=".9" strokeWidth="1.8" />
-      <circle cx="19.8" cy="16" r="7.2" stroke="#f6f0e6" strokeOpacity=".9" strokeWidth="1.8" />
-      <path d="M16 9.6a7.2 7.2 0 0 1 0 12.8 7.2 7.2 0 0 1 0-12.8z" fill="#e0703f" />
+      <rect width="32" height="32" rx="9" fill="#c2562b" />
+      <circle cx="12.2" cy="16" r="7.2" stroke="#fffbf4" strokeWidth="1.9" />
+      <circle cx="19.8" cy="16" r="7.2" stroke="#fffbf4" strokeWidth="1.9" />
+      <path d="M16 9.6a7.2 7.2 0 0 1 0 12.8 7.2 7.2 0 0 1 0-12.8z" fill="#2a1d17" />
     </svg>
   );
 }

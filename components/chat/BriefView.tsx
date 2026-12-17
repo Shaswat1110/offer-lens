@@ -55,7 +55,7 @@ export function BriefView({ state }: { state: FlowState }) {
               <div key={m.key} className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-4">
                 <dt className="text-sm text-ink-2">{m.label}</dt>
                 <dd>
-                  <span className="font-mono text-[13px] font-medium text-ink">{formatField(m.kind, v) || "not set"}</span>
+                  <span className="text-sm font-semibold text-ink">{formatField(m.kind, v) || "not set"}</span>
                   {q && <p className="mt-1 border-l-2 border-line-strong pl-2.5 text-xs italic leading-5 text-ink-3">&ldquo;{q}&rdquo;</p>}
                 </dd>
               </div>
@@ -66,8 +66,20 @@ export function BriefView({ state }: { state: FlowState }) {
 
       {state.payout && (
         <Section title="What you receive at each sale price">
-          <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-            <table className="w-full min-w-[420px] text-sm tabular-nums">
+          <ul className="space-y-2 sm:hidden">
+            {state.payout.rows.map((r) => (
+              <li key={r.exit} className="rounded-xl border border-line bg-surface p-3">
+                <p className="text-sm font-semibold text-ink">Sale at {formatMoney(r.exit)}</p>
+                <dl className="mt-1.5 grid grid-cols-3 gap-2 text-xs">
+                  <div><dt className="text-ink-3">You get</dt><dd className="text-sm font-semibold text-ink">{formatMoney(r.founderPayout)}</dd></div>
+                  <div><dt className="text-ink-3">Your share</dt><dd className="text-sm font-semibold text-ink">{(r.founderPct * 100).toFixed(0)}%</dd></div>
+                  <div><dt className="text-ink-3">Investor</dt><dd className="text-sm font-semibold text-ink">{formatMoney(r.investorPayout)}</dd></div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-xl border border-line bg-surface sm:block">
+            <table className="w-full min-w-[420px] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs text-ink-3">
                   <th scope="col" className="px-4 py-2 font-medium">Sale price</th>

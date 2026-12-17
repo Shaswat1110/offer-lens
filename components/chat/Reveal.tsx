@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, type ElementType, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type ElementType, type ReactNode } from "react";
 
 type Props = { children: ReactNode; as?: ElementType; variant?: "up" | "left" | "right" | "scale"; delay?: number; className?: string };
 
@@ -65,9 +65,11 @@ export function RevealWords({ parts, as: Tag = "h2", className = "", id }: { par
         const text = typeof p === "string" ? p : p.text;
         const cls = typeof p === "string" ? "" : p.className;
         return text.split(" ").filter(Boolean).map((w) => (
-          <span key={`${pi}-${i}`} className={`wm ${cls}`} style={{ ["--rd" as string]: `${i++ * 70}ms` }}>
-            <span>{w}</span>{" "}
-          </span>
+          <Fragment key={`${pi}-${i}`}>
+            <span className={`wm ${cls}`} style={{ ["--rd" as string]: `${i++ * 70}ms` }}>
+              <span>{w}</span>
+            </span>{" "}
+          </Fragment>
         ));
       })}
     </Tag>

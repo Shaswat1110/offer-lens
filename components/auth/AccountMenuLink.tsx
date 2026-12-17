@@ -2,7 +2,6 @@
 
 import { AccountMenu } from "./AccountMenu";
 import { useAuth } from "./AuthProvider";
-import { GoogleIcon } from "./GoogleIcon";
 import { useSignInDialog } from "./SignInDialog";
 
 export const pillBtn =
@@ -16,7 +15,6 @@ export function AccountMenuLink() {
   if (!user)
     return (
       <button type="button" onClick={() => open()} className={`${pillBtn} border-line-strong bg-surface/70 text-ink shadow-card backdrop-blur hover:border-ink-3 hover:bg-surface hover:shadow-float`}>
-        <GoogleIcon className="size-4" />
         Sign in
       </button>
     );

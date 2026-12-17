@@ -94,7 +94,7 @@ export function PrioritiesCard({ state, dispatch }: { state: FlowState; dispatch
             {order.map((k, i) => (
               <li key={k} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-soft/60 px-3 py-2">
                 <span className="text-sm">
-                  <span className="mr-2 font-mono text-ink-3">{i + 1}</span>
+                  <span className="mr-2 font-semibold text-ink-3">{i + 1}</span>
                   <span className="font-medium text-ink">{LABEL[k].name}</span>
                   <span className="ml-2 hidden text-xs text-ink-3 sm:inline">{LABEL[k].hint}</span>
                 </span>

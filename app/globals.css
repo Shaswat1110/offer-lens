@@ -176,3 +176,62 @@ dialog.sheet[open] > .sheet-card { animation: pop 380ms var(--ease-out); }
   .flow-drift, .hero-out, .parallax { animation: none; }
   dialog.sheet::backdrop, dialog.sheet[open] > .sheet-card { animation: none; }
 }
+
+/* ---------- Button motion ---------- */
+/* Default for filled buttons: a light sweep on hover, lift, and a deeper press on click. */
+.btn-fx { position: relative; overflow: hidden; isolation: isolate; transition: transform 160ms var(--ease-out), box-shadow 200ms var(--ease-out), background-color 150ms; }
+.btn-fx::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.38) 50%, transparent 70%); transform: translateX(-130%); }
+.btn-fx:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgb(194 86 43 / 0.32); }
+.btn-fx:not(:disabled):hover::after { transform: translateX(130%); transition: transform 750ms var(--ease-out); }
+.btn-fx:not(:disabled):active { transform: translateY(1px) scale(0.975); box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.22); transition-duration: 60ms; }
+
+/* Showcase variants (see /design-draft/buttons) */
+.bx { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.75rem; padding: 0 1.4rem; border-radius: 8px; font-weight: 500; font-size: 15px; cursor: pointer; overflow: hidden; isolation: isolate; }
+.bx:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bx-wipe { background: var(--accent); color: #fff; transition: color 300ms; }
+.bx-wipe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: translateX(-101%); transition: transform 450ms var(--ease-out); }
+.bx-wipe:hover::before { transform: none; }
+.bx-wipe:active { transform: scale(0.97); }
+.bx-arrow { background: var(--ink); color: var(--canvas); transition: transform 160ms var(--ease-out); }
+.bx-arrow svg { transition: transform 300ms var(--ease-out); }
+.bx-arrow:hover svg { transform: translateX(5px); }
+.bx-arrow:active { transform: scale(0.96); }
+.bx-glow { background: var(--accent); color: #fff; transition: box-shadow 300ms, transform 160ms; box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+.bx-glow:hover { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent), 0 10px 28px rgb(194 86 43 / 0.4); }
+.bx-glow:active { transform: scale(0.96); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
+.bx-press { background: var(--accent); color: #fff; box-shadow: 0 4px 0 var(--accent-press); transition: transform 120ms, box-shadow 120ms; }
+.bx-press:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--accent-press); }
+.bx-press:active { transform: translateY(4px); box-shadow: 0 0 0 var(--accent-press); }
+.bx-border { background: transparent; color: var(--ink); border: 1.5px solid var(--line-strong); transition: border-color 250ms, color 250ms, transform 160ms; }
+.bx-border::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent-soft); transform: scaleY(0); transform-origin: bottom; transition: transform 350ms var(--ease-out); }
+.bx-border:hover { border-color: var(--accent); color: var(--accent-ink); }
+.bx-border:hover::before { transform: scaleY(1); }
+.bx-border:active { transform: scale(0.97); }
+.bx-ripple { background: var(--sage); color: #fff; transition: transform 160ms; }
+.bx-ripple:active { transform: scale(0.97); }
+.bx-ripple .rip { position: absolute; border-radius: 9999px; background: rgb(255 255 255 / 0.45); transform: scale(0); animation: rip 650ms var(--ease-out) forwards; pointer-events: none; z-index: -1; }
+@keyframes rip { to { transform: scale(4); opacity: 0; } }
+.bx-link { background: none; color: var(--ink); padding: 0 0.25rem; height: auto; border-radius: 4px; background-image: linear-gradient(var(--accent), var(--accent)); background-size: 0% 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size 350ms var(--ease-out), color 200ms; }
+.bx-link:hover { background-size: 100% 2px; color: var(--accent-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .btn-fx::after, .bx-wipe::before, .bx-border::before { transition: none; }
+  .btn-fx:not(:disabled):hover, .bx-press:hover { transform: none; }
+  .bx-ripple .rip { animation: none; display: none; }
+}
+
+/* ---------- Scroll tint: the page background drifts between pastel pairs as you scroll ---------- */
+@property --tint-a { syntax: "<color>"; inherits: true; initial-value: #f8dccb; }
+@property --tint-b { syntax: "<color>"; inherits: true; initial-value: #e9edde; }
+:root { --tint-a: #f8dccb; --tint-b: #e9edde; transition: --tint-a 450ms ease-out, --tint-b 450ms ease-out; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 12% 0%, var(--tint-a), transparent 72%),
+    radial-gradient(80% 70% at 92% 100%, var(--tint-b), transparent 72%),
+    var(--canvas);
+}
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } }
