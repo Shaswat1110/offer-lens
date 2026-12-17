@@ -128,6 +128,6 @@ grant select, insert, update, delete on public.profiles, public.offers, public.d
 -- ----------------------------------------------------------- keep-alive
 -- Tiny read-only function used by /api/keepalive so the free project does not pause.
 create or replace function public.keepalive() returns integer
-language sql security definer set search_path = public as $$ select 1 $$;
+language sql security invoker set search_path = public as $$ select 1 $$;
 revoke all on function public.keepalive() from public;
 grant execute on function public.keepalive() to anon, authenticated, service_role;
