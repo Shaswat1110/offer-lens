@@ -12,7 +12,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 describe("saved results", () => {
   const ids = readdirSync("data/saved").map((f) => f.replace(".json", ""));
   it("has one saved result per sample", () => {
-    expect(ids.sort()).toEqual(readdirSync("data/samples").map((f) => f.replace(".txt", "")).sort());
+    expect(ids.sort()).toEqual(readdirSync("data/samples").filter((f) => f.endsWith(".txt")).map((f) => f.replace(".txt", "")).sort());
     expect(ids).toHaveLength(5);
   });
   for (const id of ids) {
