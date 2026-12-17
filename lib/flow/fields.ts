@@ -17,7 +17,7 @@ export const FIELD_META: FieldMeta[] = [
   { key: "antiDilution", label: "Anti-dilution", kind: "enum", options: AntiDilution.options },
   { key: "boardSeats", label: "Board seats (founders / investors / independent)", kind: "board" },
   { key: "vetoRights", label: "Investor veto rights", kind: "list" },
-  { key: "dividendPct", label: "Dividend", kind: "pct" },
+  { key: "dividendPct", label: "Dividend (% per year)", kind: "number" },
   { key: "expiryDate", label: "Offer expires", kind: "date" },
 ];
 
