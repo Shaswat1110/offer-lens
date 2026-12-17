@@ -56,4 +56,4 @@ Free models only at runtime (Gemini free tier, Groq free tier). Short prompts, s
 
 ## Reporting a problem
 
-`TODO: add a contact or GitHub issues link before submission.`
+Questions or problems: https://github.com/Shaswat1110/offer-lens/issues
