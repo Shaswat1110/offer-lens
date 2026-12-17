@@ -1,0 +1,38 @@
+flowchart LR
+  classDef ai fill:#fde7c8,stroke:#b9770e,color:#1a1a1a
+  classDef code fill:#d6e9f8,stroke:#1f618d,color:#1a1a1a
+  classDef human fill:#d5f0d9,stroke:#1e8449,stroke-width:3px,color:#1a1a1a
+  classDef store fill:#eeeeee,stroke:#666,color:#1a1a1a
+
+  IN["Input<br/>paste, sample button, or PDF"]:::code
+  PDF["PDF text read in the browser<br/>(free, file never uploaded)"]:::code
+  CLEAN["Strip names and emails<br/>size and rate limits<br/>injection filter"]:::code
+  EXT["Extraction (AI)<br/>terms as JSON with quote and confidence<br/>Gemini free, Groq free as backup"]:::ai
+  VAL["Schema check (zod)<br/>reject bad shapes, retry once"]:::code
+  CP1{{"CHECKPOINT 1 (human)<br/>founder confirms or edits terms<br/>low confidence shown in amber"}}:::human
+  MATH["Payout math (code)<br/>waterfall at each exit value<br/>formula for every number"]:::code
+  CMP["Compare offers (code)<br/>crossover exit vs saved offers"]:::code
+  NEG["Negotiation solver (code)<br/>sensitivity ranking, walk-away line<br/>must-have, nice-to-have, can-give-up"]:::code
+  EXPL["Plain-language explanation (AI)<br/>short by default, cannot change numbers"]:::ai
+  CP2{{"CHECKPOINT 2 (human)<br/>founder sets priorities<br/>accepts or edits the asks"}}:::human
+  EXP["Exports (AI drafts text, code builds files)<br/>negotiation brief, lawyer questions, .ics reminder"]:::ai
+  OUT["Files the founder downloads<br/>nothing is sent to anyone"]:::code
+
+  LOG[("Decision log<br/>every edit and approval")]:::store
+  LS[("Browser localStorage<br/>guest data stays here")]:::store
+  SB[("Supabase free tier<br/>optional sign-in, row-level security")]:::store
+  SAVED[("Saved result<br/>shown if free quota is gone<br/>labeled in the UI")]:::store
+
+  IN --> PDF --> CLEAN
+  IN --> CLEAN
+  CLEAN --> EXT
+  EXT --> VAL --> CP1
+  EXT -. "quota gone" .-> SAVED -.-> CP1
+  CP1 --> MATH --> CMP --> NEG --> EXPL --> CP2 --> EXP --> OUT
+
+  CP1 --> LOG
+  CP2 --> LOG
+  LOG --> LS
+  LOG -. "if signed in" .-> SB
+  CMP <--> LS
+  CMP <-. "if signed in" .-> SB
