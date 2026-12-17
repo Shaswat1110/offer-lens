@@ -27,7 +27,7 @@ A $10M valuation with a 2x participating preference can pay the founder less tha
 - **Exports.** Negotiation brief, lawyer question list, and an `.ics` expiry reminder. Files only. Nothing is sent.
 - **Founder chat.** A fundraising advisor that answers questions about the offer, market norms (cited), SAFEs, cap tables and runway. It politely declines unrelated requests.
 - **Decision log.** Every edit and approval is recorded.
-- **Guest mode.** No account needed. Guest data stays in the browser. Sign-in (Google or email link) is optional and only adds cloud-saved offers.
+- **Guest mode.** No account needed. Guest data stays in the browser. Sign-in (Google or email code) is optional and only adds cloud-saved offers, with delete-my-data and delete-my-account buttons.
 - **Attach files anywhere.** A paperclip button (or drag and drop) takes PDF, Word (.docx), Excel (.xlsx), CSV, text, Markdown, RTF and JSON, up to 10 MB. Files are read in the browser; only a small text excerpt is sent with a question. A term sheet fills the box. Any other file (for example a cap table) is context for your question and never changes a checkpoint. Scanned images are not supported yet.
 
 ## How judges can test it (no sign-in)
@@ -73,10 +73,14 @@ Without the Supabase variables the app still works in guest mode. See [docs/SETU
 ### Scripts
 
 ```bash
-npm test                                   # unit tests (payout math and more)
+npm test                                   # unit tests (payout math, files, chat, flow)
 npm run lint
 npx tsc --noEmit                           # type check
-node scripts/simulate-founder.ts           # run synthetic term sheets through /api/extract (needs the app running)
+npm run test:chat                          # 40 chatbot cases, incl. attacks (needs keys)
+npm run scan:secrets                       # scan files and git history for keys
+npm run test:rls                           # database access rules, two users (needs Supabase keys)
+node scripts/simulate-founder.ts           # synthetic term sheets through /api/extract (app must be running)
+node scripts/stress-extract.ts --base http://localhost:3000 --delay 11000   # 36 generated term sheets
 node scripts/check-compliance.ts           # check the repo against the Devpost list
 ```
 
@@ -104,7 +108,8 @@ scripts/        simulate-founder.ts, check-compliance.ts
 .plans/         Product spec and build plan
 ```
 
-Some folders appear as the parallel build sessions are merged.
+test-files/     Sample PDFs and an answer key for trying the app by hand
+supabase/       Database migrations (row-level security)
 
 ## Documentation for the challenge
 
@@ -139,4 +144,4 @@ Runtime AI: Gemini free API and Groq free tier only. No paid model is used at ru
 
 ## License
 
-`TODO: add a license (for example MIT) before making the repo public.`
+MIT. See [LICENSE](LICENSE).

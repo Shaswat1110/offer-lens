@@ -1,4 +1,5 @@
 import { AccountMenu } from "@/components/auth/AccountMenu";
+import { StorageNote } from "@/components/auth/StorageNote";
 import { SaveOffersPrompt } from "@/components/auth/SaveOffersPrompt";
 import { AppHeader } from "@/components/chat/AppHeader";
 import { HistoryList } from "@/components/chat/HistoryList";
@@ -16,7 +17,7 @@ export default function HistoryPage() {
             <h1 className="text-4xl font-semibold tracking-[-0.025em] text-ink sm:text-5xl">
               Your <span className="font-serif font-normal italic text-accent-ink">offers.</span>
             </h1>
-            <p className="mt-2 max-w-md text-ink-2">Every offer you analyzed is saved in this browser. Open one to pick up where you stopped.</p>
+            <p className="mt-2 max-w-md text-ink-2"><StorageNote /></p>
           </div>
           <PrimaryLink href="/">New offer</PrimaryLink>
         </div>

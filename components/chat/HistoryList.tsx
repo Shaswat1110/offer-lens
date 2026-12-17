@@ -1,4 +1,5 @@
 "use client";
+import { StorageNote } from "@/components/auth/StorageNote";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isPaused } from "@/lib/flow/machine";
@@ -31,7 +32,7 @@ export function HistoryList() {
   if (!items.length)
     return (
       <div className="space-y-3 text-center">
-        <p className="text-sm text-ink-2">No saved offers yet. Offers you analyze are saved in this browser.</p>
+        <p className="text-sm text-ink-2"><StorageNote variant="empty" /></p>
         <PrimaryLink href="/">Analyze an offer</PrimaryLink>
       </div>
     );
