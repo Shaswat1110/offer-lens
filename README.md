@@ -8,7 +8,7 @@ Built for the HETIC *AI Agents for Founders Challenge* (Devpost). The task it au
 
 > Decision support, not legal advice. Use made-up or non-confidential documents. Free AI tiers may use submitted text to improve their products.
 
-- **Live app (no sign-in needed):** `TODO: add Vercel URL`
+- **Live app (no sign-in needed):** https://offer-lens-one.vercel.app
 - **Demo video:** `TODO: add YouTube or Vimeo link`
 - **Devpost project:** `TODO: add link`
 

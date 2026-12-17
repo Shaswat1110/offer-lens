@@ -1,0 +1,5 @@
+.claude
+test-files
+.next
+node_modules
+.env*

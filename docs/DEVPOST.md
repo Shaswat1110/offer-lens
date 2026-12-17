@@ -78,7 +78,7 @@ Next.js, React, TypeScript, Tailwind CSS, Recharts, Zod, Vitest, Gemini API (fre
 
 ## Links
 
-- Try it (no sign-in): `TODO: Vercel URL`
+- Try it (no sign-in): https://offer-lens-one.vercel.app
 - Code: https://github.com/Shaswat1110/offer-lens
 - Video: `TODO: YouTube or Vimeo URL`
 - Docs: README, `docs/ARCHITECTURE.md`, `docs/AI_DISCLOSURE.md`, `docs/TIME_SAVED.md`, `docs/HUMAN_JUDGMENT.md`, `docs/RESPONSIBLE_AI.md`
