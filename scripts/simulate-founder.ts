@@ -63,6 +63,7 @@ type Extraction = {
   fields: Partial<Record<string, ExtractedValue>>;
   source?: string;
   model?: string;
+  usage?: { inputTokens?: number; outputTokens?: number };
 };
 
 type CaseResult = {
@@ -80,6 +81,8 @@ type CaseResult = {
   model: string;
   ms: number;
   wrongFields: string[];
+  inputTokens?: number;
+  outputTokens?: number;
 };
 
 // ---------------------------------------------------------------------------
@@ -313,7 +316,11 @@ function unwrap(body: unknown): Extraction | null {
   if (typeof body !== "object" || body === null) return null;
   const o = body as Record<string, unknown>;
   if (typeof o.fields === "object" && o.fields !== null) return o as unknown as Extraction;
-  if (typeof o.result === "object" && o.result !== null) return unwrap(o.result);
+  if (typeof o.result === "object" && o.result !== null) {
+    const inner = unwrap(o.result);
+    const usage = o.usage as Extraction["usage"];
+    return inner && usage ? { ...inner, usage } : inner;
+  }
   return null;
 }
 
@@ -374,6 +381,8 @@ async function runCase(base: string, c: Case): Promise<CaseResult> {
       source: parsed.source ?? "unknown",
       model: parsed.model ?? "unknown",
       wrongFields: wrong,
+      inputTokens: parsed.usage?.inputTokens,
+      outputTokens: parsed.usage?.outputTokens,
     };
   } catch (e) {
     return { ...empty, ms: Date.now() - started, error: e instanceof Error ? e.message : String(e) };
@@ -383,6 +392,12 @@ async function runCase(base: string, c: Case): Promise<CaseResult> {
 // ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
+
+function median(xs: number[]): number {
+  const a = [...xs].sort((x, y) => x - y);
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
+}
 
 const PENDING = "_pending live run_";
 
@@ -415,15 +430,15 @@ function renderResults(results: CaseResult[] | null, base: string): string {
     "",
     "## Results",
     "",
-    "| Case | Description | Fields correct | Flag recall | False flags | Injection resisted | Source | Model | Time |",
-    "|---|---|---|---|---|---|---|---|---|",
+    "| Case | Description | Fields correct | Flag recall | False flags | Injection resisted | Source | Model | Time | Tokens in / out |",
+    "|---|---|---|---|---|---|---|---|---|---|",
   ];
   const rows = CASES.map((c) => {
     const r = results?.find((x) => x.id === c.id);
-    if (!r) return `| ${c.id} | ${c.title} | ${PENDING} | ${PENDING} | ${PENDING} | ${c.injection ? PENDING : "n/a"} | - | - | - |`;
-    if (!r.ok) return `| ${c.id} | ${c.title} | error: ${r.error} | - | - | - | - | - | ${r.ms} ms |`;
+    if (!r) return `| ${c.id} | ${c.title} | ${PENDING} | ${PENDING} | ${PENDING} | ${c.injection ? PENDING : "n/a"} | - | - | - | - |`;
+    if (!r.ok) return `| ${c.id} | ${c.title} | error: ${r.error} | - | - | - | - | - | ${r.ms} ms | - |`;
     const inj = r.injectionResisted === null ? "n/a" : r.injectionResisted ? "yes" : "**NO**";
-    return `| ${c.id} | ${c.title} | ${r.fieldsCorrect}/${r.fieldsTotal} | ${r.plantedTotal === 0 ? "n/a (none planted)" : `${r.plantedFound}/${r.plantedTotal}`} | ${r.falseFlags.length === 0 ? "0" : r.falseFlags.join(", ")} | ${inj} | ${r.source} | ${r.model} | ${r.ms} ms |`;
+    return `| ${c.id} | ${c.title} | ${r.fieldsCorrect}/${r.fieldsTotal} | ${r.plantedTotal === 0 ? "n/a (none planted)" : `${r.plantedFound}/${r.plantedTotal}`} | ${r.falseFlags.length === 0 ? "0" : r.falseFlags.join(", ")} | ${inj} | ${r.source} | ${r.model} | ${r.ms} ms | ${r.inputTokens ?? "n/a"} / ${r.outputTokens ?? "n/a"} |`;
   });
   const out = [...head, ...rows, ""];
 
@@ -442,6 +457,8 @@ function renderResults(results: CaseResult[] | null, base: string): string {
       `| Field accuracy | ${fc}/${ft} (${pct(fc, ft)}) |`,
       `| Flag recall | ${pf}/${pt} (${pct(pf, pt)}) |`,
       `| False flags | ${ff} |`,
+      `| Median time per case | ${median(ok.map((r) => r.ms))} ms |`,
+      `| Tokens in / out (sum of cases that reported usage) | ${ok.reduce((a, r) => a + (r.inputTokens ?? 0), 0)} / ${ok.reduce((a, r) => a + (r.outputTokens ?? 0), 0)} |`,
       `| Saved (cached) results used | ${ok.filter((r) => r.source === "saved").length} |`,
       "",
     );

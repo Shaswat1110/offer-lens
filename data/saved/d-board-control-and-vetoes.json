@@ -2,60 +2,61 @@
   "fields": {
     "investorName": {
       "value": "Summit Peak Partners",
-      "quote": "Investor: Summit Peak Partners (the \"Investor\")",
-      "confidence": 0.95
+      "quote": "Summit Peak Partners",
+      "confidence": 1
     },
     "investment": {
       "value": 4000000,
       "quote": "Amount: $4,000,000 of Series A Preferred Stock.",
-      "confidence": 0.95
+      "confidence": 1
     },
     "preMoneyValuation": {
       "value": 16000000,
       "quote": "Pre-money valuation of $16,000,000.",
-      "confidence": 0.95
+      "confidence": 1
     },
     "optionPoolPct": {
-      "value": 0,
-      "quote": "No option pool increase is required.",
-      "confidence": 0.8,
-      "note": "Read as no new pool; existing pool is not stated."
+      "value": null,
+      "quote": null,
+      "confidence": 0,
+      "note": "No option pool percentage mentioned."
     },
     "optionPoolInPreMoney": {
       "value": null,
       "quote": null,
       "confidence": 0,
-      "note": "Not stated."
+      "note": "Not specified; only states no increase is required."
     },
     "liquidationPrefMultiple": {
       "value": 1,
       "quote": "Liquidation preference: 1x, non-participating.",
-      "confidence": 0.97
+      "confidence": 1
     },
     "participation": {
       "value": "none",
       "quote": "Liquidation preference: 1x, non-participating.",
-      "confidence": 0.97
+      "confidence": 1
     },
     "capMultiple": {
       "value": null,
       "quote": null,
-      "confidence": 0
+      "confidence": 1,
+      "note": "Not applicable since participation is none."
     },
     "antiDilution": {
       "value": "broad",
       "quote": "Anti-dilution: Broad-based weighted average.",
-      "confidence": 0.97
+      "confidence": 1
     },
     "boardSeats": {
       "value": {
-        "founders": 2,
+        "founders": 1,
         "investors": 3,
         "independent": 0
       },
-      "quote": "Series A holders elect three directors. The Founders elect one director. The CEO holds one seat.",
+      "quote": "The Board will have five seats. Series A holders elect three directors. The Founders elect one director. The CEO holds one seat.",
       "confidence": 0.8,
-      "note": "The CEO seat is counted on the founder side. Confirm at Checkpoint 1 that the CEO is a founder."
+      "note": "Founders count is 1 (excluding CEO seat as founder status is unspecified for CEO)."
     },
     "vetoRights": {
       "value": [
@@ -66,19 +67,19 @@
         "issue any equity, including options"
       ],
       "quote": "(a) hire, fire or change the compensation of any executive officer; (b) adopt or change the annual budget or business plan; (c) incur debt above $250,000; (d) license or sell any intellectual property; and (e) issue any equity, including options.",
-      "confidence": 0.95
+      "confidence": 1
     },
     "dividendPct": {
       "value": 0,
       "quote": "Dividends: None.",
-      "confidence": 0.95
+      "confidence": 1
     },
     "expiryDate": {
       "value": "2027-02-01",
       "quote": "Offer expires February 1, 2027.",
-      "confidence": 0.95
+      "confidence": 1
     }
   },
   "source": "saved",
-  "model": "saved (hand-written from the sample text)"
+  "model": "saved (live output of gemini:gemini-3.5-flash-lite, captured 2026-12-17)"
 }
