@@ -2,7 +2,7 @@
 
 Stripe's clarity, Mercury's calm. Light, quiet, one strong accent. Tokens live in `app/globals.css` and the Tailwind theme only.
 
-Draft routes: `/design-draft` (home), `/design-draft/workspace` (chat + checkpoint + results). Add `?theme=green` for the second color option.
+Draft routes `/design-draft` and `/design-draft/workspace` still exist for reference and are not linked from the app. The real app uses the same tokens and primitives. Charts keep the color-blind safe blue and vermillion pair.
 
 ## Rule 1: one primary button per screen
 - Home: **Send**. Workspace: **Approve terms**.
@@ -16,25 +16,31 @@ Draft routes: `/design-draft` (home), `/design-draft/workspace` (chat + checkpoi
 | Accent | Instrument Serif italic | One phrase per page, in the hero only. |
 | Numbers | Geist Mono | Money, terms, formulas. |
 
-## Color tokens
+## Color tokens (warm paper palette, v2)
 | Token | Value | Use |
 |---|---|---|
-| `canvas` | #fbfcfe | Page |
-| `surface` | #ffffff | Cards |
-| `soft` | #f4f6fb | Quiet fills, table footers |
-| `ink` / `ink-2` / `ink-3` | #0d253d / #3b4d66 / #64748d | Text: main, body, hint |
-| `line` / `line-strong` | #e3e8ee / #cdd5e0 | Borders |
-| `accent` (+ hover, press, soft, ink) | #533afd, #4434d4, #2e2b8c, #eeedff, #3a2bb8 | Primary action, focus, Offer A line |
-| `warn` (+ soft, line) | #9b5a00, #fff4de, #f2d9a6 | Low-confidence rows |
-| `bad` | #d6336c | The worse offer (Offer B line) |
-| `good` (+ soft) | #0f8a5f, #e6f6ef | Approved |
+| `canvas` / `surface` / `soft` / `sand` | #f6f0e6 / #fffbf4 / #efe6d6 / #e6d9c3 | Paper tones: page, cards, quiet fills, bands |
+| `ink` / `ink-2` / `ink-3` | #2a1d17 / #5a4a40 / #75655a | Espresso text: main, body, hint (4.9:1 on canvas) |
+| `line` / `line-strong` | #e4d8c4 / #cdbda5 | Borders |
+| `accent` (+ hover, press, soft, ink) | clay #c2562b, #a84620, #8a3817, #f8e1d3, #9a3e18 | The primary button. Also focus rings and the headline italic. Nothing else is filled clay |
+| `sage` (+ soft, ink) | #5c7650, #e2eadb, #3d5632 | Approved and "you decide" states |
+| `warn` (+ soft, line) | #86560a, #fbeac6, #e8c986 | Low confidence, warnings |
+| `blue` (+ soft, ink) | #3f6c99, #dde8f1, #2d5075 | Second offer in charts, info tags |
+| `bad` | #a8341f | Errors |
 
-Green theme (`[data-theme="green"]`) swaps only the accent set to #0b7a5a.
-Text contrast: `ink-3` on `canvas` is 4.6:1. Do not use it below 12px.
+Chart pair: clay line (solid, round markers) and dusty blue (dashed, hollow markers). Same hue pair as the Okabe-Ito vermillion and blue, and the shapes differ, so color is never the only cue.
+White text on clay is 4.5:1.
+
+## Home page art (all original, no stock, no image files except one SVG)
+- Contour lines: `public/art/contours.svg` (33KB), drifts slowly (60s). Off for reduced motion.
+- Folded paper shapes: `components/chat/PaperFolds.tsx`, SVG, behind the chat box.
+- Paper grain: CSS `.grain` (inline SVG noise, multiply).
+- Sections each have their own ground: paper (hero), espresso band (proof chart), sand (steps, sage card for the decision step), paper with clay tint fold (checkpoint preview), soft strip (trust), espresso footer.
+- Dealt moments: the hero entrance, and the chart and steps starting only when scrolled into view.
 
 ## Spacing, radius, shadow
 - Spacing: Tailwind 4px scale. Use 4, 8, 12, 16, 20, 24, 32, 64. Section gaps 56 to 64px.
-- Radius: `sm` 6 (inputs in tables), `md` 10 (callouts), `lg` 14 (cards), `xl` 20 (checkpoint card, composer). Buttons are pills.
+- Radius: soft 8px. `sm` 4, `md` 6, `lg` 8 (buttons, inputs), `xl` 10 (cards), `2xl` 12. Tags and chips are pills.
 - Shadow: `card` (1px lift) for cards, `float` (soft blue 8/24) for the composer and checkpoint card. No heavy shadows.
 
 ## Motion rules

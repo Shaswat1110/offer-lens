@@ -1,6 +1,6 @@
 const tones = {
   neutral: "bg-soft text-ink-2 border-line",
-  accent: "bg-accent-soft text-accent-ink border-transparent",
+  accent: "bg-sage-soft text-sage-ink border-transparent",
   warn: "bg-warn-soft text-warn border-warn-line",
   good: "bg-good-soft text-good border-transparent",
 };

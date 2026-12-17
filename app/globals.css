@@ -2,43 +2,47 @@
 
 /* Design tokens. Rules live in design/DESIGN.md. */
 :root {
-  --canvas: #fbfcfe;
-  --surface: #ffffff;
-  --surface-soft: #f4f6fb;
-  --ink: #0d253d;
-  --ink-2: #3b4d66;
-  --ink-3: #64748d;
-  --line: #e3e8ee;
-  --line-strong: #cdd5e0;
-  --accent: #533afd;
-  --accent-hover: #4434d4;
-  --accent-press: #2e2b8c;
-  --accent-soft: #eeedff;
-  --accent-ink: #3a2bb8;
-  --warn: #9b5a00;
-  --warn-soft: #fff4de;
-  --warn-line: #f2d9a6;
-  --bad: #d6336c;
-  --good: #0f8a5f;
-  --good-soft: #e6f6ef;
-  --shadow-1: 0 1px 2px rgb(13 37 61 / 0.06), 0 1px 3px rgb(13 37 61 / 0.05);
-  --shadow-2: 0 8px 24px rgb(0 55 112 / 0.08), 0 2px 6px rgb(0 55 112 / 0.04);
+  /* Paper and ink */
+  --canvas: #f6f0e6;
+  --surface: #fffbf4;
+  --surface-soft: #efe6d6;
+  --sand: #e6d9c3;
+  --ink: #2a1d17;
+  --ink-2: #5a4a40;
+  --ink-3: #75655a;
+  --line: #e4d8c4;
+  --line-strong: #cdbda5;
+  /* Clay: the primary action, nothing else */
+  --accent: #c2562b;
+  --accent-hover: #a84620;
+  --accent-press: #8a3817;
+  --accent-soft: #f8e1d3;
+  --accent-ink: #9a3e18;
+  /* Sage: approved and "you decide" */
+  --sage: #5c7650;
+  --sage-soft: #e2eadb;
+  --sage-ink: #3d5632;
+  /* Amber: warnings and low confidence */
+  --warn: #86560a;
+  --warn-soft: #fbeac6;
+  --warn-line: #e8c986;
+  /* Dusty blue: the second offer, info */
+  --blue: #3f6c99;
+  --blue-soft: #dde8f1;
+  --blue-ink: #2d5075;
+  --bad: #a8341f;
+  --good: var(--sage-ink);
+  --good-soft: var(--sage-soft);
+  --shadow-1: 0 1px 2px rgb(60 36 20 / 0.07), 0 1px 3px rgb(60 36 20 / 0.05);
+  --shadow-2: 0 10px 28px rgb(60 36 20 / 0.10), 0 2px 6px rgb(60 36 20 / 0.05);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Optional second theme: ?theme=green */
-[data-theme="green"] {
-  --accent: #0b7a5a;
-  --accent-hover: #09664b;
-  --accent-press: #064d38;
-  --accent-soft: #e4f5ee;
-  --accent-ink: #075f45;
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-soft: var(--surface-soft);
+  --color-sand: var(--sand);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
@@ -49,19 +53,27 @@
   --color-accent-press: var(--accent-press);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-sage-ink: var(--sage-ink);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-warn-line: var(--warn-line);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-blue-ink: var(--blue-ink);
   --color-bad: var(--bad);
   --color-good: var(--good);
   --color-good-soft: var(--good-soft);
   --font-sans: var(--font-sans-ui);
   --font-serif: var(--font-serif-accent);
   --font-mono: var(--font-mono-num);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  /* Soft 8px corners */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
   --shadow-card: var(--shadow-1);
   --shadow-float: var(--shadow-2);
 }
@@ -73,7 +85,7 @@ body { font-family: var(--font-sans-ui), system-ui, sans-serif; -webkit-font-smo
 /* Motion: one entrance, one soft pulse. All off for reduced motion. */
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sage) 40%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
 @keyframes dot { 0%,80%,100% { opacity: .25; } 40% { opacity: 1; } }
 
 .rise { opacity: 0; animation: rise 600ms var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
@@ -90,3 +102,138 @@ body { font-family: var(--font-sans-ui), system-ui, sans-serif; -webkit-font-smo
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Home art: contour lines (public/art/contours.svg), paper grain, a slow drift. */
+.art-contours {
+  background: url("/art/contours.svg") center / cover no-repeat;
+  animation: drift 60s ease-in-out infinite alternate;
+}
+@keyframes drift { from { transform: translate3d(0, 0, 0) scale(1.04); } to { transform: translate3d(-1.5%, 1%, 0) scale(1.08); } }
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .12  0 0 0 .09 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+.draw-in { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s var(--ease-out) forwards; animation-delay: var(--d, 0s); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.float-slow { animation: float 9s ease-in-out infinite alternate; }
+@keyframes float { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+.lift { transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+.lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+@media (prefers-reduced-motion: reduce) {
+  .art-contours, .float-slow { animation: none; }
+  .draw-in { animation: none; stroke-dashoffset: 0; }
+  .lift:hover { transform: none; }
+}
+
+/* ---------- Scroll reveals (added by <Reveal>; content stays visible without JS) ---------- */
+.rv { opacity: 0; transform: translate3d(0, 30px, 0); filter: blur(6px); transition: opacity 0.9s var(--ease-out), transform 1s var(--ease-out), filter 0.9s var(--ease-out); transition-delay: var(--rd, 0ms); will-change: opacity, transform; }
+.rv[data-rv="left"] { transform: translate3d(-48px, 0, 0); }
+.rv[data-rv="right"] { transform: translate3d(48px, 0, 0); }
+.rv[data-rv="scale"] { transform: scale(0.94) translate3d(0, 20px, 0); }
+.rv.in { opacity: 1; transform: none; filter: none; }
+/* Words rise out of a mask */
+.wm { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.wm > span { display: inline-block; transition: transform 0.9s var(--ease-out); transition-delay: var(--rd, 0ms); }
+.wm.pending > span { transform: translate3d(0, 115%, 0); }
+.in .wm.pending > span { transform: none; }
+
+/* Moving string art */
+.flow-lines path { vector-effect: non-scaling-stroke; }
+.flow-drift { animation: flowdrift 38s ease-in-out infinite alternate; }
+@keyframes flowdrift { from { transform: translate3d(-2%, 0, 0); } to { transform: translate3d(2%, -3%, 0); } }
+
+/* Frosted, liquid-glass header */
+.glass-header { transition: background-color 400ms var(--ease-out), box-shadow 400ms var(--ease-out), border-color 400ms var(--ease-out), backdrop-filter 400ms; border-bottom: 1px solid transparent; background: color-mix(in srgb, var(--canvas) 10%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+.glass-header[data-scrolled="true"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 72%, transparent), color-mix(in srgb, var(--canvas) 52%, transparent));
+  -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.03); backdrop-filter: blur(22px) saturate(1.8) brightness(1.03);
+  border-bottom-color: color-mix(in srgb, #fff 55%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, #fff 70%, transparent) inset, 0 8px 30px rgb(60 36 20 / 0.10);
+}
+
+/* Dialog */
+dialog.sheet { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; overflow: visible; margin: auto; }
+dialog.sheet::backdrop { background: color-mix(in srgb, var(--ink) 38%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fadein 250ms var(--ease-out); }
+dialog.sheet[open] > .sheet-card { animation: pop 380ms var(--ease-out); }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+/* Scroll-linked hero fade and parallax (Chrome and Edge; others just skip it) */
+@supports (animation-timeline: view()) {
+  .hero-out { animation: heroout linear both; animation-timeline: view(); animation-range: exit 10% exit 100%; }
+  @keyframes heroout { to { opacity: 0.15; transform: translate3d(0, -40px, 0) scale(0.98); filter: blur(3px); } }
+  .parallax { animation: parallax linear both; animation-timeline: view(); animation-range: cover; }
+  @keyframes parallax { from { transform: translate3d(0, -6%, 0); } to { transform: translate3d(0, 6%, 0); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Reduced motion: no sliding or blur, but content still fades in as you scroll. */
+  .rv { transform: none; filter: none; transition: opacity 0.8s linear; transition-delay: var(--rd, 0ms); }
+  .wm.pending > span { transform: none; opacity: 0; transition: opacity 0.7s linear; transition-delay: var(--rd, 0ms); }
+  .in .wm.pending > span { opacity: 1; }
+  .flow-drift, .hero-out, .parallax { animation: none; }
+  dialog.sheet::backdrop, dialog.sheet[open] > .sheet-card { animation: none; }
+}
+
+/* ---------- Button motion ---------- */
+/* Default for filled buttons: a light sweep on hover, lift, and a deeper press on click. */
+.btn-fx { position: relative; overflow: hidden; isolation: isolate; transition: transform 160ms var(--ease-out), box-shadow 200ms var(--ease-out), background-color 150ms; }
+.btn-fx::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.38) 50%, transparent 70%); transform: translateX(-130%); }
+.btn-fx:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgb(194 86 43 / 0.32); }
+.btn-fx:not(:disabled):hover::after { transform: translateX(130%); transition: transform 750ms var(--ease-out); }
+.btn-fx:not(:disabled):active { transform: translateY(1px) scale(0.975); box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.22); transition-duration: 60ms; }
+
+/* Showcase variants (see /design-draft/buttons) */
+.bx { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.75rem; padding: 0 1.4rem; border-radius: 8px; font-weight: 500; font-size: 15px; cursor: pointer; overflow: hidden; isolation: isolate; }
+.bx:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bx-wipe { background: var(--accent); color: #fff; transition: color 300ms; }
+.bx-wipe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: translateX(-101%); transition: transform 450ms var(--ease-out); }
+.bx-wipe:hover::before { transform: none; }
+.bx-wipe:active { transform: scale(0.97); }
+.bx-arrow { background: var(--ink); color: var(--canvas); transition: transform 160ms var(--ease-out); }
+.bx-arrow svg { transition: transform 300ms var(--ease-out); }
+.bx-arrow:hover svg { transform: translateX(5px); }
+.bx-arrow:active { transform: scale(0.96); }
+.bx-glow { background: var(--accent); color: #fff; transition: box-shadow 300ms, transform 160ms; box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+.bx-glow:hover { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent), 0 10px 28px rgb(194 86 43 / 0.4); }
+.bx-glow:active { transform: scale(0.96); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
+.bx-press { background: var(--accent); color: #fff; box-shadow: 0 4px 0 var(--accent-press); transition: transform 120ms, box-shadow 120ms; }
+.bx-press:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--accent-press); }
+.bx-press:active { transform: translateY(4px); box-shadow: 0 0 0 var(--accent-press); }
+.bx-border { background: transparent; color: var(--ink); border: 1.5px solid var(--line-strong); transition: border-color 250ms, color 250ms, transform 160ms; }
+.bx-border::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent-soft); transform: scaleY(0); transform-origin: bottom; transition: transform 350ms var(--ease-out); }
+.bx-border:hover { border-color: var(--accent); color: var(--accent-ink); }
+.bx-border:hover::before { transform: scaleY(1); }
+.bx-border:active { transform: scale(0.97); }
+.bx-ripple { background: var(--sage); color: #fff; transition: transform 160ms; }
+.bx-ripple:active { transform: scale(0.97); }
+.bx-ripple .rip { position: absolute; border-radius: 9999px; background: rgb(255 255 255 / 0.45); transform: scale(0); animation: rip 650ms var(--ease-out) forwards; pointer-events: none; z-index: -1; }
+@keyframes rip { to { transform: scale(4); opacity: 0; } }
+.bx-link { background: none; color: var(--ink); padding: 0 0.25rem; height: auto; border-radius: 4px; background-image: linear-gradient(var(--accent), var(--accent)); background-size: 0% 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size 350ms var(--ease-out), color 200ms; }
+.bx-link:hover { background-size: 100% 2px; color: var(--accent-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .btn-fx::after, .bx-wipe::before, .bx-border::before { transition: none; }
+  .btn-fx:not(:disabled):hover, .bx-press:hover { transform: none; }
+  .bx-ripple .rip { animation: none; display: none; }
+}
+
+/* ---------- Scroll tint: the page background drifts between pastel pairs as you scroll ---------- */
+@property --tint-a { syntax: "<color>"; inherits: true; initial-value: #f8dccb; }
+@property --tint-b { syntax: "<color>"; inherits: true; initial-value: #e9edde; }
+:root { --tint-a: #f8dccb; --tint-b: #e9edde; transition: --tint-a 450ms ease-out, --tint-b 450ms ease-out; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 12% 0%, var(--tint-a), transparent 72%),
+    radial-gradient(80% 70% at 92% 100%, var(--tint-b), transparent 72%),
+    var(--canvas);
+}
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } }

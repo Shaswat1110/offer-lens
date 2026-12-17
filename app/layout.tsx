@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Schibsted_Grotesk, Instrument_Serif, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import { SignInDialogProvider } from "@/components/auth/SignInDialog";
+import { ScrollTint } from "@/components/chat/ScrollTint";
 import { StorageBridge } from "@/components/auth/StorageBridge";
 
 const sans = Schibsted_Grotesk({ variable: "--font-sans-ui", subsets: ["latin"] });
@@ -18,7 +20,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable} h-full`}>
       <body className="min-h-full flex flex-col"><AuthProvider>
           <StorageBridge />
-          {children}
+          <ScrollTint />
+          <SignInDialogProvider>{children}</SignInDialogProvider>
         </AuthProvider></body>
     </html>
   );

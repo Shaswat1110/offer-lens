@@ -1,14 +1,14 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { PayoutResult } from "@/lib/types";
-import { formatUsd } from "@/lib/exports/format";
+import { formatPct, formatUsd } from "@/lib/exports/format";
 import { mergeSeries } from "./compare";
 
-// Okabe-Ito blue and vermillion: distinguishable for the common kinds of color blindness.
+// Clay (vermillion family) and dusty blue, the same hue pair as Okabe-Ito vermillion and blue: distinguishable for the common kinds of color blindness.
 // Lines also differ by dash and marker shape, so color is never the only cue.
-export const SERIES_COLORS = { a: "#0072B2", b: "#D55E00" } as const;
+export const SERIES_COLORS = { a: "#b8502a", b: "#3f6c99" } as const;
 
 function subscribe(cb: () => void) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,47 +28,58 @@ type Props = {
   b?: { name: string; result: PayoutResult };
   crossoverExit?: number | null;
   height?: number;
+  /** "pct" plots the share of the sale price the founder keeps. Both results must use the same sale prices. */
+  metric?: "usd" | "pct";
 };
 
-export function PayoutChart({ a, b, crossoverExit, height = 340 }: Props) {
+export function PayoutChart({ a, b, crossoverExit, height = 340, metric = "usd" }: Props) {
   const reduced = useReducedMotion();
-  const data = mergeSeries(a.result, b?.result);
+  const pct = metric === "pct";
+  const fmt = pct ? (v: number) => formatPct(v) : formatUsd;
+  const data = pct
+    ? a.result.rows.map((r, i) => ({ exit: r.exit, a: r.founderPct, ...(b ? { b: b.result.rows[i]?.founderPct ?? 0 } : {}) }))
+    : mergeSeries(a.result, b?.result);
   const last = data[data.length - 1];
   const summary =
     `Line chart of founder payout against company sale price, from ${formatUsd(data[0].exit)} to ${formatUsd(last.exit)}. ` +
-    `${a.name} pays the founder ${formatUsd(last.a)} at ${formatUsd(last.exit)}.` +
-    (b ? ` ${b.name} pays ${formatUsd(last.b ?? 0)}.` : "") +
+    `${a.name} ${pct ? "leaves the founder" : "pays the founder"} ${fmt(last.a)} at ${formatUsd(last.exit)}.` +
+    (b ? ` ${b.name} ${pct ? "leaves" : "pays"} ${fmt(last.b ?? 0)}.` : "") +
     (crossoverExit ? ` The two lines cross at about ${formatUsd(crossoverExit)}.` : "") +
     " A table with every value follows the chart.";
 
   return (
-    <figure className="m-0">
+    <figure className="m-0 text-ink-3">
+      <ul className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-ink-2" aria-hidden>
+        <li className="flex items-center gap-2"><span className="h-0.5 w-5 rounded" style={{ background: SERIES_COLORS.a }} />{a.name}</li>
+        {b && <li className="flex items-center gap-2"><span className="w-5 border-t-2 border-dashed" style={{ borderColor: SERIES_COLORS.b }} />{b.name}</li>}
+      </ul>
       <div role="img" aria-label={summary} style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
           <LineChart data={data} margin={{ top: 12, right: 16, bottom: 8, left: 0 }} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.12} />
+            <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis
               dataKey="exit"
               type="number"
               domain={[0, "dataMax"]}
               tickFormatter={formatUsd}
-              tick={{ fontSize: 12, fill: "currentColor" }}
-              label={{ value: "Company sale price", position: "insideBottom", offset: -4, fontSize: 12, fill: "currentColor" }}
+              tick={{ fontSize: 12, fill: "var(--ink-3)" }}
+              axisLine={{ stroke: "var(--line-strong)" }}
+              tickLine={false}
+              label={{ value: "Company sale price", position: "insideBottom", offset: -4, fontSize: 12, fill: "var(--ink-3)" }}
               height={44}
             />
-            <YAxis tickFormatter={formatUsd} tick={{ fontSize: 12, fill: "currentColor" }} width={56} />
+            <YAxis tickFormatter={fmt} domain={pct ? [0, 1] : undefined} tick={{ fontSize: 12, fill: "var(--ink-3)" }} axisLine={false} tickLine={false} width={56} />
             <Tooltip
-              formatter={(v, name) => [formatUsd(Number(v)), name]}
+              formatter={(v, name) => [fmt(Number(v)), name]}
               labelFormatter={(l) => `Sale price ${formatUsd(Number(l))}`}
-              contentStyle={{ borderRadius: 8, fontSize: 12 }}
+              contentStyle={{ borderRadius: 10, border: "1px solid var(--line)", boxShadow: "var(--shadow-2)", fontSize: 13 }}
             />
-            <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: 12 }} />
             {crossoverExit ? (
               <ReferenceLine
                 x={crossoverExit}
-                stroke="currentColor"
+                stroke="var(--ink-3)"
                 strokeDasharray="2 4"
-                label={{ value: `Cross at ${formatUsd(crossoverExit)}`, position: "insideTopRight", fontSize: 12, fill: "currentColor" }}
+                label={{ value: `Cross at ${formatUsd(crossoverExit)}`, position: "insideTopRight", fontSize: 12, fill: "var(--ink-2)" }}
               />
             ) : null}
             <Line
@@ -79,7 +90,7 @@ export function PayoutChart({ a, b, crossoverExit, height = 340 }: Props) {
               strokeWidth={2.5}
               dot={{ r: 3.5 }}
               isAnimationActive={!reduced}
-              animationDuration={900}
+              animationDuration={1200}
               animationEasing="ease-out"
             />
             {b && (
@@ -100,7 +111,7 @@ export function PayoutChart({ a, b, crossoverExit, height = 340 }: Props) {
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <figcaption className="mt-1 text-xs text-zinc-500">Founder payout = sale price minus what the investor takes. Each point has a formula in the table below.</figcaption>
+      <figcaption className="mt-1 text-xs text-ink-3">{pct ? "How much of the sale price you keep after the investor is paid." : "Founder payout = sale price minus what the investor takes. Each point has a formula in the table below."}</figcaption>
     </figure>
   );
 }

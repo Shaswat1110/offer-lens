@@ -1,51 +1,20 @@
 "use client";
 
-import { useState } from "react";
 import { useAuth } from "./AuthProvider";
+import { useSignInDialog } from "./SignInDialog";
 
 /**
- * Quiet "Save my offers" link. Render it after the first analysis.
+ * Quiet "Save my offers" link. Opens the sign-in dialog; nothing appears until it is clicked.
  * Renders nothing when sign-in is not configured or the user is already signed in.
  * Guests are never forced to use it.
  */
 export function SaveOffersPrompt({ next = "/" }: { next?: string }) {
-  const { configured, loading, user, signInWithGoogle, signInWithEmail } = useAuth();
-  const [open, setOpen] = useState(false);
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<{ kind: "idle" | "sent" | "error"; msg?: string }>({ kind: "idle" });
-
+  const { configured, loading, user } = useAuth();
+  const { open } = useSignInDialog();
   if (!configured || loading || user) return null;
-
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="text-sm text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">
-        Save my offers
-      </button>
-    );
-  }
-
   return (
-    <div className="max-w-sm space-y-3 text-sm" role="group" aria-label="Save my offers">
-      <p className="text-zinc-600">Sign in to keep your offers across devices. Optional. Your work is not lost if you skip it.</p>
-      <button type="button" onClick={async () => { const r = await signInWithGoogle(next); if (r.error) setStatus({ kind: "error", msg: r.error }); }} className="text-zinc-900 underline underline-offset-4">
-        Continue with Google
-      </button>
-      <form
-        className="flex gap-2"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const r = await signInWithEmail(email, next);
-          setStatus(r.error ? { kind: "error", msg: r.error } : { kind: "sent" });
-        }}
-      >
-        <label className="sr-only" htmlFor="save-email">Email</label>
-        <input id="save-email" type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" className="min-w-0 flex-1 rounded border border-zinc-300 px-2 py-1" />
-        <button type="submit" className="text-zinc-900 underline underline-offset-4">Email me a link</button>
-      </form>
-      <p role="status" aria-live="polite" className={status.kind === "error" ? "text-red-700" : "text-zinc-600"}>
-        {status.kind === "sent" ? "Check your inbox for the sign-in link." : status.msg}
-      </p>
-      <button type="button" onClick={() => setOpen(false)} className="text-zinc-500 hover:text-zinc-900">Not now</button>
-    </div>
+    <button type="button" onClick={() => open(next)} className="rounded-md text-sm font-medium text-ink-2 underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      Save my offers
+    </button>
   );
 }

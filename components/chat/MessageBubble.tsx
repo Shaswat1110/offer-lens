@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import type { Message } from "@/lib/flow/types";
+import { RichText } from "./RichText";
 import { Toggle } from "./ui";
 
 /** Reveals text word by word. Shows all at once when the user prefers reduced motion. */
@@ -16,7 +17,7 @@ function StreamText({ text, stream }: { text: string; stream: boolean }) {
     const t = setTimeout(() => setN((x) => Math.min(words.length, x + 3)), 18);
     return () => clearTimeout(t);
   }, [n, stream, words.length]);
-  return <span className="whitespace-pre-wrap">{words.slice(0, n).join("")}</span>;
+  return <RichText text={words.slice(0, n).join("")} />;
 }
 
 type Props = { message: Message; stream: boolean; startOpen: boolean; children?: ReactNode };
@@ -30,10 +31,10 @@ export function MessageBubble({ message, stream, startOpen, children }: Props) {
 
   return (
     <div className={`ol-enter flex ${mine ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[92%] space-y-2 ${mine ? "rounded-2xl rounded-br-sm bg-zinc-900 px-4 py-2.5 text-sm text-white" : "w-full text-sm text-zinc-800"}`}>
-        <p className="leading-6">
+      <div className={`max-w-[92%] space-y-2 ${mine ? "rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-sm text-white" : "w-full text-sm text-ink-2"}`}>
+        <div>
           <StreamText text={message.text} stream={stream} />
-        </p>
+        </div>
         {!mine && (message.more || message.sources?.length || message.formula) && (
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             {message.more && (
@@ -54,12 +55,12 @@ export function MessageBubble({ message, stream, startOpen, children }: Props) {
           </div>
         )}
         {more && message.more && (
-          <p id={`${uid}-more`} className="ol-enter rounded-md bg-zinc-50 p-3 leading-6 text-zinc-700">
-            {message.more}
-          </p>
+          <div id={`${uid}-more`} className="ol-enter rounded-lg border border-line bg-soft/70 p-3 text-ink-2">
+            <RichText text={message.more} />
+          </div>
         )}
         {sources && message.sources && (
-          <ul id={`${uid}-src`} className="ol-enter space-y-1 rounded-md bg-zinc-50 p-3 text-xs text-zinc-600">
+          <ul id={`${uid}-src`} className="ol-enter space-y-1 rounded-md bg-soft p-3 text-xs text-ink-2">
             {message.sources.map((s) => (
               <li key={s.label}>
                 <span className="font-medium">{s.label}:</span> <q>{s.quote}</q>
@@ -68,7 +69,7 @@ export function MessageBubble({ message, stream, startOpen, children }: Props) {
           </ul>
         )}
         {formula && message.formula && (
-          <code id={`${uid}-f`} className="ol-enter block rounded-md bg-zinc-50 p-3 font-mono text-xs text-zinc-700">
+          <code id={`${uid}-f`} className="ol-enter block rounded-md bg-soft p-3 font-mono text-xs text-ink-2">
             {message.formula}
           </code>
         )}

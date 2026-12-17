@@ -4,11 +4,13 @@ import { FIELD_META, formatField, parseFieldInput, type FieldMeta } from "@/lib/
 import { validateDraft } from "@/lib/flow/machine";
 import type { FieldKey, FlowState } from "@/lib/flow/types";
 import type { FlowAction } from "./useFlow";
-import { Button, Card, Tag, inputClass } from "./ui";
+import { CheckpointCard } from "@/components/ui/checkpoint-card";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Button, Tag, inputClass } from "./ui";
 
 const LOW = 0.7;
 
-function FieldInput({ meta, value, disabled, onCommit }: { meta: FieldMeta; value: unknown; disabled: boolean; onCommit: (v: unknown) => void }) {
+function FieldEditor({ meta, value, disabled, onCommit }: { meta: FieldMeta; value: unknown; disabled: boolean; onCommit: (v: unknown) => void }) {
   const shown = formatField(meta.kind, value);
   const [text, setText] = useState(shown);
   const [error, setError] = useState<string | null>(null);
@@ -20,6 +22,45 @@ function FieldInput({ meta, value, disabled, onCommit }: { meta: FieldMeta; valu
       onCommit(r.value);
     } else setError(r.message);
   };
+  if (meta.kind === "date")
+    return (
+      <div>
+        <DatePicker id={id} label={meta.label} value={shown} disabled={disabled} invalid={!!error} describedBy={error ? `${id}-err` : undefined} inputClass={inputClass} onChange={commit} />
+        {error && (
+          <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-bad">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  if (meta.kind === "board") {
+    const parts = shown.split("/").map((x) => x.trim());
+    const set = (i: number, v: string) => {
+      const next = [parts[0] ?? "", parts[1] ?? "", parts[2] ?? ""];
+      next[i] = v.replace(/\D/g, "").slice(0, 2);
+      setText(next.join(" / "));
+      if (next.every((x) => x !== "")) commit(next.join(" / "));
+    };
+    const cur = text.split("/").map((x) => x.trim());
+    const names = ["Founders", "Investors", "Independent"];
+    return (
+      <div>
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label={meta.label}>
+          {names.map((n, i) => (
+            <label key={n} className="block text-[11px] font-medium text-ink-3">
+              {n}
+              <input id={i === 0 ? id : undefined} inputMode="numeric" disabled={disabled} value={cur[i] ?? ""} onChange={(e) => set(i, e.target.value)} placeholder="0" className={`${inputClass} mt-0.5 text-center`} />
+            </label>
+          ))}
+        </div>
+        {error && (
+          <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-bad">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
   if (meta.kind === "enum" || meta.kind === "bool") {
     const options = meta.kind === "bool" ? ["Yes", "No"] : [...(meta.options ?? [])];
     return (
@@ -49,11 +90,46 @@ function FieldInput({ meta, value, disabled, onCommit }: { meta: FieldMeta; valu
         onKeyDown={(e) => e.key === "Enter" && commit(text)}
       />
       {error && (
-        <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-red-700">
+        <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-bad">
           {error}
         </p>
       )}
     </div>
+  );
+}
+
+/** Shows the value as plain text with a pencil. The edit box only opens when you click, or when the value is missing. */
+function FieldInput(props: { meta: FieldMeta; value: unknown; disabled: boolean; onCommit: (v: unknown) => void }) {
+  const shown = formatField(props.meta.kind, props.value);
+  const [editing, setEditing] = useState(shown === "");
+  const id = `f-${props.meta.key}`;
+  if (props.disabled || !editing)
+    return (
+      <button
+        type="button"
+        id={id}
+        disabled={props.disabled}
+        aria-label={`${props.meta.label}: ${shown || "not set"}. Edit`}
+        onClick={() => {
+          setEditing(true);
+          setTimeout(() => document.getElementById(id)?.focus(), 0);
+        }}
+        className="group flex w-full items-center justify-between gap-2 rounded-lg border border-transparent bg-soft/70 px-2.5 py-1.5 text-left transition-[background-color,border-color] hover:border-line-strong hover:bg-soft disabled:cursor-default disabled:hover:border-transparent focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <span className="truncate text-sm font-semibold text-ink">{shown || "not set"}</span>
+        {!props.disabled && (
+          <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-3 transition-colors group-hover:text-accent-ink"><path d="M11 2.5 13.5 5 5.5 13l-3 .5.5-3z" /></svg>
+        )}
+      </button>
+    );
+  return (
+    <FieldEditor
+      {...props}
+      onCommit={(v) => {
+        props.onCommit(v);
+        setEditing(false);
+      }}
+    />
   );
 }
 
@@ -62,25 +138,54 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
   const ex = state.extraction;
   if (!ex) return null;
   const check = validateDraft(state.draft);
+  const firstBad = check.ok ? null : FIELD_META.find((m) => check.problems.some((p) => p.startsWith(m.label)));
   return (
-    <Card label="Checkpoint 1: confirm the terms" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-zinc-900">Checkpoint 1: confirm the terms</h3>
-        <div className="flex gap-2">
-          {ex.source === "saved" && <Tag tone="info">Saved result, not a live AI call</Tag>}
-          {!waiting && <Tag tone="good">Approved</Tag>}
-        </div>
-      </div>
-      <ul className="divide-y divide-zinc-100">
+    <CheckpointCard
+      step={1}
+      title="Checkpoint 1: confirm the terms"
+      status={waiting ? "waiting" : "approved"}
+      footer={
+        waiting ? (
+          <>
+            <p className="text-xs text-ink-3">The chat is paused. It continues only after you approve.</p>
+            <Button
+              id="approve-terms"
+              variant="primary"
+              disabled={!check.ok}
+              disabledReason={check.ok ? undefined : check.problems.join(" ")}
+              onClick={() => dispatch({ type: "APPROVE_TERMS" })}
+            >
+              Approve terms and continue
+            </Button>
+            {!check.ok && firstBad && (
+              <Button
+                onClick={() => {
+                  const el = document.getElementById(`f-${firstBad.key}`);
+                  el?.scrollIntoView({ block: "center", behavior: "smooth" });
+                  if (el instanceof HTMLButtonElement) el.click();
+                  else el?.focus();
+                }}
+              >
+                Go to {firstBad.label.toLowerCase()}
+              </Button>
+            )}
+          </>
+        ) : undefined
+      }
+    >
+      {ex.source === "saved" && (
+        <div className="mb-2"><Tag tone="info">Saved result, not a live AI call</Tag></div>
+      )}
+      <ul className="divide-y divide-line">
         {FIELD_META.map((meta) => {
           const f = ex.fields[meta.key as FieldKey];
           const value = state.draft[meta.key as FieldKey] ?? null;
           const unsure = f.value === null || f.confidence < LOW;
           const edited = JSON.stringify(value) !== JSON.stringify(f.value);
           return (
-            <li key={meta.key} className={`grid gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "-mx-2 rounded-md bg-amber-50 px-2" : ""}`}>
+            <li key={meta.key} className={`grid gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "-mx-2 rounded-md bg-warn-soft px-2" : ""}`}>
               <div className="space-y-1">
-                <label htmlFor={`f-${meta.key}`} className="text-xs font-medium text-zinc-600">
+                <label htmlFor={`f-${meta.key}`} className="text-xs font-medium text-ink-2">
                   {meta.label}
                 </label>
                 <FieldInput key={formatField(meta.kind, value)} meta={meta} value={value} disabled={!waiting} onCommit={(v) => dispatch({ type: "EDIT_FIELD", key: meta.key, to: v })} />
@@ -88,27 +193,13 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
                   {unsure && <Tag tone="warn">{f.value === null ? "Not found" : `Check this (${Math.round(f.confidence * 100)}% sure)`}</Tag>}
                   {edited && <Tag tone="info">Edited (was {formatField(meta.kind, f.value) || "not found"})</Tag>}
                 </div>
-                {unsure && f.note && <p className="text-xs text-amber-900">{f.note}</p>}
+                {unsure && f.note && <p className="text-xs text-warn">{f.note}</p>}
               </div>
-              <blockquote className="border-l-2 border-zinc-200 pl-3 text-xs leading-5 text-zinc-600">{f.quote ?? <span className="text-zinc-400">No sentence found in the document.</span>}</blockquote>
+              <blockquote className="border-l-2 border-line-strong pl-3 text-[13px] italic leading-5 text-ink-3">{f.quote ? <>&ldquo;{f.quote}&rdquo;</> : <span>No sentence found in the document.</span>}</blockquote>
             </li>
           );
         })}
       </ul>
-      {waiting && (
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-xs text-zinc-500">The chat is paused. It continues only after you approve.</p>
-          <Button
-            id="approve-terms"
-            variant="primary"
-            disabled={!check.ok}
-            disabledReason={check.ok ? undefined : check.problems.join(" ")}
-            onClick={() => dispatch({ type: "APPROVE_TERMS" })}
-          >
-            Approve terms and continue
-          </Button>
-        </div>
-      )}
-    </Card>
+    </CheckpointCard>
   );
 }

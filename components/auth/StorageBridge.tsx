@@ -76,7 +76,7 @@ export function StorageBridge() {
     <aside
       role="region"
       aria-label="Import saved offers"
-      className="fixed bottom-4 left-4 z-50 max-w-xs space-y-2 rounded-lg border border-zinc-200 bg-white p-4 text-sm text-zinc-700 shadow-lg"
+      className="fixed bottom-4 left-4 z-50 max-w-xs space-y-2 rounded-lg border border-line bg-surface p-4 text-sm text-ink-2 shadow-lg"
     >
       <p>
         You have {pending.length} offer{pending.length === 1 ? "" : "s"} saved in this browser. Add {pending.length === 1 ? "it" : "them"} to your account?
@@ -84,7 +84,7 @@ export function StorageBridge() {
       <div className="flex gap-4">
         <button
           type="button"
-          className="font-medium text-indigo-700 underline underline-offset-4"
+          className="font-medium text-accent-ink underline underline-offset-4"
           onClick={async () => {
             const sb = getBrowserSupabase();
             if (!sb) return;
@@ -99,7 +99,7 @@ export function StorageBridge() {
         >
           Add to my account
         </button>
-        <button type="button" className="text-zinc-500 underline underline-offset-4" onClick={() => dismiss("skipped")}>
+        <button type="button" className="text-ink-3 underline underline-offset-4" onClick={() => dismiss("skipped")}>
           Not now
         </button>
       </div>
@@ -109,9 +109,9 @@ export function StorageBridge() {
 
 function Note({ text, onClose }: { text: string; onClose: () => void }) {
   return (
-    <aside role="status" className="fixed bottom-4 left-4 z-50 rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-700 shadow-lg">
+    <aside role="status" className="fixed bottom-4 left-4 z-50 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink-2 shadow-lg">
       {text}{" "}
-      <button type="button" className="ml-2 text-zinc-500 underline underline-offset-4" onClick={onClose}>
+      <button type="button" className="ml-2 text-ink-3 underline underline-offset-4" onClick={onClose}>
         OK
       </button>
     </aside>

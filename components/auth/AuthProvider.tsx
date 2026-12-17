@@ -11,6 +11,8 @@ export type AuthState = {
   user: User | null;
   signInWithGoogle: (next?: string) => Promise<{ error?: string }>;
   signInWithEmail: (email: string, next?: string) => Promise<{ error?: string }>;
+  /** Checks the 6-digit code from the sign-in email. */
+  verifyEmailCode: (email: string, code: string) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
 };
 
@@ -20,6 +22,7 @@ const guestState: AuthState = {
   user: null,
   signInWithGoogle: async () => ({ error: "Sign-in is not available." }),
   signInWithEmail: async () => ({ error: "Sign-in is not available." }),
+  verifyEmailCode: async () => ({ error: "Sign-in is not available." }),
   signOut: async () => {},
 };
 
@@ -81,14 +84,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [supabase],
   );
 
+  const verifyEmailCode = useCallback(
+    async (email: string, code: string) => {
+      if (!supabase) return { error: "Sign-in is not available." };
+      const token = code.replace(/\s/g, "");
+      if (!/^\d{6,8}$/.test(token)) return { error: "Enter the code from the email." };
+      const { data, error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: "email" });
+      if (error) return { error: "That code did not work. Check it or ask for a new one." };
+      setUser(data.user ?? null);
+      return {};
+    },
+    [supabase],
+  );
+
   const signOut = useCallback(async () => {
     await supabase?.auth.signOut();
     setUser(null);
   }, [supabase]);
 
   const value = useMemo<AuthState>(
-    () => ({ configured: Boolean(supabase), loading, user, signInWithGoogle, signInWithEmail, signOut }),
-    [supabase, loading, user, signInWithGoogle, signInWithEmail, signOut],
+    () => ({ configured: Boolean(supabase), loading, user, signInWithGoogle, signInWithEmail, verifyEmailCode, signOut }),
+    [supabase, loading, user, signInWithGoogle, signInWithEmail, verifyEmailCode, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

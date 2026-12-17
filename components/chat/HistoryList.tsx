@@ -27,11 +27,11 @@ export function HistoryList() {
     setItems((l) => l?.filter((s) => s.id !== id) ?? l);
     setConfirm(null);
   };
-  if (!items) return <p className="text-sm text-zinc-500">Loading...</p>;
+  if (!items) return <p className="text-sm text-ink-3">Loading...</p>;
   if (!items.length)
     return (
       <div className="space-y-3 text-center">
-        <p className="text-sm text-zinc-600">No saved offers yet. Offers you analyze are saved in this browser.</p>
+        <p className="text-sm text-ink-2">No saved offers yet. Offers you analyze are saved in this browser.</p>
         <PrimaryLink href="/">Analyze an offer</PrimaryLink>
       </div>
     );
@@ -39,12 +39,12 @@ export function HistoryList() {
     <ul className="space-y-3">
       {items.map((s) => (
         <li key={s.id}>
-          <Card className="flex flex-wrap items-center justify-between gap-3">
+          <Card className={`lift flex flex-wrap items-center justify-between gap-3 border-l-4 ${s.done ? "border-l-sage" : isPaused(s) ? "border-l-warn-line" : "border-l-line-strong"}`}>
             <div className="min-w-0 space-y-1">
-              <Link href={`/chat/${s.id}`} className="block truncate text-sm font-medium text-zinc-900 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-600">
+              <Link href={`/chat/${s.id}`} className="block truncate text-base font-medium text-ink hover:underline focus-visible:outline-2 focus-visible:outline-accent">
                 {s.title}
               </Link>
-              <div className="flex items-center gap-2 text-xs text-zinc-500">
+              <div className="flex items-center gap-2 text-xs text-ink-3">
                 {status(s)}
                 <time dateTime={s.updatedAt}>{new Date(s.updatedAt).toLocaleString()}</time>
               </div>
