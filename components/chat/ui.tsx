@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { AppFooter } from "./AppHeader";
+import { FlowLines } from "./FlowLines";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
@@ -102,7 +103,14 @@ export const inputClass = `w-full rounded-md border border-line-strong bg-surfac
 /** Page wrapper: canvas background and the legal footer. Pass footer={false} for the full-height chat screen. */
 export function PageShell({ children, className = "", footer = true }: { children: ReactNode; className?: string; footer?: boolean }) {
   return (
-    <div className={`flex min-h-dvh flex-1 flex-col bg-canvas text-ink ${className}`}>
+    <div className={`relative isolate flex min-h-dvh flex-1 flex-col bg-canvas text-ink ${className}`}>
+      {footer && (
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] overflow-hidden">
+          <div className="art-contours absolute inset-0 opacity-70" />
+          <div className="flow-drift absolute inset-x-[-4%] inset-y-0 text-accent/30"><FlowLines count={9} height={620} /></div>
+          <div className="absolute inset-x-0 bottom-0 h-56" style={{ background: "linear-gradient(180deg, transparent, var(--canvas))" }} />
+        </div>
+      )}
       {children}
       {footer && <AppFooter />}
     </div>

@@ -4,6 +4,7 @@ import { securityHeaders } from "./lib/security/headers";
 const nextConfig: NextConfig = {
   /* config options here */
   poweredByHeader: false,
+  devIndicators: false, // hides the dev-only "N" badge
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders() }];
   },

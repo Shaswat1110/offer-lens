@@ -129,3 +129,50 @@ body { font-family: var(--font-sans-ui), system-ui, sans-serif; -webkit-font-smo
   .draw-in { animation: none; stroke-dashoffset: 0; }
   .lift:hover { transform: none; }
 }
+
+/* ---------- Scroll reveals (added by <Reveal>; content stays visible without JS) ---------- */
+.rv { opacity: 0; transform: translate3d(0, 30px, 0); filter: blur(6px); transition: opacity 0.9s var(--ease-out), transform 1s var(--ease-out), filter 0.9s var(--ease-out); transition-delay: var(--rd, 0ms); will-change: opacity, transform; }
+.rv[data-rv="left"] { transform: translate3d(-48px, 0, 0); }
+.rv[data-rv="right"] { transform: translate3d(48px, 0, 0); }
+.rv[data-rv="scale"] { transform: scale(0.94) translate3d(0, 20px, 0); }
+.rv.in { opacity: 1; transform: none; filter: none; }
+/* Words rise out of a mask */
+.wm { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.wm > span { display: inline-block; transition: transform 0.9s var(--ease-out); transition-delay: var(--rd, 0ms); }
+.wm.pending > span { transform: translate3d(0, 115%, 0); }
+.in .wm.pending > span { transform: none; }
+
+/* Moving string art */
+.flow-lines path { vector-effect: non-scaling-stroke; }
+.flow-drift { animation: flowdrift 38s ease-in-out infinite alternate; }
+@keyframes flowdrift { from { transform: translate3d(-2%, 0, 0); } to { transform: translate3d(2%, -3%, 0); } }
+
+/* Frosted, liquid-glass header */
+.glass-header { transition: background-color 400ms var(--ease-out), box-shadow 400ms var(--ease-out), border-color 400ms var(--ease-out), backdrop-filter 400ms; border-bottom: 1px solid transparent; background: color-mix(in srgb, var(--canvas) 10%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+.glass-header[data-scrolled="true"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 72%, transparent), color-mix(in srgb, var(--canvas) 52%, transparent));
+  -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.03); backdrop-filter: blur(22px) saturate(1.8) brightness(1.03);
+  border-bottom-color: color-mix(in srgb, #fff 55%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, #fff 70%, transparent) inset, 0 8px 30px rgb(60 36 20 / 0.10);
+}
+
+/* Dialog */
+dialog.sheet { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; overflow: visible; margin: auto; }
+dialog.sheet::backdrop { background: color-mix(in srgb, var(--ink) 38%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fadein 250ms var(--ease-out); }
+dialog.sheet[open] > .sheet-card { animation: pop 380ms var(--ease-out); }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+/* Scroll-linked hero fade and parallax (Chrome and Edge; others just skip it) */
+@supports (animation-timeline: view()) {
+  .hero-out { animation: heroout linear both; animation-timeline: view(); animation-range: exit 10% exit 100%; }
+  @keyframes heroout { to { opacity: 0.15; transform: translate3d(0, -40px, 0) scale(0.98); filter: blur(3px); } }
+  .parallax { animation: parallax linear both; animation-timeline: view(); animation-range: cover; }
+  @keyframes parallax { from { transform: translate3d(0, -6%, 0); } to { transform: translate3d(0, 6%, 0); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1; transform: none; filter: none; transition: none; }
+  .wm.pending > span { transform: none; transition: none; }
+  .flow-drift, .hero-out, .parallax { animation: none; }
+  dialog.sheet::backdrop, dialog.sheet[open] > .sheet-card { animation: none; }
+}

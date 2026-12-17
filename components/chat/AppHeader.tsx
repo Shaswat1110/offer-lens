@@ -1,37 +1,67 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AccountMenuLink } from "@/components/auth/AccountMenuLink";
-import { QuietLink } from "./ui";
+import { AccountMenuLink, pillBtn } from "@/components/auth/AccountMenuLink";
+import { GlassHeader } from "./GlassHeader";
+
+/** Lens mark: a ring, a clay half-fill and a handle. Drawn for this product. */
+export function LogoMark({ className = "size-8" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 32 32" className={className} fill="none">
+      <rect width="32" height="32" rx="9" fill="#2a1d17" />
+      <circle cx="14.5" cy="14.5" r="7" stroke="#f6f0e6" strokeWidth="2.2" />
+      <path d="M14.5 7.5a7 7 0 0 1 0 14z" fill="#c2562b" />
+      <path d="M19.8 19.8 25 25" stroke="#f6f0e6" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="11.6" cy="11.8" r="1.3" fill="#f6f0e6" fillOpacity=".85" />
+    </svg>
+  );
+}
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-      <span className="grid size-7 place-items-center rounded-lg bg-ink text-white" aria-hidden>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.8" /><path d="M10.5 10.5 14 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+    <Link href="/" className="group flex items-center gap-2.5 rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <LogoMark className="size-8 transition-transform duration-300 group-hover:rotate-[-8deg]" />
+      <span className="flex items-baseline gap-1 leading-none">
+        <span className="text-[19px] font-semibold tracking-[-0.02em] text-ink">Offer</span>
+        <span className="font-serif text-[23px] italic text-accent-ink">Lens</span>
       </span>
-      <span className="text-[17px] font-semibold tracking-tight text-ink">Offer Lens</span>
     </Link>
   );
 }
 
-export function AppHeader({ children }: { children?: ReactNode }) {
+export function AppHeader({ children, overlay }: { children?: ReactNode; overlay?: boolean }) {
   return (
-    <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3.5 sm:px-8">
-      <Logo />
-      <nav aria-label="Main" className="flex items-center gap-4 sm:gap-6">
-        {children}
-        <QuietLink href="/history">History</QuietLink>
-        <AccountMenuLink />
-      </nav>
-    </header>
+    <GlassHeader overlay={overlay}>
+      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-8">
+        <Logo />
+        <nav aria-label="Main" className="flex items-center gap-2 sm:gap-3">
+          {children}
+          <Link href="/history" className={`${pillBtn} border-transparent text-ink-2 hover:bg-surface/70 hover:text-ink`}>
+            History
+          </Link>
+          <AccountMenuLink />
+        </nav>
+      </header>
+    </GlassHeader>
   );
 }
 
-/** Calm privacy note shown in the chat. The legal line itself is in the footer of every page. */
+/** Privacy notice shown in the chat. The legal line itself is in the footer of every page. */
 export function Disclaimer() {
   return (
-    <aside aria-label="Notice" className="rounded-lg border border-line bg-soft px-3.5 py-2.5 text-xs leading-5 text-ink-2">
-      Free AI tiers may use what you send to improve their products. Use made-up or non-confidential documents.
+    <aside aria-label="Privacy" className="rounded-xl border border-line bg-surface/80 text-xs leading-5 text-ink-2 shadow-card">
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 px-3.5 py-2.5 [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-accent">
+          <svg aria-hidden viewBox="0 0 20 20" className="size-4 shrink-0 text-sage" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2.5 4 4.8v4.7c0 3.6 2.4 6.4 6 8 3.6-1.6 6-4.4 6-8V4.8l-6-2.3z" /><path d="m7.5 10 1.8 1.8L12.7 8.3" /></svg>
+          <span className="flex-1 font-medium text-ink">Your privacy: names and emails are removed before the AI sees your text.</span>
+          <span className="text-ink-3 transition-transform duration-200 group-open:rotate-180">&#9662;</span>
+        </summary>
+        <ul className="space-y-1.5 border-t border-line px-3.5 py-3 pl-9">
+          <li>Removal is rule-based and can miss a name. Use made-up or non-confidential documents.</li>
+          <li>Free AI tiers may use what they receive to improve their products.</li>
+          <li>Your offers stay in this browser unless you sign in. You can delete any offer from History.</li>
+          <li>Nothing is ever sent to investors.</li>
+        </ul>
+      </details>
     </aside>
   );
 }

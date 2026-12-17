@@ -5,6 +5,7 @@ import { validateDraft } from "@/lib/flow/machine";
 import type { FieldKey, FlowState } from "@/lib/flow/types";
 import type { FlowAction } from "./useFlow";
 import { CheckpointCard } from "@/components/ui/checkpoint-card";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Button, Tag, inputClass } from "./ui";
 
 const LOW = 0.7;
@@ -21,6 +22,45 @@ function FieldInput({ meta, value, disabled, onCommit }: { meta: FieldMeta; valu
       onCommit(r.value);
     } else setError(r.message);
   };
+  if (meta.kind === "date")
+    return (
+      <div>
+        <DatePicker id={id} label={meta.label} value={shown} disabled={disabled} invalid={!!error} describedBy={error ? `${id}-err` : undefined} inputClass={inputClass} onChange={commit} />
+        {error && (
+          <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-bad">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  if (meta.kind === "board") {
+    const parts = shown.split("/").map((x) => x.trim());
+    const set = (i: number, v: string) => {
+      const next = [parts[0] ?? "", parts[1] ?? "", parts[2] ?? ""];
+      next[i] = v.replace(/\D/g, "").slice(0, 2);
+      setText(next.join(" / "));
+      if (next.every((x) => x !== "")) commit(next.join(" / "));
+    };
+    const cur = text.split("/").map((x) => x.trim());
+    const names = ["Founders", "Investors", "Independent"];
+    return (
+      <div>
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label={meta.label}>
+          {names.map((n, i) => (
+            <label key={n} className="block text-[11px] font-medium text-ink-3">
+              {n}
+              <input id={i === 0 ? id : undefined} inputMode="numeric" disabled={disabled} value={cur[i] ?? ""} onChange={(e) => set(i, e.target.value)} placeholder="0" className={`${inputClass} mt-0.5 text-center`} />
+            </label>
+          ))}
+        </div>
+        {error && (
+          <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-bad">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
   if (meta.kind === "enum" || meta.kind === "bool") {
     const options = meta.kind === "bool" ? ["Yes", "No"] : [...(meta.options ?? [])];
     return (
@@ -63,6 +103,7 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
   const ex = state.extraction;
   if (!ex) return null;
   const check = validateDraft(state.draft);
+  const firstBad = check.ok ? null : FIELD_META.find((m) => check.problems.some((p) => p.startsWith(m.label)));
   return (
     <CheckpointCard
       step={1}
@@ -81,6 +122,17 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
             >
               Approve terms and continue
             </Button>
+            {!check.ok && firstBad && (
+              <Button
+                onClick={() => {
+                  const el = document.getElementById(`f-${firstBad.key}`);
+                  el?.scrollIntoView({ block: "center", behavior: "smooth" });
+                  el?.focus();
+                }}
+              >
+                Go to {firstBad.label.toLowerCase()}
+              </Button>
+            )}
           </>
         ) : undefined
       }

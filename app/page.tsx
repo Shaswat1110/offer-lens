@@ -5,7 +5,7 @@ import { HomeHero } from "@/components/chat/HomeHero";
 export default function Home() {
   return (
     <PageShell footer={false}>
-      <AppHeader />
+      <AppHeader overlay />
       <HomeHero />
     </PageShell>
   );
