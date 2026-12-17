@@ -1,25 +1,24 @@
 /**
- * Adapter point: where saved offers come from.
- * Today: localStorage on this device (key below), falling back to fixtures so the page demos.
- * At merge: implement OfferStore on top of the auth-db session's saved offers and pass it to the page.
+ * Where the compare page gets saved offers: the same store the chat saves into
+ * (localStorage by default, Supabase after sign-in). Only offers with confirmed terms and a payout are listed.
  */
+import { getOfferStore } from "@/lib/storage";
 import type { SavedOffer } from "./fixtures";
-import { fixtureOffers } from "./fixtures";
 
 export interface OfferStore {
   list(): Promise<SavedOffer[]>;
 }
 
-export const OFFERS_KEY = "offer-lens:saved-offers";
-
 export const localOfferStore: OfferStore = {
   async list() {
-    try {
-      const raw = typeof localStorage === "undefined" ? null : localStorage.getItem(OFFERS_KEY);
-      const parsed = raw ? (JSON.parse(raw) as SavedOffer[]) : [];
-      return Array.isArray(parsed) && parsed.length > 0 ? parsed : fixtureOffers;
-    } catch {
-      return fixtureOffers;
+    const all = await getOfferStore().list();
+    const seen = new Set<string>();
+    const out: SavedOffer[] = [];
+    for (const s of all) {
+      if (!s.terms || !s.payout || seen.has(s.id)) continue;
+      seen.add(s.id);
+      out.push({ id: s.id, name: `${s.terms.investorName} (${s.title})`, savedAt: s.updatedAt.slice(0, 10), terms: s.terms, result: s.payout });
     }
+    return out;
   },
 };

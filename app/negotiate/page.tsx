@@ -1,29 +1,37 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ExportLinks } from "@/components/results/ExportLinks";
 import { FormulaPanel } from "@/components/results/FormulaPanel";
 import { Negotiation } from "@/components/results/Negotiation";
-import { fixtureNegotiationSource, type NegotiationData } from "@/components/results/negotiationSource";
+import { chatNegotiationSource, type NegotiationData } from "@/components/results/negotiationSource";
 import { PageShell } from "@/components/results/PageShell";
 import { PayoutChart } from "@/components/results/PayoutChart";
 import { Card, primaryBtn } from "@/components/results/Section";
 import { buildBriefMarkdown, downloadText, type BriefInput } from "@/lib/exports";
 
 export default function NegotiatePage() {
-  const [data, setData] = useState<NegotiationData | null>(null);
+  const [data, setData] = useState<NegotiationData | null | undefined>(undefined);
   const [exit, setExit] = useState<number>(0);
   const [target, setTarget] = useState<number | null>(null);
 
   useEffect(() => {
-    fixtureNegotiationSource.load().then((d) => {
+    chatNegotiationSource.load().then((d) => {
       setData(d);
-      setExit(d.exits[Math.floor(d.exits.length / 2)]);
+      if (d) setExit(d.exits[Math.floor(d.exits.length / 2)]);
     });
   }, []);
 
-  if (!data) {
+  if (data === undefined) {
     return <PageShell title="Negotiation plan"><p className="text-sm text-zinc-500">Loading...</p></PageShell>;
+  }
+  if (data === null) {
+    return (
+      <PageShell title="Negotiation plan">
+        <p className="text-sm text-zinc-600">No offer to negotiate yet. <Link className="underline" href="/">Read an offer first</Link>, approve its terms, then come back.</p>
+      </PageShell>
+    );
   }
 
   const brief: BriefInput = {
