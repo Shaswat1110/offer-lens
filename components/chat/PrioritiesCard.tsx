@@ -15,7 +15,7 @@ const TONE = { "must-have": "warn", "nice-to-have": "info", "can-give-up": "neut
 
 function ArrowBtn({ dir, disabled, onClick, label }: { dir: "up" | "down"; disabled: boolean; onClick: () => void; label: string }) {
   return (
-    <button type="button" disabled={disabled} onClick={onClick} aria-label={label} className="grid size-8 place-items-center rounded-lg border border-line-strong bg-surface text-ink-2 shadow-card transition-[background-color,transform,opacity] hover:bg-soft hover:text-ink active:scale-90 disabled:opacity-30 disabled:shadow-none disabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+    <button type="button" disabled={disabled} onClick={onClick} aria-label={label} className="grid size-8 place-items-center max-md:size-11 rounded-lg border border-line-strong bg-surface text-ink-2 shadow-card transition-[background-color,transform,opacity] hover:bg-soft hover:text-ink active:scale-90 disabled:opacity-30 disabled:shadow-none disabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
       <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{dir === "up" ? <path d="M8 13V3m0 0L4 7m4-4 4 4" /> : <path d="M8 3v10m0 0 4-4m-4 4L4 9" />}</svg>
     </button>
   );
@@ -35,7 +35,12 @@ function AskRow({ ask, waiting, dispatch }: { ask: Ask; waiting: boolean; dispat
       </div>
       {editing ? (
         <div className="flex gap-2">
-          <input aria-label={`Edit ask: ${ask.term}`} className={inputClass} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (dispatch({ type: "EDIT_ASK", id: ask.id, text }), setEditing(false))} />
+          <input aria-label={`Edit ask: ${ask.term}`} autoComplete="off" autoFocus className={inputClass} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              dispatch({ type: "EDIT_ASK", id: ask.id, text });
+              setEditing(false);
+            } else if (e.key === "Escape") setEditing(false);
+          }} />
           <Button onClick={() => (dispatch({ type: "EDIT_ASK", id: ask.id, text }), setEditing(false))}>Save</Button>
         </div>
       ) : (

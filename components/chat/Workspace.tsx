@@ -98,7 +98,7 @@ export function Workspace({ id }: { id: string }) {
       <div role="tablist" aria-label="View" className="relative flex border-b border-line md:hidden">
         <span aria-hidden className="absolute bottom-0 left-0 h-0.5 w-1/2 bg-accent transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: side === "results" ? "translateX(100%)" : "none" }} />
         {(["chat", "results"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={side === t} onClick={() => setSide(t)} className={`flex-1 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-accent ${side === t ? "text-ink" : "text-ink-3"}`}>
+          <button key={t} role="tab" aria-selected={side === t} onClick={() => setSide(t)} className={`flex-1 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-accent ${side === t ? "text-ink" : "text-ink-3"}`}>
             {t === "chat" ? "Chat" : "Results"}
           </button>
         ))}
@@ -123,7 +123,7 @@ export function Workspace({ id }: { id: string }) {
         <section aria-label="Results" className={`min-h-0 flex-col bg-surface md:flex ${side === "results" ? "flex" : "hidden"}`}>
           <div role="tablist" aria-label="Results panel" className="flex gap-4 border-b border-line px-4 pt-2">
             {(state.done ? (["results", "brief", "log"] as const) : (["results", "log"] as const)).map((t) => (
-              <button key={t} role="tab" aria-selected={right === t} onClick={() => setRight(t)} className={`pb-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-accent ${right === t ? "border-b-2 border-accent text-ink" : "text-ink-3"}`}>
+              <button key={t} role="tab" aria-selected={right === t} onClick={() => setRight(t)} className={`pb-3 pt-1 text-sm font-medium focus-visible:outline-2 focus-visible:outline-accent ${right === t ? "border-b-2 border-accent text-ink" : "text-ink-3"}`}>
                 {t === "results" ? "Results" : t === "brief" ? "Brief" : "Decision log"} {t === "log" && logCount > 0 && <Tag>{logCount}</Tag>}
               </button>
             ))}

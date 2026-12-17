@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { NORMS, normsForTerms } from "@/lib/norms";
 import { Terms } from "@/lib/types";
@@ -99,5 +99,17 @@ describe("pdf helpers", () => {
     expect(looksScanned(["", "  ", ""])).toBe(true);
     expect(looksScanned([])).toBe(true);
     expect(looksScanned(["x".repeat(500), "y".repeat(500)])).toBe(false);
+  });
+});
+
+describe("pdf file checks (before pdf.js loads)", () => {
+  it("rejects a non-PDF and an oversize file with a clear message", async () => {
+    const { extractPdfText, MAX_PDF_BYTES } = await import("@/lib/pdf");
+    vi.stubGlobal("window", {});
+    const docx = new File(["x"], "notes.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    await expect(extractPdfText(docx)).rejects.toMatchObject({ code: "not_pdf" });
+    const big = { name: "big.pdf", type: "application/pdf", size: MAX_PDF_BYTES + 1 } as File;
+    await expect(extractPdfText(big)).rejects.toMatchObject({ code: "too_big" });
+    vi.unstubAllGlobals();
   });
 });
