@@ -149,8 +149,9 @@ export function HomeHero() {
       </section>
 
       {/* 2. The proof: the paper fades into espresso, the headline rises word by word, the chart draws when reached */}
-      <section aria-labelledby="chart-h" className="relative overflow-hidden bg-ink text-canvas">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, transparent, color-mix(in srgb, var(--ink) 35%, transparent) 40%, var(--ink))" }} />
+      <section aria-labelledby="chart-h" className="relative overflow-hidden text-canvas">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-32 top-44 bg-ink" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-44" style={{ background: "linear-gradient(180deg, transparent, color-mix(in srgb, var(--ink) 18%, transparent) 30%, color-mix(in srgb, var(--ink) 60%, transparent) 65%, var(--ink))" }} />
         <div aria-hidden className="parallax pointer-events-none absolute -right-24 top-10 size-[460px] rounded-full opacity-35" style={{ background: "radial-gradient(closest-side, #c2562b, transparent)" }} />
         <div aria-hidden className="flow-drift pointer-events-none absolute inset-x-[-4%] inset-y-0 text-canvas/20"><FlowLines count={9} height={640} /></div>
         <div className="relative mx-auto grid w-full max-w-6xl gap-10 px-4 pb-20 pt-36 sm:px-8 sm:pb-28 sm:pt-44 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
@@ -172,7 +173,7 @@ export function HomeHero() {
             </div>
           </Reveal>
         </div>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-32" style={{ background: "linear-gradient(180deg, transparent, color-mix(in srgb, var(--sand) 55%, transparent))" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-32" style={{ background: "linear-gradient(0deg, transparent, color-mix(in srgb, var(--ink) 60%, transparent) 35%, var(--ink))" }} />
       </section>
 
       {/* 3. How it works: sand ground, strings in clay, the decision step is the big sage card */}

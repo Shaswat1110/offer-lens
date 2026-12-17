@@ -171,8 +171,10 @@ dialog.sheet[open] > .sheet-card { animation: pop 380ms var(--ease-out); }
   @keyframes parallax { from { transform: translate3d(0, -6%, 0); } to { transform: translate3d(0, 6%, 0); } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rv { opacity: 1; transform: none; filter: none; transition: none; }
-  .wm.pending > span { transform: none; transition: none; }
+  /* Reduced motion: no sliding or blur, but content still fades in as you scroll. */
+  .rv { transform: none; filter: none; transition: opacity 0.8s linear; transition-delay: var(--rd, 0ms); }
+  .wm.pending > span { transform: none; opacity: 0; transition: opacity 0.7s linear; transition-delay: var(--rd, 0ms); }
+  .in .wm.pending > span { opacity: 1; }
   .flow-drift, .hero-out, .parallax { animation: none; }
   dialog.sheet::backdrop, dialog.sheet[open] > .sheet-card { animation: none; }
 }

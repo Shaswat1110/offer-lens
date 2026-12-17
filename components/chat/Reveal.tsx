@@ -11,7 +11,7 @@ export function Reveal({ children, as: Tag = "div", variant = "up", delay = 0, c
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el) return;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
     el.classList.add("rv");
     el.dataset.rv = variant;
@@ -42,7 +42,7 @@ export function RevealWords({ parts, as: Tag = "h2", className = "", id }: { par
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el) return;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
     el.dataset.pending = "1";
     el.querySelectorAll<HTMLElement>(".wm").forEach((w) => w.classList.add("pending"));
