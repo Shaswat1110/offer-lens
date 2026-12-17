@@ -12,7 +12,7 @@ export default function HistoryPage() {
       <AppHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 space-y-5 px-4 py-10">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-zinc-900">Saved offers</h1>
+          <h1 className="text-xl font-semibold text-ink">Saved offers</h1>
           <PrimaryLink href="/">New offer</PrimaryLink>
         </div>
         <HistoryList />

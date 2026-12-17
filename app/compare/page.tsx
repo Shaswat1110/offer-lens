@@ -12,7 +12,7 @@ import { PayoutTable } from "@/components/results/PayoutTable";
 import { Card, primaryBtn } from "@/components/results/Section";
 
 const selectCls =
-  "h-10 w-full rounded-lg border border-zinc-300 bg-transparent px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-700 dark:bg-zinc-950";
+  "h-10 w-full rounded-lg border border-line-strong bg-transparent px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export default function ComparePage() {
   const [offers, setOffers] = useState<SavedOffer[] | null>(null);
@@ -35,13 +35,13 @@ export default function ComparePage() {
     <PageShell title="Compare two offers" intro="Pick two saved offers. The chart shows what you, the founder, would receive at each company sale price.">
       <Card>
         {offers === null ? (
-          <p className="text-sm text-zinc-500">Loading saved offers...</p>
+          <p className="text-sm text-ink-3">Loading saved offers...</p>
         ) : offers.length < 2 ? (
           <p className="text-sm">You need two saved offers to compare. Save another offer first.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm">
-              <span className="mb-1 flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+              <span className="mb-1 flex items-center gap-2 text-ink-2">
                 <span aria-hidden className="inline-block h-0.5 w-6" style={{ background: SERIES_COLORS.a }} /> Offer 1 (solid line)
               </span>
               <select className={selectCls} value={aId} onChange={(e) => setAId(e.target.value)}>
@@ -51,7 +51,7 @@ export default function ComparePage() {
               </select>
             </label>
             <label className="text-sm">
-              <span className="mb-1 flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+              <span className="mb-1 flex items-center gap-2 text-ink-2">
                 <span aria-hidden className="inline-block w-6 border-t-2 border-dashed" style={{ borderColor: SERIES_COLORS.b }} /> Offer 2 (dashed line)
               </span>
               <select className={selectCls} value={bId} onChange={(e) => setBId(e.target.value)}>
@@ -64,7 +64,7 @@ export default function ComparePage() {
         )}
       </Card>
 
-      {a && b && a.id === b.id && <p className="text-sm text-amber-700 dark:text-amber-400">Choose two different offers.</p>}
+      {a && b && a.id === b.id && <p className="text-sm text-warn">Choose two different offers.</p>}
 
       {a && b && cmp && (
         <>

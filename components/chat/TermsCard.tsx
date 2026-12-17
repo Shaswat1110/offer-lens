@@ -4,7 +4,8 @@ import { FIELD_META, formatField, parseFieldInput, type FieldMeta } from "@/lib/
 import { validateDraft } from "@/lib/flow/machine";
 import type { FieldKey, FlowState } from "@/lib/flow/types";
 import type { FlowAction } from "./useFlow";
-import { Button, Card, Tag, inputClass } from "./ui";
+import { CheckpointCard } from "@/components/ui/checkpoint-card";
+import { Button, Tag, inputClass } from "./ui";
 
 const LOW = 0.7;
 
@@ -49,7 +50,7 @@ function FieldInput({ meta, value, disabled, onCommit }: { meta: FieldMeta; valu
         onKeyDown={(e) => e.key === "Enter" && commit(text)}
       />
       {error && (
-        <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-red-700">
+        <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-bad">
           {error}
         </p>
       )}
@@ -63,24 +64,40 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
   if (!ex) return null;
   const check = validateDraft(state.draft);
   return (
-    <Card label="Checkpoint 1: confirm the terms" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-zinc-900">Checkpoint 1: confirm the terms</h3>
-        <div className="flex gap-2">
-          {ex.source === "saved" && <Tag tone="info">Saved result, not a live AI call</Tag>}
-          {!waiting && <Tag tone="good">Approved</Tag>}
-        </div>
-      </div>
-      <ul className="divide-y divide-zinc-100">
+    <CheckpointCard
+      step={1}
+      title="Checkpoint 1: confirm the terms"
+      status={waiting ? "waiting" : "approved"}
+      footer={
+        waiting ? (
+          <>
+            <p className="text-xs text-ink-3">The chat is paused. It continues only after you approve.</p>
+            <Button
+              id="approve-terms"
+              variant="primary"
+              disabled={!check.ok}
+              disabledReason={check.ok ? undefined : check.problems.join(" ")}
+              onClick={() => dispatch({ type: "APPROVE_TERMS" })}
+            >
+              Approve terms and continue
+            </Button>
+          </>
+        ) : undefined
+      }
+    >
+      {ex.source === "saved" && (
+        <div className="mb-2"><Tag tone="info">Saved result, not a live AI call</Tag></div>
+      )}
+      <ul className="divide-y divide-line">
         {FIELD_META.map((meta) => {
           const f = ex.fields[meta.key as FieldKey];
           const value = state.draft[meta.key as FieldKey] ?? null;
           const unsure = f.value === null || f.confidence < LOW;
           const edited = JSON.stringify(value) !== JSON.stringify(f.value);
           return (
-            <li key={meta.key} className={`grid gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "-mx-2 rounded-md bg-amber-50 px-2" : ""}`}>
+            <li key={meta.key} className={`grid gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "-mx-2 rounded-md bg-warn-soft px-2" : ""}`}>
               <div className="space-y-1">
-                <label htmlFor={`f-${meta.key}`} className="text-xs font-medium text-zinc-600">
+                <label htmlFor={`f-${meta.key}`} className="text-xs font-medium text-ink-2">
                   {meta.label}
                 </label>
                 <FieldInput key={formatField(meta.kind, value)} meta={meta} value={value} disabled={!waiting} onCommit={(v) => dispatch({ type: "EDIT_FIELD", key: meta.key, to: v })} />
@@ -88,27 +105,13 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
                   {unsure && <Tag tone="warn">{f.value === null ? "Not found" : `Check this (${Math.round(f.confidence * 100)}% sure)`}</Tag>}
                   {edited && <Tag tone="info">Edited (was {formatField(meta.kind, f.value) || "not found"})</Tag>}
                 </div>
-                {unsure && f.note && <p className="text-xs text-amber-900">{f.note}</p>}
+                {unsure && f.note && <p className="text-xs text-warn">{f.note}</p>}
               </div>
-              <blockquote className="border-l-2 border-zinc-200 pl-3 text-xs leading-5 text-zinc-600">{f.quote ?? <span className="text-zinc-400">No sentence found in the document.</span>}</blockquote>
+              <blockquote className="border-l-2 border-line-strong pl-3 text-[13px] italic leading-5 text-ink-3">{f.quote ? <>&ldquo;{f.quote}&rdquo;</> : <span>No sentence found in the document.</span>}</blockquote>
             </li>
           );
         })}
       </ul>
-      {waiting && (
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-xs text-zinc-500">The chat is paused. It continues only after you approve.</p>
-          <Button
-            id="approve-terms"
-            variant="primary"
-            disabled={!check.ok}
-            disabledReason={check.ok ? undefined : check.problems.join(" ")}
-            onClick={() => dispatch({ type: "APPROVE_TERMS" })}
-          >
-            Approve terms and continue
-          </Button>
-        </div>
-      )}
-    </Card>
+    </CheckpointCard>
   );
 }

@@ -24,12 +24,12 @@ export default function NegotiatePage() {
   }, []);
 
   if (data === undefined) {
-    return <PageShell title="Negotiation plan"><p className="text-sm text-zinc-500">Loading...</p></PageShell>;
+    return <PageShell title="Negotiation plan"><p className="text-sm text-ink-3">Loading...</p></PageShell>;
   }
   if (data === null) {
     return (
       <PageShell title="Negotiation plan">
-        <p className="text-sm text-zinc-600">No offer to negotiate yet. <Link className="underline" href="/">Read an offer first</Link>, approve its terms, then come back.</p>
+        <p className="text-sm text-ink-2">No offer to negotiate yet. <Link className="underline" href="/">Read an offer first</Link>, approve its terms, then come back.</p>
       </PageShell>
     );
   }

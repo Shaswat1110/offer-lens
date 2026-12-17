@@ -30,7 +30,7 @@ export function MessageBubble({ message, stream, startOpen, children }: Props) {
 
   return (
     <div className={`ol-enter flex ${mine ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[92%] space-y-2 ${mine ? "rounded-2xl rounded-br-sm bg-zinc-900 px-4 py-2.5 text-sm text-white" : "w-full text-sm text-zinc-800"}`}>
+      <div className={`max-w-[92%] space-y-2 ${mine ? "rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-sm text-white" : "w-full text-sm text-ink-2"}`}>
         <p className="leading-6">
           <StreamText text={message.text} stream={stream} />
         </p>
@@ -54,12 +54,12 @@ export function MessageBubble({ message, stream, startOpen, children }: Props) {
           </div>
         )}
         {more && message.more && (
-          <p id={`${uid}-more`} className="ol-enter rounded-md bg-zinc-50 p-3 leading-6 text-zinc-700">
+          <p id={`${uid}-more`} className="ol-enter rounded-md bg-soft p-3 leading-6 text-ink-2">
             {message.more}
           </p>
         )}
         {sources && message.sources && (
-          <ul id={`${uid}-src`} className="ol-enter space-y-1 rounded-md bg-zinc-50 p-3 text-xs text-zinc-600">
+          <ul id={`${uid}-src`} className="ol-enter space-y-1 rounded-md bg-soft p-3 text-xs text-ink-2">
             {message.sources.map((s) => (
               <li key={s.label}>
                 <span className="font-medium">{s.label}:</span> <q>{s.quote}</q>
@@ -68,7 +68,7 @@ export function MessageBubble({ message, stream, startOpen, children }: Props) {
           </ul>
         )}
         {formula && message.formula && (
-          <code id={`${uid}-f`} className="ol-enter block rounded-md bg-zinc-50 p-3 font-mono text-xs text-zinc-700">
+          <code id={`${uid}-f`} className="ol-enter block rounded-md bg-soft p-3 font-mono text-xs text-ink-2">
             {message.formula}
           </code>
         )}

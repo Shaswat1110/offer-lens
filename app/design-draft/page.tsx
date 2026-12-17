@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { PayoutChart } from "@/components/ui/payout-chart";
+import { HeroChart } from "@/components/chat/HeroChart";
 import { HeroComposer } from "./hero-composer";
 import { LegalFooter, Nav } from "./nav";
 
@@ -34,12 +34,9 @@ export default function DesignDraftHome() {
           <Card className="mx-auto max-w-4xl p-5 sm:p-7">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="chart-h" className="text-lg font-semibold tracking-tight text-ink">What you take home</h2>
-              <p className="text-sm text-ink-3">Same $2M raise. Offer B has the bigger headline number.</p>
+              <p className="text-sm text-ink-3">Same $2M raise. Two invented offers.</p>
             </div>
-            <PayoutChart height={300} />
-            <p className="mt-3 rounded-md bg-soft px-4 py-3 text-sm text-ink-2">
-              Offer B pays you less in every sale below <strong className="font-semibold text-ink">$84M</strong>. Its 2x participating preference takes $4M first.
-            </p>
+            <HeroChart />
           </Card>
         </section>
 

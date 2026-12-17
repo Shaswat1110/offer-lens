@@ -1,19 +1,19 @@
 import type { ReactNode } from "react";
 
-/** Quiet text-link style, shared by result components. Restyle here. */
+/** Quiet text-link style, shared by result components. */
 export const linkBtn =
-  "text-sm text-zinc-600 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-950 hover:decoration-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50";
+  "rounded-md text-sm font-medium text-accent-ink underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:text-ink-3";
 
 /** The one filled button style. Use once per screen. */
 export const primaryBtn =
-  "inline-flex h-10 items-center justify-center rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white transition-all hover:bg-zinc-700 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200";
+  "inline-flex h-11 items-center justify-center rounded-full bg-accent px-6 text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] active:bg-accent-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:bg-line disabled:text-ink-3 disabled:shadow-none";
 
 export function Card({ title, children, aside }: { title?: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-950">
+    <section className="rounded-xl border border-line bg-surface p-4 shadow-card sm:p-6">
       {(title || aside) && (
         <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          {title && <h2 className="text-base font-semibold tracking-tight">{title}</h2>}
+          {title && <h2 className="text-base font-semibold tracking-tight text-ink">{title}</h2>}
           {aside}
         </header>
       )}

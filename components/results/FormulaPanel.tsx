@@ -21,15 +21,15 @@ export function FormulaPanel({ result, label = "Show formula" }: { result: Payou
         <div className="overflow-hidden">
           <dl className="mt-3 space-y-2 text-sm">
             {result.rows.map((r) => (
-              <div key={r.exit} className="rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-900">
+              <div key={r.exit} className="rounded-lg bg-soft px-3 py-2">
                 <dt className="font-medium">Sale at {formatUsd(r.exit)}</dt>
-                <dd className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
+                <dd className="font-mono text-xs text-ink-2">
                   {r.formula} = {formatUsd(r.founderPayout)} to the founder
                 </dd>
               </div>
             ))}
           </dl>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-zinc-500">
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-ink-3">
             {result.assumptions.map((a) => (
               <li key={a}>{a}</li>
             ))}

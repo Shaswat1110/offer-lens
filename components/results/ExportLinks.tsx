@@ -13,7 +13,7 @@ export function ExportLinks({ brief, offerId, hideMarkdown }: Props) {
   const ev = offerExpiryEvent({ id: offerId, investorName: terms.investorName, expiryDate: terms.expiryDate });
   return (
     <nav aria-label="Downloads" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <span className="text-xs text-zinc-500">Saved to your device only:</span>
+      <span className="text-xs text-ink-3">Saved to your device only:</span>
       {!hideMarkdown && (
         <button type="button" className={linkBtn} onClick={() => downloadText(`${slug}-brief.md`, "text/markdown", buildBriefMarkdown(brief))}>
           Brief (Markdown)
@@ -34,7 +34,7 @@ export function ExportLinks({ brief, offerId, hideMarkdown }: Props) {
           Calendar reminder
         </button>
       ) : (
-        <span className="text-xs text-zinc-400">No expiry date, so no reminder</span>
+        <span className="text-xs text-ink-3">No expiry date, so no reminder</span>
       )}
     </nav>
   );

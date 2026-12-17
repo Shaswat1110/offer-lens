@@ -37,12 +37,12 @@ export function AccountMenu({ onDeleted }: { onDeleted?: () => void }) {
   }
 
   return (
-    <div className="space-y-2 text-sm text-zinc-600">
+    <div className="space-y-2 text-sm text-ink-2">
       <p>Signed in as {user.email}</p>
       <div className="flex flex-wrap gap-4">
-        <button type="button" onClick={() => void signOut()} className="underline underline-offset-4 hover:text-zinc-900">Sign out</button>
-        <button type="button" disabled={busy} onClick={() => void deleteMine(false)} className="underline underline-offset-4 hover:text-zinc-900 disabled:opacity-50">Delete my data</button>
-        <button type="button" disabled={busy} onClick={() => void deleteMine(true)} className="underline underline-offset-4 hover:text-zinc-900 disabled:opacity-50">Delete my account</button>
+        <button type="button" onClick={() => void signOut()} className="underline underline-offset-4 hover:text-ink">Sign out</button>
+        <button type="button" disabled={busy} onClick={() => void deleteMine(false)} className="underline underline-offset-4 hover:text-ink disabled:opacity-50">Delete my data</button>
+        <button type="button" disabled={busy} onClick={() => void deleteMine(true)} className="underline underline-offset-4 hover:text-ink disabled:opacity-50">Delete my account</button>
       </div>
       <p role="status" aria-live="polite">{msg}</p>
     </div>

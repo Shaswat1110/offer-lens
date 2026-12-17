@@ -7,7 +7,7 @@ export function PayoutTable({ result, caption }: { result: PayoutResult; caption
       <table className="w-full min-w-[420px] border-collapse text-sm tabular-nums">
         <caption className="sr-only">{caption ?? "Payout by sale price"}</caption>
         <thead>
-          <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800">
+          <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-3">
             <th scope="col" className="py-2 pr-3 font-medium">Sale price</th>
             <th scope="col" className="py-2 pr-3 text-right font-medium">Founder gets</th>
             <th scope="col" className="py-2 pr-3 text-right font-medium">Founder share</th>
@@ -16,7 +16,7 @@ export function PayoutTable({ result, caption }: { result: PayoutResult; caption
         </thead>
         <tbody>
           {result.rows.map((r) => (
-            <tr key={r.exit} className="border-b border-zinc-100 dark:border-zinc-900">
+            <tr key={r.exit} className="border-b border-line">
               <th scope="row" className="py-2 pr-3 text-left font-medium">{formatUsd(r.exit)}</th>
               <td className="py-2 pr-3 text-right">{formatUsd(r.founderPayout)}</td>
               <td className="py-2 pr-3 text-right">{formatPct(r.founderPct)}</td>

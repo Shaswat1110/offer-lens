@@ -18,7 +18,7 @@ export function SaveOffersPrompt({ next = "/" }: { next?: string }) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="text-sm text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="text-sm text-ink-3 underline-offset-4 hover:text-ink hover:underline">
         Save my offers
       </button>
     );
@@ -26,8 +26,8 @@ export function SaveOffersPrompt({ next = "/" }: { next?: string }) {
 
   return (
     <div className="max-w-sm space-y-3 text-sm" role="group" aria-label="Save my offers">
-      <p className="text-zinc-600">Sign in to keep your offers across devices. Optional. Your work is not lost if you skip it.</p>
-      <button type="button" onClick={async () => { const r = await signInWithGoogle(next); if (r.error) setStatus({ kind: "error", msg: r.error }); }} className="text-zinc-900 underline underline-offset-4">
+      <p className="text-ink-2">Sign in to keep your offers across devices. Optional. Your work is not lost if you skip it.</p>
+      <button type="button" onClick={async () => { const r = await signInWithGoogle(next); if (r.error) setStatus({ kind: "error", msg: r.error }); }} className="text-ink underline underline-offset-4">
         Continue with Google
       </button>
       <form
@@ -39,13 +39,13 @@ export function SaveOffersPrompt({ next = "/" }: { next?: string }) {
         }}
       >
         <label className="sr-only" htmlFor="save-email">Email</label>
-        <input id="save-email" type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" className="min-w-0 flex-1 rounded border border-zinc-300 px-2 py-1" />
-        <button type="submit" className="text-zinc-900 underline underline-offset-4">Email me a link</button>
+        <input id="save-email" type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" className="min-w-0 flex-1 rounded border border-line-strong px-2 py-1" />
+        <button type="submit" className="text-ink underline underline-offset-4">Email me a link</button>
       </form>
-      <p role="status" aria-live="polite" className={status.kind === "error" ? "text-red-700" : "text-zinc-600"}>
+      <p role="status" aria-live="polite" className={status.kind === "error" ? "text-bad" : "text-ink-2"}>
         {status.kind === "sent" ? "Check your inbox for the sign-in link." : status.msg}
       </p>
-      <button type="button" onClick={() => setOpen(false)} className="text-zinc-500 hover:text-zinc-900">Not now</button>
+      <button type="button" onClick={() => setOpen(false)} className="text-ink-3 hover:text-ink">Not now</button>
     </div>
   );
 }

@@ -11,7 +11,7 @@ export function ChartsSlot({ state }: { state: FlowState }) {
   const [table, setTable] = useState(false);
   if (!state.payout) {
     return (
-      <p className="text-sm text-zinc-500">
+      <p className="text-sm text-ink-3">
         {state.step === "checkpoint1" ? "Results appear here after you approve the terms." : "Results appear here once an offer is read."}
       </p>
     );
@@ -19,17 +19,17 @@ export function ChartsSlot({ state }: { state: FlowState }) {
   const name = state.terms?.investorName ?? "This offer";
   return (
     <div className="ol-enter space-y-4">
-      <h3 className="text-sm font-semibold text-zinc-900">What you receive at each sale price</h3>
+      <h3 className="text-sm font-semibold text-ink">What you receive at each sale price</h3>
       <PayoutChart a={{ name, result: state.payout }} height={260} />
       <Toggle open={table} onClick={() => setTable((v) => !v)}>{table ? "Hide table" : "Show table"}</Toggle>
       {table && <PayoutTable result={state.payout} />}
       <FormulaPanel result={state.payout} />
-      <ul className="list-disc space-y-1 pl-5 text-xs text-zinc-500">
+      <ul className="list-disc space-y-1 pl-5 text-xs text-ink-3">
         {state.payout.assumptions.map((a) => (
           <li key={a}>{a}</li>
         ))}
       </ul>
-      {state.compare && <p className="text-sm text-zinc-700">{state.compare.note}</p>}
+      {state.compare && <p className="text-sm text-ink-2">{state.compare.note}</p>}
     </div>
   );
 }

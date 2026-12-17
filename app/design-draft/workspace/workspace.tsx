@@ -6,7 +6,7 @@ import { Callout } from "@/components/ui/callout";
 import { Card, Eyebrow } from "@/components/ui/card";
 import { ChatMessage } from "@/components/ui/chat-message";
 import { CheckpointCard } from "@/components/ui/checkpoint-card";
-import { PayoutChart } from "@/components/ui/payout-chart";
+import { HeroChart } from "@/components/chat/HeroChart";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 
 type Row = { key: string; label: string; value: string; quote: string; confidence: number };
@@ -90,7 +90,7 @@ export function Workspace() {
 
         {approved && (
           <ChatMessage from="assistant" index={0}>
-            Thanks. Here is what you would take home. Offer B looks bigger, but it pays you less in most sales. Open the formula to see why.
+            Thanks. Here is what you would take home. Offer A looks bigger, but it pays you less in most sales. Open the formula to see why.
           </ChatMessage>
         )}
 
@@ -113,12 +113,12 @@ export function Workspace() {
             </div>
             {approved ? <Badge tone="good">Based on your approved terms</Badge> : <Badge>Preview</Badge>}
           </div>
-          <PayoutChart height={280} dim={!approved} />
+          <div className={`transition-opacity duration-500 ${approved ? "" : "opacity-40"}`}><HeroChart /></div>
           {!approved && <p className="mt-2 text-sm text-ink-3">Shown faded. It becomes final after you approve the terms.</p>}
           {approved && (
             <div className="rise mt-3 grid grid-cols-2 gap-3">
-              <div className="rounded-md bg-soft px-4 py-3"><p className="text-xs text-ink-3">At a $20M sale · Offer A</p><p className="font-mono text-xl font-medium text-ink">$16.7M</p></div>
-              <div className="rounded-md bg-warn-soft px-4 py-3"><p className="text-xs text-warn">At a $20M sale · Offer B</p><p className="font-mono text-xl font-medium text-warn">$14.0M</p></div>
+              <div className="rounded-md bg-warn-soft px-4 py-3"><p className="text-xs text-warn">At a $20M sale · Offer A</p><p className="font-mono text-xl font-medium text-warn">$13.3M</p></div>
+              <div className="rounded-md bg-soft px-4 py-3"><p className="text-xs text-ink-3">At a $20M sale · Offer B</p><p className="font-mono text-xl font-medium text-ink">$16.0M</p></div>
             </div>
           )}
           <div className="mt-4 border-t border-line pt-3">
@@ -126,10 +126,10 @@ export function Workspace() {
             <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${formula ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
               <div className="overflow-hidden">
                 <div className="mt-3 space-y-2 rounded-md bg-soft p-4 font-mono text-[13px] leading-relaxed text-ink-2">
-                  <p>Offer B, sale price X:</p>
-                  <p>investor = min(X, 2 × $2M) + 12.5% × (X − $4M)</p>
+                  <p>Offer A, sale price X:</p>
+                  <p>investor = 2 × $2M first, then a share of the rest</p>
                   <p>you = X − investor</p>
-                  <p className="text-ink-3">Example, X = $40M: investor = $4M + $4.5M = $8.5M, you = $14.0M.</p>
+                  <p className="text-ink-3">Example, X = $20M: you receive $13.3M. Offer B pays $16.0M.</p>
                 </div>
               </div>
             </div>

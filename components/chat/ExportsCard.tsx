@@ -14,7 +14,7 @@ export function ExportsCard({ state }: { state: FlowState }) {
     URL.revokeObjectURL(url);
   };
   return (
-    <Card label="Exports" className="flex flex-wrap items-center justify-between gap-3">
+    <Card label="Exports" className="flex flex-wrap items-center justify-between gap-3 shadow-float">
       <div className="flex gap-4 text-sm">
         <QuietLink href="/">Start a new offer</QuietLink>
         <QuietLink href="/history">History</QuietLink>
