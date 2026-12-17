@@ -10,7 +10,7 @@ import { Button, Tag, inputClass } from "./ui";
 
 const LOW = 0.7;
 
-function FieldInput({ meta, value, disabled, onCommit }: { meta: FieldMeta; value: unknown; disabled: boolean; onCommit: (v: unknown) => void }) {
+function FieldEditor({ meta, value, disabled, onCommit }: { meta: FieldMeta; value: unknown; disabled: boolean; onCommit: (v: unknown) => void }) {
   const shown = formatField(meta.kind, value);
   const [text, setText] = useState(shown);
   const [error, setError] = useState<string | null>(null);
@@ -98,6 +98,41 @@ function FieldInput({ meta, value, disabled, onCommit }: { meta: FieldMeta; valu
   );
 }
 
+/** Shows the value as plain text with a pencil. The edit box only opens when you click, or when the value is missing. */
+function FieldInput(props: { meta: FieldMeta; value: unknown; disabled: boolean; onCommit: (v: unknown) => void }) {
+  const shown = formatField(props.meta.kind, props.value);
+  const [editing, setEditing] = useState(shown === "");
+  const id = `f-${props.meta.key}`;
+  if (props.disabled || !editing)
+    return (
+      <button
+        type="button"
+        id={id}
+        disabled={props.disabled}
+        aria-label={`${props.meta.label}: ${shown || "not set"}. Edit`}
+        onClick={() => {
+          setEditing(true);
+          setTimeout(() => document.getElementById(id)?.focus(), 0);
+        }}
+        className="group flex w-full items-center justify-between gap-2 rounded-lg border border-transparent bg-soft/70 px-2.5 py-1.5 text-left transition-[background-color,border-color] hover:border-line-strong hover:bg-soft disabled:cursor-default disabled:hover:border-transparent focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <span className="truncate font-mono text-[13px] font-medium text-ink">{shown || "not set"}</span>
+        {!props.disabled && (
+          <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-3 transition-colors group-hover:text-accent-ink"><path d="M11 2.5 13.5 5 5.5 13l-3 .5.5-3z" /></svg>
+        )}
+      </button>
+    );
+  return (
+    <FieldEditor
+      {...props}
+      onCommit={(v) => {
+        props.onCommit(v);
+        setEditing(false);
+      }}
+    />
+  );
+}
+
 export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a: FlowAction) => void }) {
   const waiting = state.checkpoints.terms.status === "waiting" && state.step === "checkpoint1";
   const ex = state.extraction;
@@ -127,7 +162,8 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
                 onClick={() => {
                   const el = document.getElementById(`f-${firstBad.key}`);
                   el?.scrollIntoView({ block: "center", behavior: "smooth" });
-                  el?.focus();
+                  if (el instanceof HTMLButtonElement) el.click();
+                  else el?.focus();
                 }}
               >
                 Go to {firstBad.label.toLowerCase()}

@@ -22,7 +22,7 @@ export function CheckpointCard({
         {waiting ? <Badge tone="accent">Waiting for you</Badge> : <Badge tone="good">Approved</Badge>}
       </header>
       <div className="px-5 py-4">{children}</div>
-      {footer && <footer className="flex items-center justify-between gap-3 border-t border-line bg-soft/60 px-5 py-3.5 rounded-b-xl">{footer}</footer>}
+      {footer && <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line bg-soft/60 px-5 py-3.5 rounded-b-xl">{footer}</footer>}
     </section>
   );
 }

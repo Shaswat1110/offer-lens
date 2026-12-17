@@ -13,6 +13,14 @@ const LABEL: Record<PriorityKey, { name: string; hint: string }> = {
 };
 const TONE = { "must-have": "warn", "nice-to-have": "info", "can-give-up": "neutral" } as const;
 
+function ArrowBtn({ dir, disabled, onClick, label }: { dir: "up" | "down"; disabled: boolean; onClick: () => void; label: string }) {
+  return (
+    <button type="button" disabled={disabled} onClick={onClick} aria-label={label} className="grid size-8 place-items-center rounded-lg border border-line-strong bg-surface text-ink-2 shadow-card transition-[background-color,transform,opacity] hover:bg-soft hover:text-ink active:scale-90 disabled:opacity-30 disabled:shadow-none disabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{dir === "up" ? <path d="M8 13V3m0 0L4 7m4-4 4 4" /> : <path d="M8 3v10m0 0 4-4m-4 4L4 9" />}</svg>
+    </button>
+  );
+}
+
 function AskRow({ ask, waiting, dispatch }: { ask: Ask; waiting: boolean; dispatch: (a: FlowAction) => void }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(ask.text);
@@ -92,8 +100,8 @@ export function PrioritiesCard({ state, dispatch }: { state: FlowState; dispatch
                 </span>
                 {waiting && (
                   <span className="flex gap-3">
-                    <Button disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move ${LABEL[k].name} up`}>Up</Button>
-                    <Button disabled={i === order.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${LABEL[k].name} down`}>Down</Button>
+                    <ArrowBtn dir="up" disabled={i === 0} onClick={() => move(i, -1)} label={`Move ${LABEL[k].name} up`} />
+                    <ArrowBtn dir="down" disabled={i === order.length - 1} onClick={() => move(i, 1)} label={`Move ${LABEL[k].name} down`} />
                   </span>
                 )}
               </li>

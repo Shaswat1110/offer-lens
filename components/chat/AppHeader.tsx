@@ -3,15 +3,14 @@ import type { ReactNode } from "react";
 import { AccountMenuLink, pillBtn } from "@/components/auth/AccountMenuLink";
 import { GlassHeader } from "./GlassHeader";
 
-/** Lens mark: a ring, a clay half-fill and a handle. Drawn for this product. */
+/** Offer Lens mark: two offers (two circles) and the lens where they overlap, in clay. */
 export function LogoMark({ className = "size-8" }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 32 32" className={className} fill="none">
       <rect width="32" height="32" rx="9" fill="#2a1d17" />
-      <circle cx="14.5" cy="14.5" r="7" stroke="#f6f0e6" strokeWidth="2.2" />
-      <path d="M14.5 7.5a7 7 0 0 1 0 14z" fill="#c2562b" />
-      <path d="M19.8 19.8 25 25" stroke="#f6f0e6" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="11.6" cy="11.8" r="1.3" fill="#f6f0e6" fillOpacity=".85" />
+      <circle cx="12.2" cy="16" r="7.2" stroke="#f6f0e6" strokeOpacity=".9" strokeWidth="1.8" />
+      <circle cx="19.8" cy="16" r="7.2" stroke="#f6f0e6" strokeOpacity=".9" strokeWidth="1.8" />
+      <path d="M16 9.6a7.2 7.2 0 0 1 0 12.8 7.2 7.2 0 0 1 0-12.8z" fill="#e0703f" />
     </svg>
   );
 }
@@ -19,7 +18,7 @@ export function LogoMark({ className = "size-8" }: { className?: string }) {
 export function Logo() {
   return (
     <Link href="/" className="group flex items-center gap-2.5 rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-      <LogoMark className="size-8 transition-transform duration-300 group-hover:rotate-[-8deg]" />
+      <LogoMark className="size-8 transition-transform duration-300 group-hover:scale-110" />
       <span className="flex items-baseline gap-1 leading-none">
         <span className="text-[19px] font-semibold tracking-[-0.02em] text-ink">Offer</span>
         <span className="font-serif text-[23px] italic text-accent-ink">Lens</span>
