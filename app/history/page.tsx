@@ -1,3 +1,5 @@
+import { AccountMenu } from "@/components/auth/AccountMenu";
+import { SaveOffersPrompt } from "@/components/auth/SaveOffersPrompt";
 import { AppHeader } from "@/components/chat/AppHeader";
 import { HistoryList } from "@/components/chat/HistoryList";
 import { PageShell, PrimaryLink } from "@/components/chat/ui";
@@ -14,6 +16,8 @@ export default function HistoryPage() {
           <PrimaryLink href="/">New offer</PrimaryLink>
         </div>
         <HistoryList />
+        <SaveOffersPrompt next="/history" />
+        <AccountMenu />
       </main>
     </PageShell>
   );

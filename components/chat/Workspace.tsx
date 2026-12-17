@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isPaused } from "@/lib/flow/machine";
 import type { FlowState, FlowStep } from "@/lib/flow/types";
+import { SaveOffersPrompt } from "@/components/auth/SaveOffersPrompt";
 import { AppHeader, Disclaimer } from "./AppHeader";
 import { ChartsSlot } from "./ChartsSlot";
 import { DecisionLog } from "./DecisionLog";
@@ -39,13 +40,14 @@ function StatusBar({ state }: { state: FlowState }) {
   } else if (isPaused(state)) {
     body = <>Paused at {state.step === "checkpoint1" ? "Checkpoint 1" : "Checkpoint 2"}. The chat continues only after you approve.</>;
   } else if (state.done) {
-    body = <>Done. Your decisions are saved in this browser.</>;
+    body = <>Done. Your decisions are saved.</>;
   } else if (state.step === "input" && state.error) {
     body = <>That did not work. <QuietLink href="/">Try another offer</QuietLink></>;
   }
   return (
-    <div role="status" aria-live="polite" className="flex min-h-10 items-center gap-2 border-t border-zinc-200 px-4 text-xs text-zinc-600">
+    <div role="status" aria-live="polite" className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-t border-zinc-200 px-4 text-xs text-zinc-600">
       {body}
+      {state.extraction && <SaveOffersPrompt next={`/chat/${state.id}`} />}
     </div>
   );
 }

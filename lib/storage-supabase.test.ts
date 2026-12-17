@@ -1,50 +1,62 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createSupabaseStorage, importLocalOffers, type OfferStorage, type StoredOffer } from "./storage-supabase";
+import { createState } from "@/lib/flow/machine";
+import type { OfferStore } from "@/lib/storage";
+import { createSupabaseOfferStore, importLocalOffers } from "./storage-supabase";
 
-const terms = { investorName: "A", investment: 1, preMoneyValuation: 4, optionPoolPct: 0, optionPoolInPreMoney: true, liquidationPrefMultiple: 1, participation: "none" as const, antiDilution: "broad" as const, vetoRights: [], dividendPct: 0, expiryDate: null };
+const ID = "00000000-0000-4000-8000-000000000001";
+const ID2 = "00000000-0000-4000-8000-000000000002";
 
-function fakeClient(rows: unknown[]) {
-  const calls: string[] = [];
+function fake(rows: { state: unknown }[]) {
+  const calls: { op: string; arg?: unknown }[] = [];
   const q: Record<string, unknown> = {};
-  const chain = () => q;
+  const self = () => q;
   Object.assign(q, {
-    select: chain, order: chain, limit: () => Promise.resolve({ data: rows, error: null }),
-    upsert: (r: unknown) => { calls.push("upsert:" + JSON.stringify(r)); return q; },
-    single: () => Promise.resolve({ data: rows[0], error: null }),
+    select: self, not: self, eq: self,
+    limit: () => Promise.resolve({ data: rows, error: null }),
+    maybeSingle: () => Promise.resolve({ data: rows[0] ?? null, error: null }),
+    upsert: (arg: unknown) => { calls.push({ op: "upsert", arg }); return Promise.resolve({ error: null }); },
+    delete: () => { calls.push({ op: "delete" }); return q; },
+    insert: (arg: unknown) => { calls.push({ op: "insert", arg }); return Promise.resolve({ error: null }); },
+    then: (r: (v: unknown) => unknown) => r({ error: null }),
   });
-  return { client: { from: () => q, rpc: (n: string) => { calls.push("rpc:" + n); return Promise.resolve({ error: null }); } } as unknown as SupabaseClient, calls };
+  return { client: { from: () => q } as unknown as SupabaseClient, calls };
 }
 
-describe("supabase storage", () => {
-  it("skips malformed rows instead of crashing", async () => {
-    const good = { id: "1", name: "n", terms, extraction: null, created_at: "2026-01-01T00:00:00Z" };
-    const { client } = fakeClient([good, { id: "2", name: "bad", terms: { nope: 1 }, created_at: "x" }]);
-    const list = await createSupabaseStorage(client).listOffers();
-    expect(list.map((o) => o.id)).toEqual(["1"]);
+describe("supabase offer store", () => {
+  it("lists valid states newest first and skips malformed rows", async () => {
+    const a = createState(ID, "2026-12-17T10:00:00Z");
+    const b = createState(ID2, "2026-12-17T11:00:00Z");
+    const { client } = fake([{ state: a }, { state: { junk: 1 } }, { state: b }]);
+    expect((await createSupabaseOfferStore(client).list()).map((s) => s.id)).toEqual([ID2, ID]);
   });
-  it("deleteAll calls the delete_my_data function", async () => {
-    const { client, calls } = fakeClient([]);
-    await createSupabaseStorage(client).deleteAll();
-    expect(calls).toContain("rpc:delete_my_data");
+  it("saves with the state column and never sends a non-UUID id", async () => {
+    const { client, calls } = fake([]);
+    const store = createSupabaseOfferStore(client);
+    await store.save(createState(ID, "2026-12-17T10:00:00Z"));
+    await store.save(createState("local-123", "2026-12-17T10:00:00Z"));
+    const ups = calls.filter((c) => c.op === "upsert");
+    expect(ups).toHaveLength(1);
+    expect((ups[0].arg as { id: string; state: unknown }).id).toBe(ID);
   });
-  it("does not send non-UUID ids to the database", async () => {
-    const row = { id: "00000000-0000-4000-8000-000000000001", name: "n", terms, extraction: null, created_at: "2026-01-01T00:00:00Z" };
-    const { client, calls } = fakeClient([row]);
-    await createSupabaseStorage(client).saveOffer({ id: "local-123", name: "n", terms });
-    expect(calls[0]).not.toContain("local-123");
+  it("get returns null for a non-UUID id without calling the database", async () => {
+    const { client, calls } = fake([]);
+    expect(await createSupabaseOfferStore(client).get("nope")).toBeNull();
+    expect(calls).toHaveLength(0);
   });
 });
 
 describe("importLocalOffers", () => {
   it("imports only offers the cloud does not have", async () => {
     const saved: string[] = [];
-    const cloud = {
-      listOffers: async () => [{ id: "a" }] as StoredOffer[],
-      saveOffer: async (o: StoredOffer) => { saved.push(o.id); return o; },
-    } as unknown as OfferStorage;
-    const mk = (id: string): StoredOffer => ({ id, name: id, terms, createdAt: "2026-01-01T00:00:00Z" });
-    expect(await importLocalOffers(cloud, [mk("a"), mk("b")])).toBe(1);
-    expect(saved).toEqual(["b"]);
+    const cloud: OfferStore = {
+      list: async () => [createState(ID, "2026-12-17T10:00:00Z")],
+      get: async () => null,
+      save: async (s) => { saved.push(s.id); },
+      remove: async () => {},
+    };
+    const local = [createState(ID, "2026-12-17T10:00:00Z"), createState(ID2, "2026-12-17T11:00:00Z"), createState("local-1", "2026-12-17T11:00:00Z")];
+    expect(await importLocalOffers(cloud, local)).toBe(1);
+    expect(saved).toEqual([ID2]);
   });
 });

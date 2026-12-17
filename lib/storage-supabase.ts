@@ -1,102 +1,101 @@
-// Cloud storage for signed-in users. Same methods as the guest (localStorage) storage in lib/storage.ts.
+// Cloud storage for signed-in users. Same shape as the guest store in lib/storage.ts (OfferStore).
 // Every call runs as the signed-in user, so Row Level Security limits it to that user's rows.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { z } from "zod";
-import { ExtractionResult, Terms } from "@/lib/types";
+import type { FlowState } from "@/lib/flow/types";
+import type { OfferStore } from "@/lib/storage";
 
-export type StoredOffer = {
-  id: string;
-  name: string;
-  terms: Terms;
-  extraction?: ExtractionResult | null;
-  createdAt: string; // ISO
-};
+const MAX_STATE_BYTES = 900_000; // database limit is 1 MB
 
-export type DecisionEntry = { offerId?: string | null; field: string; from: unknown; to: unknown; at?: string };
+const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 
-/** Assumed shape of the interface chat-shell defines in lib/storage.ts. */
-export interface OfferStorage {
-  listOffers(): Promise<StoredOffer[]>;
-  saveOffer(offer: Omit<StoredOffer, "id" | "createdAt"> & { id?: string; createdAt?: string }): Promise<StoredOffer>;
-  deleteOffer(id: string): Promise<void>;
-  logDecision(entry: DecisionEntry): Promise<void>;
-  deleteAll(): Promise<void>;
+function asState(raw: unknown): FlowState | null {
+  const v = raw as FlowState | null;
+  return v && v.version === 1 && typeof v.id === "string" && Array.isArray(v.messages) ? v : null;
 }
 
-const Row = z.object({
-  id: z.string(),
-  name: z.string(),
-  terms: Terms,
-  extraction: ExtractionResult.nullable().optional(),
-  created_at: z.string(),
-});
-
-const isUuid = (s: string | undefined): s is string => !!s && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
-
-function fromRow(raw: unknown): StoredOffer | null {
-  const r = Row.safeParse(raw);
-  if (!r.success) return null; // skip rows that no longer match the schema instead of crashing the page
-  return { id: r.data.id, name: r.data.name, terms: r.data.terms, extraction: r.data.extraction ?? null, createdAt: r.data.created_at };
+/** Shrink a state that is too large for the database: drop the pasted source text first. */
+function fit(state: FlowState): FlowState {
+  if (JSON.stringify(state).length <= MAX_STATE_BYTES) return state;
+  return { ...state, rawText: state.rawText.slice(0, 2000) };
 }
 
-export function createSupabaseStorage(supabase: SupabaseClient): OfferStorage {
+export function createSupabaseOfferStore(supabase: SupabaseClient): OfferStore {
+  const loggedEdits = new Map<string, number>();
+
+  async function syncDecisions(state: FlowState) {
+    const edits = [
+      ...state.checkpoints.terms.edits.map((e) => ({ ...e, checkpoint: "terms" })),
+      ...state.checkpoints.priorities.edits.map((e) => ({ ...e, checkpoint: "priorities" })),
+    ];
+    if (loggedEdits.get(state.id) === edits.length) return;
+    // Small list: replace the whole log for this offer so it always matches the chat.
+    await supabase.from("decisions").delete().eq("offer_id", state.id);
+    if (edits.length) {
+      const { error } = await supabase.from("decisions").insert(
+        edits.map((e) => ({
+          offer_id: state.id,
+          field: `${e.checkpoint}:${String(e.field)}`.slice(0, 100),
+          from_value: e.from ?? null,
+          to_value: e.to ?? null,
+          at: e.at,
+        })),
+      );
+      if (error) return;
+    }
+    loggedEdits.set(state.id, edits.length);
+  }
+
   return {
-    async listOffers() {
-      const { data, error } = await supabase.from("offers").select("id,name,terms,extraction,created_at").order("created_at", { ascending: false }).limit(200);
+    async list() {
+      const { data, error } = await supabase.from("offers").select("state").not("state", "is", null).limit(200);
       if (error) throw new Error("Could not load saved offers.");
-      return (data ?? []).map(fromRow).filter((o): o is StoredOffer => o !== null);
+      return (data ?? [])
+        .map((r) => asState((r as { state: unknown }).state))
+        .filter((s): s is FlowState => s !== null)
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     },
 
-    async saveOffer(offer) {
-      const row = {
-        ...(isUuid(offer.id) ? { id: offer.id } : {}),
-        name: offer.name.slice(0, 200) || "Untitled offer",
-        terms: offer.terms,
-        extraction: offer.extraction ?? null,
-        ...(offer.createdAt ? { created_at: offer.createdAt } : {}),
-      };
+    async get(id) {
+      if (!isUuid(id)) return null;
+      const { data, error } = await supabase.from("offers").select("state").eq("id", id).maybeSingle();
+      if (error || !data) return null;
+      return asState((data as { state: unknown }).state);
+    },
+
+    async save(state) {
+      if (!isUuid(state.id)) return; // chat ids are UUIDs; anything else cannot be stored
+      const s = fit(state);
       // user_id is filled by the database default (auth.uid()) and checked by RLS.
-      const { data, error } = await supabase.from("offers").upsert(row).select("id,name,terms,extraction,created_at").single();
+      const { error } = await supabase.from("offers").upsert({
+        id: s.id,
+        name: (s.title || "Untitled offer").slice(0, 200),
+        terms: s.terms ?? {},
+        extraction: s.extraction ?? null,
+        state: s,
+        created_at: s.createdAt,
+      });
       if (error) throw new Error("Could not save the offer.");
-      const saved = fromRow(data);
-      if (!saved) throw new Error("Saved offer came back in an unexpected shape.");
-      return saved;
+      await syncDecisions(s).catch(() => {}); // the log also lives inside the chat state
     },
 
-    async deleteOffer(id) {
+    async remove(id) {
+      if (!isUuid(id)) return;
       const { error } = await supabase.from("offers").delete().eq("id", id);
       if (error) throw new Error("Could not delete the offer.");
-    },
-
-    async logDecision(entry) {
-      const { error } = await supabase.from("decisions").insert({
-        offer_id: isUuid(entry.offerId ?? undefined) ? entry.offerId : null,
-        field: entry.field.slice(0, 100),
-        from_value: entry.from ?? null,
-        to_value: entry.to ?? null,
-        ...(entry.at ? { at: entry.at } : {}),
-      });
-      if (error) throw new Error("Could not log the decision.");
-    },
-
-    async deleteAll() {
-      const { error } = await supabase.rpc("delete_my_data");
-      if (error) throw new Error("Could not delete your data.");
     },
   };
 }
 
 /**
- * Called once after first sign-in when the guest has local offers.
- * Copies them to the cloud (ids that are not UUIDs get new ones). Returns how many were imported.
- * The caller decides whether to clear the local copy afterwards.
+ * Copies offers saved in this browser to the account. Skips ids already in the cloud.
+ * Returns how many were imported. The caller decides whether to clear the local copies.
  */
-export async function importLocalOffers(cloud: OfferStorage, local: StoredOffer[]): Promise<number> {
-  const existing = new Set((await cloud.listOffers()).map((o) => o.id));
+export async function importLocalOffers(cloud: OfferStore, local: FlowState[]): Promise<number> {
+  const existing = new Set((await cloud.list()).map((o) => o.id));
   let n = 0;
   for (const o of local) {
-    if (existing.has(o.id)) continue;
-    await cloud.saveOffer(o);
+    if (existing.has(o.id) || !isUuid(o.id)) continue;
+    await cloud.save(o);
     n += 1;
   }
   return n;
