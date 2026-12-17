@@ -2,7 +2,7 @@
 
 Stripe's clarity, Mercury's calm. Light, quiet, one strong accent. Tokens live in `app/globals.css` and the Tailwind theme only.
 
-Draft routes: `/design-draft` (home), `/design-draft/workspace` (chat + checkpoint + results). Add `?theme=green` for the second color option.
+Draft routes `/design-draft` and `/design-draft/workspace` still exist for reference and are not linked from the app. The real app uses the same tokens and primitives. Charts keep the color-blind safe blue and vermillion pair.
 
 ## Rule 1: one primary button per screen
 - Home: **Send**. Workspace: **Approve terms**.
