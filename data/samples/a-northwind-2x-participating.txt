@@ -1,0 +1,23 @@
+SUMMARY OF TERMS - SERIES A PREFERRED STOCK FINANCING
+Lumen Robotics, Inc. (the "Company")
+Invented sample for software testing. Not a real offer.
+
+Investor: Northwind Ventures II, L.P. (the "Investor")
+Amount of Investment: The Investor will purchase $2,000,000 of Series A Preferred Stock.
+Valuation: The price per share is based on a pre-money valuation of $10,000,000 on a fully diluted basis, including an unallocated employee option pool equal to 10% of the post-money capitalization, which is included in the pre-money valuation.
+
+Dividends: The Series A Preferred will carry no dividend, other than dividends paid on an as-converted basis when, as and if paid on the Common Stock.
+
+Conversion and Distribution of Proceeds: The Series A Preferred converts one-to-one into Common Stock at the option of the holder. On any liquidation, dissolution, or Deemed Liquidation Event, the holders of Series A Preferred shall first receive an amount equal to two times (2x) the Original Purchase Price, and thereafter the Series A Preferred shall participate with the Common Stock on an as-converted basis in the remaining proceeds, without any cap on such participation.
+
+Anti-dilution: Broad-based weighted average adjustment to the conversion price.
+
+Board of Directors: The Board will have five members: two designated by the Founders, one designated by the Investor, and two independent directors mutually acceptable to the Founders and the Investor.
+
+Protective Provisions: So long as any Series A Preferred is outstanding, the Company will not, without the consent of the Investor: amend the Charter in a manner adverse to the Series A Preferred, create any senior or pari passu security, or effect a Deemed Liquidation Event.
+
+Expiration: This Term Sheet expires on January 15, 2027 if not accepted by the Company by that date.
+
+Agreed for the Investor:
+By: Jordan Reyes, Managing Partner
+Contact: jordan.reyes@northwind-ventures.example  +1 415 555 0142

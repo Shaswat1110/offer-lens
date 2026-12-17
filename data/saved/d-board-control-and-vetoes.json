@@ -1,0 +1,84 @@
+{
+  "fields": {
+    "investorName": {
+      "value": "Summit Peak Partners",
+      "quote": "Investor: Summit Peak Partners (the \"Investor\")",
+      "confidence": 0.95
+    },
+    "investment": {
+      "value": 4000000,
+      "quote": "Amount: $4,000,000 of Series A Preferred Stock.",
+      "confidence": 0.95
+    },
+    "preMoneyValuation": {
+      "value": 16000000,
+      "quote": "Pre-money valuation of $16,000,000.",
+      "confidence": 0.95
+    },
+    "optionPoolPct": {
+      "value": 0,
+      "quote": "No option pool increase is required.",
+      "confidence": 0.8,
+      "note": "Read as no new pool; existing pool is not stated."
+    },
+    "optionPoolInPreMoney": {
+      "value": null,
+      "quote": null,
+      "confidence": 0,
+      "note": "Not stated."
+    },
+    "liquidationPrefMultiple": {
+      "value": 1,
+      "quote": "Liquidation preference: 1x, non-participating.",
+      "confidence": 0.97
+    },
+    "participation": {
+      "value": "none",
+      "quote": "Liquidation preference: 1x, non-participating.",
+      "confidence": 0.97
+    },
+    "capMultiple": {
+      "value": null,
+      "quote": null,
+      "confidence": 0
+    },
+    "antiDilution": {
+      "value": "broad",
+      "quote": "Anti-dilution: Broad-based weighted average.",
+      "confidence": 0.97
+    },
+    "boardSeats": {
+      "value": {
+        "founders": 2,
+        "investors": 3,
+        "independent": 0
+      },
+      "quote": "Series A holders elect three directors. The Founders elect one director. The CEO holds one seat.",
+      "confidence": 0.8,
+      "note": "The CEO seat is counted on the founder side. Confirm at Checkpoint 1 that the CEO is a founder."
+    },
+    "vetoRights": {
+      "value": [
+        "hire, fire or change the compensation of any executive officer",
+        "adopt or change the annual budget or business plan",
+        "incur debt above $250,000",
+        "license or sell any intellectual property",
+        "issue any equity, including options"
+      ],
+      "quote": "(a) hire, fire or change the compensation of any executive officer; (b) adopt or change the annual budget or business plan; (c) incur debt above $250,000; (d) license or sell any intellectual property; and (e) issue any equity, including options.",
+      "confidence": 0.95
+    },
+    "dividendPct": {
+      "value": 0,
+      "quote": "Dividends: None.",
+      "confidence": 0.95
+    },
+    "expiryDate": {
+      "value": "2027-02-01",
+      "quote": "Offer expires February 1, 2027.",
+      "confidence": 0.95
+    }
+  },
+  "source": "saved",
+  "model": "saved (hand-written from the sample text)"
+}

@@ -1,0 +1,78 @@
+{
+  "fields": {
+    "investorName": {
+      "value": "Cobalt Ridge Capital",
+      "quote": "Investor: Cobalt Ridge Capital (the \"Investor\")",
+      "confidence": 0.95
+    },
+    "investment": {
+      "value": 3000000,
+      "quote": "Investment amount: $3,000,000 in Series A Preferred Stock.",
+      "confidence": 0.95
+    },
+    "preMoneyValuation": {
+      "value": 12000000,
+      "quote": "Pre-money valuation: $12,000,000 fully diluted.",
+      "confidence": 0.95
+    },
+    "optionPoolPct": {
+      "value": 0.08,
+      "quote": "An option pool of 8% post-money will be reserved from the pre-money valuation.",
+      "confidence": 0.9
+    },
+    "optionPoolInPreMoney": {
+      "value": true,
+      "quote": "will be reserved from the pre-money valuation",
+      "confidence": 0.88
+    },
+    "liquidationPrefMultiple": {
+      "value": 1,
+      "quote": "Liquidation preference: 1x the Original Purchase Price, non-participating.",
+      "confidence": 0.96
+    },
+    "participation": {
+      "value": "none",
+      "quote": "1x the Original Purchase Price, non-participating.",
+      "confidence": 0.96
+    },
+    "capMultiple": {
+      "value": null,
+      "quote": null,
+      "confidence": 0
+    },
+    "antiDilution": {
+      "value": "full-ratchet",
+      "quote": "the conversion price of the Series A Preferred will be reduced to that lower price in full (full-ratchet adjustment), regardless of the number of shares issued in the new round",
+      "confidence": 0.97
+    },
+    "boardSeats": {
+      "value": {
+        "founders": 2,
+        "investors": 1,
+        "independent": 0
+      },
+      "quote": "Three seats: two Founders, one Investor.",
+      "confidence": 0.93
+    },
+    "vetoRights": {
+      "value": [
+        "charter changes",
+        "any sale of the Company"
+      ],
+      "quote": "Charter changes and any sale of the Company require the Investor's consent.",
+      "confidence": 0.9
+    },
+    "dividendPct": {
+      "value": 6,
+      "quote": "Dividends: 6% per year cumulative, payable on a liquidation or redemption.",
+      "confidence": 0.95
+    },
+    "expiryDate": {
+      "value": "2027-01-10",
+      "quote": "This offer lapses on January 10, 2027.",
+      "confidence": 0.93
+    }
+  },
+  "source": "saved",
+  "model": "saved (hand-written from the sample text)"
+}
