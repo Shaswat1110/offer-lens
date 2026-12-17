@@ -119,3 +119,31 @@ describe("flow state machine", () => {
     expect(await runStep(restored, quick, now)).toBeNull();
   });
 });
+
+describe("CHAT_TURN (free questions)", () => {
+  it("adds messages at Checkpoint 1 and changes nothing else", async () => {
+    let s = createState("c", now());
+    s = reduce(s, { type: "SUBMIT", text: SAMPLE_TERM_SHEET, kind: "sample", at: now() });
+    s = await drive(s, quick);
+    expect(s.step).toBe("checkpoint1");
+    const before = s;
+    const after = reduce(s, { type: "CHAT_TURN", question: "what is a pool?", answer: "A pool is stock set aside.", at: now() });
+    expect(after.step).toBe("checkpoint1");
+    expect(after.checkpoints).toEqual(before.checkpoints);
+    expect(after.draft).toEqual(before.draft);
+    expect(after.messages.length).toBe(before.messages.length + 2);
+    expect(isPaused(after)).toBe(true);
+  });
+  it("ignores empty turns", () => {
+    const s = createState("d", now());
+    expect(reduce(s, { type: "CHAT_TURN", question: " ", answer: "x", at: now() })).toBe(s);
+  });
+  it("keeps small talk when the offer is submitted after it", () => {
+    let s = createState("e", now());
+    s = reduce(s, { type: "CHAT_TURN", question: "hi", answer: "Hi! Paste an offer.", at: now() });
+    s = reduce(s, { type: "SUBMIT", text: SAMPLE_TERM_SHEET, kind: "sample", at: now() });
+    expect(s.step).toBe("extracting");
+    expect(s.messages.filter((m) => m.chat).length).toBe(2);
+    expect(new Set(s.messages.map((m) => m.id)).size).toBe(s.messages.length);
+  });
+});

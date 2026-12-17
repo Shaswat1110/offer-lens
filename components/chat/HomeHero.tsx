@@ -3,6 +3,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { adapters } from "@/lib/flow/adapters";
 import { createState, reduce } from "@/lib/flow/machine";
+import { looksLikeOffer } from "@/lib/chat/offerDetect";
+import type { ChatTurn } from "@/lib/chat/chatClient";
 import { SAMPLE_TERM_SHEET } from "@/lib/flow/sample";
 import type { InputKind } from "@/lib/flow/types";
 import { getOfferStore } from "@/lib/storage";
@@ -12,7 +14,9 @@ import { HeroChart } from "./HeroChart";
 import { Reveal, RevealWords } from "./Reveal";
 import { PaperFolds } from "./PaperFolds";
 import { PreferenceChips } from "./PreferenceChips";
+import { MessageBubble } from "./MessageBubble";
 import { Button } from "./ui";
+import { useSmallTalk } from "./useSmallTalk";
 import "./motion.css";
 
 const STEPS = [
@@ -28,12 +32,6 @@ const TRUST = [
   { title: "Nothing is ever sent to investors", d: "M4 12 20 5l-4 15-4-6-8-2zM12 14l8-9", tile: "bg-warn-soft text-warn", card: "from-surface to-warn-soft/60" },
 ];
 
-/** A real offer has some length and some numbers. Greetings and one-liners do not. */
-function looksLikeOffer(t: string) {
-  const words = t.trim().split(/\s+/).filter(Boolean).length;
-  return words >= 25 || (words >= 8 && /\d/.test(t));
-}
-
 const delay = (i: number) => ({ animationDelay: `${i * 80}ms` });
 
 export function HomeHero() {
@@ -42,7 +40,9 @@ export function HomeHero() {
   const [kind, setKind] = useState<InputKind>("paste");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  /** Small talk before an offer. Saved with the offer when it is sent. */
+  const [turns, setTurns] = useState<{ q: string; a: string; at: string }[]>([]);
+  const talk = useSmallTalk();
   // The page stays mounted when you come back with the browser back button, so clear the sending state.
   useEffect(() => {
     const t = setTimeout(() => setBusy(false), 0);
@@ -51,15 +51,23 @@ export function HomeHero() {
   const file = useRef<HTMLInputElement>(null);
 
   async function start(body: string, k: InputKind) {
+    if (talk.busy) return;
     if (k === "paste" && !looksLikeOffer(body)) {
-      setNote(/^\s*(hi|hello|hey|yo|hola)\b/i.test(body) ? "Hi! I read investor term sheets. Paste one below, or try a sample to see how it works." : "That is too short to be a term sheet. Paste the full offer text, upload a PDF, or try a sample.");
+      // Not an offer: talk to the assistant, keep the box open for the offer.
+      const q = body.trim();
+      const history: ChatTurn[] = turns.flatMap((t) => [{ role: "user" as const, content: t.q }, { role: "assistant" as const, content: t.a }]);
+      setText("");
+      const a = await talk.ask(q, history);
+      if (a) setTurns((x) => [...x, { q, a, at: new Date().toISOString() }]);
+      else setText(q);
       return;
     }
-    setNote(null);
     setBusy(true);
     const id = crypto.randomUUID();
     const at = new Date().toISOString();
-    await getOfferStore().save(reduce(createState(id, at), { type: "SUBMIT", text: body, kind: k, at }));
+    let s = createState(id, at);
+    for (const t of turns) s = reduce(s, { type: "CHAT_TURN", question: t.q, answer: t.a, at: t.at });
+    await getOfferStore().save(reduce(s, { type: "SUBMIT", text: body, kind: k, at }));
     router.push(`/chat/${id}`);
   }
 
@@ -93,12 +101,24 @@ export function HomeHero() {
 
           <div className="relative mx-auto mt-10 w-full max-w-2xl">
             <PaperFolds />
+            {(turns.length > 0 || talk.busy) && (
+              <div role="log" aria-label="Chat" aria-live="polite" className="relative mb-3 max-h-80 space-y-3 overflow-y-auto rounded-xl border border-line bg-surface/90 p-4 text-left">
+                {turns.map((t, i) => (
+                  <div key={t.at + i} className="space-y-3">
+                    <MessageBubble message={{ id: `q${i}`, role: "user", text: t.q, at: t.at }} stream={false} startOpen={false} />
+                    <MessageBubble message={{ id: `a${i}`, role: "assistant", text: t.a, at: t.at }} stream={false} startOpen={false} />
+                  </div>
+                ))}
+                {talk.question && <MessageBubble message={{ id: "pq", role: "user", text: talk.question, at: "" }} stream={false} startOpen={false} />}
+                {talk.busy && <MessageBubble message={{ id: "pa", role: "assistant", text: talk.partial || "Thinking...", at: "" }} stream={false} startOpen={false} />}
+              </div>
+            )}
             <form
               className="ol-enter relative text-left"
               style={delay(2)}
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!empty && !busy) void start(text, kind);
+                if (!empty && !busy && !talk.busy) void start(text, kind);
               }}
             >
               <div className="rounded-xl border border-line-strong bg-surface p-2 shadow-float transition-shadow duration-200 focus-within:border-accent focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_16%,transparent),var(--shadow-2)]">
@@ -111,15 +131,14 @@ export function HomeHero() {
                   onChange={(e) => {
                     setText(e.target.value);
                     setKind("paste");
-                    setNote(null);
                   }}
                   rows={5}
-                  placeholder="Paste the term sheet text here..."
+                  placeholder={turns.length ? "Paste the term sheet text here, or ask another question..." : "Paste the term sheet text here, or say hi..."}
                   className="block w-full resize-y rounded-lg bg-transparent px-3 py-2.5 text-[15px] leading-relaxed text-ink outline-none placeholder:text-ink-3"
                 />
-                {note && (
-                  <p role="status" className="mx-2 mb-1 rounded-lg bg-sage-soft px-3 py-2 text-sm text-sage-ink">
-                    {note}
+                {talk.error && (
+                  <p role="alert" className="mx-2 mb-1 rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn">
+                    {talk.error}
                   </p>
                 )}
                 {error && (
@@ -129,15 +148,15 @@ export function HomeHero() {
                 )}
                 <div className="flex flex-wrap items-end justify-between gap-3 px-2 pb-1 pt-1">
                   <div className="flex items-center gap-4">
-                    <Button type="button" disabled={busy} onClick={() => void start(SAMPLE_TERM_SHEET, "sample")}>
+                    <Button type="button" disabled={busy || talk.busy} onClick={() => void start(SAMPLE_TERM_SHEET, "sample")}>
                       Try a sample
                     </Button>
-                    <Button type="button" disabled={busy} onClick={() => file.current?.click()}>
+                    <Button type="button" disabled={busy || talk.busy} onClick={() => file.current?.click()}>
                       Upload PDF
                     </Button>
                     <input ref={file} type="file" accept=".pdf,application/pdf" className="sr-only" tabIndex={-1} aria-label="Upload a PDF" onChange={(e) => void onFile(e.target.files?.[0])} />
                   </div>
-                  <Button id="send" type="submit" variant="primary" loading={busy} disabled={empty} disabledReason={empty ? "Paste an offer first." : undefined}>
+                  <Button id="send" type="submit" variant="primary" loading={busy || talk.busy} disabled={empty} disabledReason={empty ? "Paste an offer first." : undefined}>
                     Send
                   </Button>
                 </div>
