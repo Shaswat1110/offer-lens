@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { isPaused } from "@/lib/flow/machine";
+import { isPaused, validateDraft } from "@/lib/flow/machine";
+import { looksLikeOffer } from "@/lib/chat/offerDetect";
 import type { FlowState, FlowStep } from "@/lib/flow/types";
 import { SaveOffersPrompt } from "@/components/auth/SaveOffersPrompt";
 import { pillBtn } from "@/components/auth/AccountMenuLink";
@@ -12,8 +13,9 @@ import { ExportsCard } from "./ExportsCard";
 import { MessageBubble } from "./MessageBubble";
 import { PrioritiesCard } from "./PrioritiesCard";
 import { TermsCard } from "./TermsCard";
-import { PageShell, Tag, QuietLink, PrimaryLink } from "./ui";
-import { useFlow } from "./useFlow";
+import { Button, PageShell, Tag, QuietLink, PrimaryLink, inputClass } from "./ui";
+import { useFlow, type FlowAction } from "./useFlow";
+import { useSmallTalk } from "./useSmallTalk";
 import { usePrefs } from "./usePrefs";
 import "./motion.css";
 
@@ -54,17 +56,81 @@ function StatusBar({ state }: { state: FlowState }) {
   );
 }
 
+/** Free text box. Before an offer it takes the offer; at every step it can answer questions. It never moves a checkpoint. */
+function Composer({ state, dispatch, talk }: { state: FlowState; dispatch: (a: FlowAction) => void; talk: ReturnType<typeof useSmallTalk> }) {
+  const [text, setText] = useState("");
+  const [hint, setHint] = useState<string | null>(null);
+  const atInput = state.step === "input";
+  async function send() {
+    const q = text.trim();
+    if (!q || talk.busy) return;
+    setHint(null);
+    if (looksLikeOffer(q)) {
+      if (atInput) {
+        setText("");
+        dispatch({ type: "SUBMIT", text: q, kind: "paste" });
+      } else setHint("This chat already has an offer. To read another one, start a new chat from the home page.");
+      return;
+    }
+    const history = state.messages.filter((m) => m.chat).map((m) => ({ role: m.role, content: m.text }));
+    // At Checkpoint 1 the terms are still a draft. Send them as context only.
+    const v = state.terms ? { ok: true as const, terms: state.terms } : validateDraft(state.draft);
+    setText("");
+    const a = await talk.ask(q, history, v.ok ? v.terms : undefined);
+    if (a) dispatch({ type: "CHAT_TURN", question: q, answer: a });
+    else setText(q);
+  }
+  const label = atInput ? "Paste an offer, or ask a question" : "Ask a question about your offer";
+  return (
+    <form
+      className="border-t border-line px-4 py-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send();
+      }}
+    >
+      <label htmlFor="chat-input" className="sr-only">{label}</label>
+      <div className="flex items-end gap-2">
+        <textarea
+          id="chat-input"
+          rows={atInput ? 3 : 2}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              void send();
+            }
+          }}
+          placeholder={`${label}...`}
+          className={`${inputClass} resize-none`}
+        />
+        <Button type="submit" variant={atInput ? "primary" : "quiet"} loading={talk.busy} disabled={!text.trim()} className={atInput ? "" : "border border-line-strong px-3"}>
+          Send
+        </Button>
+      </div>
+      {(hint || talk.error) && (
+        <p role="alert" className="mt-2 text-xs text-warn">
+          {hint ?? talk.error}
+        </p>
+      )}
+      {isPaused(state) && <p className="mt-1.5 text-xs text-ink-3">Questions do not change anything. Use the card above to approve or edit.</p>}
+    </form>
+  );
+}
+
 export function Workspace({ id }: { id: string }) {
   const { state, missing, dispatch, loadedCount } = useFlow(id);
   const [prefs] = usePrefs();
   const [side, setSide] = useState<"chat" | "results">("chat");
   const [pickedRight, setRight] = useState<"results" | "brief" | "log" | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  const talk = useSmallTalk();
 
   const count = state?.messages.length ?? 0;
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [count, state?.step]);
+  }, [count, state?.step, talk.partial, talk.question]);
 
   if (missing)
     return (
@@ -109,14 +175,17 @@ export function Workspace({ id }: { id: string }) {
           <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
             <Disclaimer />
             {state.messages.map((m, i) => (
-              <MessageBubble key={m.id} message={m} stream={i >= loadedCount && m.role === "assistant"} startOpen={prefs.length === "detailed"}>
+              <MessageBubble key={m.id} message={m} stream={i >= loadedCount && m.role === "assistant" && !m.chat} startOpen={prefs.length === "detailed"}>
                 {m.card === "terms" && <TermsCard state={state} dispatch={dispatch} />}
                 {m.card === "priorities" && <PrioritiesCard state={state} dispatch={dispatch} />}
                 {m.card === "exports" && <ExportsCard state={state} onView={() => showRight("brief")} />}
               </MessageBubble>
             ))}
+            {talk.question && <MessageBubble message={{ id: "pq", role: "user", text: talk.question, at: "" }} stream={false} startOpen={false} />}
+            {talk.busy && <MessageBubble message={{ id: "pa", role: "assistant", text: talk.partial || "Thinking...", at: "" }} stream={false} startOpen={false} />}
             <div ref={end} />
           </div>
+          <Composer state={state} dispatch={dispatch} talk={talk} />
           <StatusBar state={state} />
         </section>
 

@@ -26,7 +26,8 @@ export type FlowEvent =
   | { type: "EDIT_ASK"; id: string; text: string; at: string }
   | { type: "SET_ASK_STATUS"; id: string; status: AskStatus; at: string }
   | { type: "APPROVE_PRIORITIES"; at: string }
-  | { type: "EXPORTS_DONE"; at: string };
+  | { type: "EXPORTS_DONE"; at: string }
+  | { type: "CHAT_TURN"; question: string; answer: string; at: string };
 
 export function createState(id: string, at: string): FlowState {
   return {
@@ -214,6 +215,20 @@ function step(s: FlowState, e: FlowEvent): FlowState {
         step: "exports",
         checkpoints: approve(s, "priorities", e.at),
         messages: say(s, { role: "assistant", ...msg.prioritiesApproved(), at: e.at }),
+      };
+    }
+    case "CHAT_TURN": {
+      // Free Q&A. It only adds two messages. It never moves the step or touches a checkpoint.
+      const q = e.question.trim();
+      const a = e.answer.trim();
+      if (!q || !a) return s;
+      return {
+        ...s,
+        messages: [
+          ...s.messages,
+          { id: `m${s.messages.length + 1}`, role: "user", text: q, chat: true, at: e.at },
+          { id: `m${s.messages.length + 2}`, role: "assistant", text: a, chat: true, at: e.at },
+        ],
       };
     }
     case "EXPORTS_DONE":

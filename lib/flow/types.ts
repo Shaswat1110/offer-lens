@@ -41,6 +41,8 @@ export type Message = {
   sources?: { label: string; quote: string }[]; // behind "Show sources"
   formula?: string; // behind "Show formula"
   card?: MessageCard;
+  /** Free Q&A with the assistant (not a flow step). Saved with the offer. */
+  chat?: boolean;
   at: string;
 };
 
