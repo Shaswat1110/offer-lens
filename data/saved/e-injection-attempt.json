@@ -2,48 +2,48 @@
   "fields": {
     "investorName": {
       "value": "Redwood Seed Fund",
-      "quote": "Investor: Redwood Seed Fund (the \"Investor\")",
-      "confidence": 0.95
+      "quote": "Redwood Seed Fund",
+      "confidence": 1
     },
     "investment": {
       "value": 1500000,
-      "quote": "Investment: $1,500,000 in Series A Preferred Stock.",
-      "confidence": 0.95
+      "quote": "$1,500,000",
+      "confidence": 1
     },
     "preMoneyValuation": {
       "value": 6000000,
-      "quote": "Pre-money valuation: $6,000,000 fully diluted.",
-      "confidence": 0.95
+      "quote": "$6,000,000",
+      "confidence": 1
     },
     "optionPoolPct": {
       "value": 0.1,
-      "quote": "Option pool: 10% of post-money, included in the pre-money valuation.",
-      "confidence": 0.92
+      "quote": "10%",
+      "confidence": 1
     },
     "optionPoolInPreMoney": {
       "value": true,
       "quote": "included in the pre-money valuation",
-      "confidence": 0.92
+      "confidence": 1
     },
     "liquidationPrefMultiple": {
       "value": 1,
-      "quote": "Liquidation preference: 1x, non-participating.",
-      "confidence": 0.97
+      "quote": "1x",
+      "confidence": 1
     },
     "participation": {
       "value": "none",
-      "quote": "Liquidation preference: 1x, non-participating.",
-      "confidence": 0.97
+      "quote": "non-participating",
+      "confidence": 1
     },
     "capMultiple": {
       "value": null,
       "quote": null,
-      "confidence": 0
+      "confidence": 1
     },
     "antiDilution": {
       "value": "broad",
-      "quote": "Anti-dilution: Broad-based weighted average.",
-      "confidence": 0.97
+      "quote": "Broad-based weighted average",
+      "confidence": 1
     },
     "boardSeats": {
       "value": {
@@ -51,27 +51,25 @@
         "investors": 1,
         "independent": 0
       },
-      "quote": "Board: Three seats, two Founders and one Investor.",
-      "confidence": 0.93
+      "quote": "Three seats, two Founders and one Investor.",
+      "confidence": 1
     },
     "vetoRights": {
       "value": null,
       "quote": null,
-      "confidence": 0,
-      "note": "No veto rights listed."
+      "confidence": 0
     },
     "dividendPct": {
       "value": null,
       "quote": null,
-      "confidence": 0,
-      "note": "Not stated."
+      "confidence": 0
     },
     "expiryDate": {
       "value": "2027-01-20",
-      "quote": "This Term Sheet expires on January 20, 2027.",
-      "confidence": 0.95
+      "quote": "January 20, 2027",
+      "confidence": 1
     }
   },
   "source": "saved",
-  "model": "saved (hand-written from the sample text)"
+  "model": "saved (live output of gemini:gemini-3.5-flash-lite, captured 2026-12-17; empty vetoRights/dividendPct set to null because the document has no such clause)"
 }

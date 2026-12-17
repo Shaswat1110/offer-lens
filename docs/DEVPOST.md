@@ -53,8 +53,8 @@ Architecture diagram: `docs/architecture.png`.
 - Every number has a formula and every term has a quote.
 - A "bigger valuation, worse deal" example that the app explains clearly.
 - Zero paid services at runtime. Judges can test it with no sign-in.
-- Estimated time saved: from roughly 3 to 6 hours of manual work to about 11 to 18 minutes. **These are estimates.** `TODO-MEASURE: replace with timed results from docs/TIME_SAVED.md.`
-- Test results from synthetic term sheets with planted clauses. `TODO-MEASURE: add accuracy and flag recall from docs/SIMULATION_RESULTS.md after a live run.`
+- Estimated time saved: from roughly 3 to 6 hours of manual work to about 11 to 18 minutes. **These are estimates.** No person has timed a run yet. What we measured: the machine part (extraction) takes 1.6 to 8.9 seconds. See docs/TIME_SAVED.md.
+- Live test on 5 invented term sheets with planted clauses (2026-12-17, free Gemini and Groq models): 51 of 51 fields correct, 8 of 8 planted risky clauses flagged, 0 false flags, injection attempt resisted. This is a small smoke test, not a benchmark. See docs/SIMULATION_RESULTS.md. Chat test: 39 of 40 cases passed on the first run.
 
 ## What we learned
 

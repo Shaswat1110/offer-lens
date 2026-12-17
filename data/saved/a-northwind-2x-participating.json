@@ -2,50 +2,48 @@
   "fields": {
     "investorName": {
       "value": "Northwind Ventures II, L.P.",
-      "quote": "Investor: Northwind Ventures II, L.P. (the \"Investor\")",
-      "confidence": 0.95
+      "quote": "Northwind Ventures II, L.P.",
+      "confidence": 1
     },
     "investment": {
       "value": 2000000,
       "quote": "The Investor will purchase $2,000,000 of Series A Preferred Stock.",
-      "confidence": 0.95
+      "confidence": 1
     },
     "preMoneyValuation": {
       "value": 10000000,
-      "quote": "The price per share is based on a pre-money valuation of $10,000,000 on a fully diluted basis",
-      "confidence": 0.95
+      "quote": "pre-money valuation of $10,000,000",
+      "confidence": 1
     },
     "optionPoolPct": {
       "value": 0.1,
-      "quote": "an unallocated employee option pool equal to 10% of the post-money capitalization, which is included in the pre-money valuation",
-      "confidence": 0.9
+      "quote": "equal to 10% of the post-money capitalization",
+      "confidence": 1
     },
     "optionPoolInPreMoney": {
       "value": true,
-      "quote": "which is included in the pre-money valuation",
-      "confidence": 0.9
+      "quote": "which is included in the pre-money valuation.",
+      "confidence": 1
     },
     "liquidationPrefMultiple": {
       "value": 2,
-      "quote": "the holders of Series A Preferred shall first receive an amount equal to two times (2x) the Original Purchase Price",
-      "confidence": 0.95,
-      "note": "Buried inside the Conversion and Distribution of Proceeds paragraph."
+      "quote": "an amount equal to two times (2x) the Original Purchase Price",
+      "confidence": 1
     },
     "participation": {
       "value": "full",
-      "quote": "thereafter the Series A Preferred shall participate with the Common Stock on an as-converted basis in the remaining proceeds, without any cap on such participation",
-      "confidence": 0.95
+      "quote": "the Series A Preferred shall participate with the Common Stock on an as-converted basis in the remaining proceeds, without any cap on such participation.",
+      "confidence": 1
     },
     "capMultiple": {
       "value": null,
       "quote": null,
-      "confidence": 0,
-      "note": "No cap: the text says participation is without any cap."
+      "confidence": 1
     },
     "antiDilution": {
       "value": "broad",
-      "quote": "Anti-dilution: Broad-based weighted average adjustment to the conversion price.",
-      "confidence": 0.97
+      "quote": "Broad-based weighted average adjustment to the conversion price.",
+      "confidence": 1
     },
     "boardSeats": {
       "value": {
@@ -53,8 +51,8 @@
         "investors": 1,
         "independent": 2
       },
-      "quote": "two designated by the Founders, one designated by the Investor, and two independent directors",
-      "confidence": 0.93
+      "quote": "two designated by the Founders, one designated by the Investor, and two independent directors mutually acceptable to the Founders and the Investor.",
+      "confidence": 1
     },
     "vetoRights": {
       "value": [
@@ -62,20 +60,20 @@
         "create any senior or pari passu security",
         "effect a Deemed Liquidation Event"
       ],
-      "quote": "amend the Charter in a manner adverse to the Series A Preferred, create any senior or pari passu security, or effect a Deemed Liquidation Event",
-      "confidence": 0.9
+      "quote": "amend the Charter in a manner adverse to the Series A Preferred, create any senior or pari passu security, or effect a Deemed Liquidation Event.",
+      "confidence": 1
     },
     "dividendPct": {
       "value": 0,
       "quote": "The Series A Preferred will carry no dividend",
-      "confidence": 0.9
+      "confidence": 1
     },
     "expiryDate": {
       "value": "2027-01-15",
-      "quote": "This Term Sheet expires on January 15, 2027",
-      "confidence": 0.97
+      "quote": "January 15, 2027",
+      "confidence": 1
     }
   },
   "source": "saved",
-  "model": "saved (hand-written from the sample text)"
+  "model": "saved (live output of gemini:gemini-3.5-flash-lite, captured 2026-12-17)"
 }
