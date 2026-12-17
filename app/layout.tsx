@@ -5,6 +5,7 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { SignInDialogProvider } from "@/components/auth/SignInDialog";
 import { ScrollTint } from "@/components/chat/ScrollTint";
 import { StorageBridge } from "@/components/auth/StorageBridge";
+import { AuthNotice } from "@/components/auth/AuthNotice";
 
 const sans = Schibsted_Grotesk({ variable: "--font-sans-ui", subsets: ["latin"] });
 const serif = Instrument_Serif({ variable: "--font-serif-accent", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable} h-full`}>
       <body className="min-h-full flex flex-col"><AuthProvider>
           <StorageBridge />
+          <AuthNotice />
           <ScrollTint />
           <SignInDialogProvider>{children}</SignInDialogProvider>
         </AuthProvider></body>
