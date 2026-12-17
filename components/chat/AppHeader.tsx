@@ -36,10 +36,13 @@ export function Disclaimer() {
   );
 }
 
-export function AppFooter({ compact }: { compact?: boolean }) {
+export function AppFooter({ compact, tone = "light" }: { compact?: boolean; tone?: "light" | "dark" }) {
+  const dark = tone === "dark";
   return (
-    <footer className={`mx-auto w-full max-w-6xl px-4 text-center ${compact ? "py-2" : "py-5"} text-xs leading-relaxed text-ink-3 sm:px-8`}>
-      Decision support, not legal advice. Use made-up or non-confidential documents.
+    <footer className={dark ? "bg-ink" : ""}>
+      <div className={`mx-auto w-full max-w-6xl px-4 text-center text-xs leading-relaxed sm:px-8 ${compact ? "py-2" : "py-6"} ${dark ? "text-canvas/70" : "text-ink-3"}`}>
+        Decision support, not legal advice. Use made-up or non-confidential documents.
+      </div>
     </footer>
   );
 }

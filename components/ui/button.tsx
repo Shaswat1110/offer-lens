@@ -13,7 +13,7 @@ const base =
 
 const variants = {
   primary:
-    "h-11 rounded-full px-6 text-[15px] bg-accent text-white shadow-card hover:bg-accent-hover active:bg-accent-press active:scale-[0.97] disabled:bg-line disabled:text-ink-3 disabled:shadow-none disabled:active:scale-100",
+    "h-11 rounded-lg px-6 text-[15px] bg-accent text-white shadow-card hover:bg-accent-hover active:bg-accent-press active:scale-[0.97] disabled:bg-line disabled:text-ink-3 disabled:shadow-none disabled:active:scale-100",
   quiet:
     "h-9 rounded-full px-3 text-sm text-ink-2 hover:bg-soft hover:text-ink active:scale-[0.97] disabled:text-ink-3/60 disabled:hover:bg-transparent",
   link: "text-sm text-accent-ink underline decoration-transparent underline-offset-4 hover:decoration-current active:opacity-70 disabled:text-ink-3 disabled:no-underline",

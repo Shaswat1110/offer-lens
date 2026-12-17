@@ -8,7 +8,7 @@
   40% { opacity: 1; }
 }
 @keyframes ol-ring {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sage) 40%, transparent); }
   100% { box-shadow: 0 0 0 10px transparent; }
 }
 .ol-enter { animation: ol-enter 0.45s var(--ease-out) both; }

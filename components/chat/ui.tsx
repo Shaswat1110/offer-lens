@@ -18,7 +18,7 @@ export function Button({ variant = "quiet", loading, disabledReason, disabled, c
   const base = `inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,transform,box-shadow] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed ${focus}`;
   const look =
     variant === "primary"
-      ? "h-11 rounded-full bg-accent px-6 text-[15px] text-white shadow-card hover:bg-accent-hover active:bg-accent-press disabled:bg-line disabled:text-ink-3 disabled:shadow-none disabled:active:scale-100"
+      ? "h-11 rounded-lg bg-accent px-6 text-[15px] text-white shadow-card hover:bg-accent-hover active:bg-accent-press disabled:bg-line disabled:text-ink-3 disabled:shadow-none disabled:active:scale-100"
       : "rounded-md px-1 py-0.5 text-sm text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-current disabled:text-ink-3 disabled:no-underline disabled:active:scale-100";
   const reasonId = disabledReason && off ? `${rest.id ?? "btn"}-reason` : undefined;
   return (
@@ -39,7 +39,7 @@ export function Button({ variant = "quiet", loading, disabledReason, disabled, c
 /** A link that looks like the primary button (for navigation that is the screen's main action). */
 export function PrimaryLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className={`inline-flex h-11 items-center rounded-full bg-accent px-6 text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] active:bg-accent-press ${focus}`}>
+    <Link href={href} className={`inline-flex h-11 items-center rounded-lg bg-accent px-6 text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] active:bg-accent-press ${focus}`}>
       {children}
     </Link>
   );
@@ -65,7 +65,7 @@ const tagTone = {
   neutral: "bg-soft text-ink-2 border-line",
   warn: "bg-warn-soft text-warn border-warn-line",
   good: "bg-good-soft text-good border-transparent",
-  info: "bg-accent-soft text-accent-ink border-transparent",
+  info: "bg-blue-soft text-blue-ink border-transparent",
 } as const;
 
 export function Tag({ tone = "neutral", children }: { tone?: keyof typeof tagTone; children: ReactNode }) {
@@ -80,7 +80,7 @@ export function Chip({ pressed, onClick, children }: { pressed: boolean; onClick
       aria-pressed={pressed}
       onClick={onClick}
       className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 ${focus} ${
-        pressed ? "border-transparent bg-accent-soft text-accent-ink" : "border-line-strong text-ink-2 hover:border-ink-3 hover:text-ink"
+        pressed ? "border-ink bg-ink text-canvas" : "border-line-strong text-ink-2 hover:border-ink-3 hover:text-ink"
       }`}
     >
       {children}
@@ -91,7 +91,7 @@ export function Chip({ pressed, onClick, children }: { pressed: boolean; onClick
 /** Small "Expand", "Show sources" style toggle. */
 export function Toggle({ open, onClick, children, controls }: { open: boolean; onClick: () => void; children: ReactNode; controls?: string }) {
   return (
-    <button type="button" aria-expanded={open} aria-controls={controls} onClick={onClick} className={`rounded-md text-xs font-medium text-accent-ink underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current ${focus}`}>
+    <button type="button" aria-expanded={open} aria-controls={controls} onClick={onClick} className={`rounded-md text-xs font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-current ${focus}`}>
       {children}
     </button>
   );

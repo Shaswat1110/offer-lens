@@ -6,9 +6,9 @@ import type { PayoutResult } from "@/lib/types";
 import { formatPct, formatUsd } from "@/lib/exports/format";
 import { mergeSeries } from "./compare";
 
-// Okabe-Ito blue and vermillion: distinguishable for the common kinds of color blindness.
+// Clay (vermillion family) and dusty blue, the same hue pair as Okabe-Ito vermillion and blue: distinguishable for the common kinds of color blindness.
 // Lines also differ by dash and marker shape, so color is never the only cue.
-export const SERIES_COLORS = { a: "#0072B2", b: "#D55E00" } as const;
+export const SERIES_COLORS = { a: "#b8502a", b: "#3f6c99" } as const;
 
 function subscribe(cb: () => void) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
