@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { streamLLM, LLMError } from "@/lib/llm";
-import { buildSystemPrompt, cleanChat, guardMessage } from "@/lib/founder-chat";
+import { buildSystemPrompt, cleanAttachment, cleanChat, guardMessage } from "@/lib/founder-chat";
 import { clientIp, rateLimit } from "@/lib/ai-ratelimit";
 
-const MAX_BODY_BYTES = 60_000;
+const MAX_BODY_BYTES = 80_000; // chat history plus an attached file
 
 function textStream(chunks: AsyncIterable<string> | string, headers: Record<string, string>) {
   const enc = new TextEncoder();
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 
   const raw = await req.text().catch(() => "");
   if (raw.length > MAX_BODY_BYTES) return NextResponse.json({ error: "Request is too large." }, { status: 413 });
-  let body: { messages?: unknown; terms?: unknown };
+  let body: { messages?: unknown; terms?: unknown; attachment?: unknown };
   try {
     body = JSON.parse(raw);
   } catch {
@@ -36,13 +36,16 @@ export async function POST(req: Request) {
   const clean = cleanChat(body);
   if ("error" in clean) return NextResponse.json({ error: clean.error }, { status: 400 });
 
+  const att = cleanAttachment(body);
+  if ("error" in att) return NextResponse.json({ error: att.error }, { status: att.status });
+
   const last = clean.messages[clean.messages.length - 1].content;
   const guarded = guardMessage(last);
   if (guarded) return textStream(guarded, { "x-model": "guard", "x-source": "rules" });
 
   try {
     const s = await streamLLM({
-      system: buildSystemPrompt({ terms: body.terms, expand: clean.expand }),
+      system: buildSystemPrompt({ terms: body.terms, expand: clean.expand, attachment: att.attachment }),
       messages: clean.messages,
       maxTokens: clean.expand ? 900 : 400,
       temperature: 0.3,

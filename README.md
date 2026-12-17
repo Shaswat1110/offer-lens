@@ -28,12 +28,12 @@ A $10M valuation with a 2x participating preference can pay the founder less tha
 - **Founder chat.** A fundraising advisor that answers questions about the offer, market norms (cited), SAFEs, cap tables and runway. It politely declines unrelated requests.
 - **Decision log.** Every edit and approval is recorded.
 - **Guest mode.** No account needed. Guest data stays in the browser. Sign-in (Google or email link) is optional and only adds cloud-saved offers.
-- **PDF upload.** PDF text is read in the browser.
+- **Attach files anywhere.** A paperclip button (or drag and drop) takes PDF, Word (.docx), Excel (.xlsx), CSV, text, Markdown, RTF and JSON, up to 10 MB. Files are read in the browser; only a small text excerpt is sent with a question. A term sheet fills the box. Any other file (for example a cap table) is context for your question and never changes a checkpoint. Scanned images are not supported yet.
 
 ## How judges can test it (no sign-in)
 
 1. Open the live link above in a normal or private window. Do not sign in.
-2. Click **Try a sample** (or paste your own made-up term sheet, or upload a text PDF).
+2. Click **Try a sample** (or paste your own made-up term sheet, or upload a text PDF or Word file).
 3. At **Checkpoint 1**, check the terms and the quoted clauses. Edit one value if you like, then approve.
 4. Read the payout chart. Click **Show formula** on any number.
 5. Review the negotiation guide. At **Checkpoint 2**, set priorities and approve.

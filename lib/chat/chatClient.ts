@@ -1,6 +1,11 @@
 // Browser side of POST /api/chat. Streams text and turns every failure into a plain message.
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
+/** The part of an attached file that goes to the server with a question. */
+export type ChatAttachment = { name: string; kind: string; text: string };
+
+/** What the server reads at most: about 1,500 tokens. Keep in step with MAX_ATTACHMENT_CHARS in lib/founder-chat.ts. */
+export const SEND_ATTACHMENT_CHARS = 6000;
 
 export class ChatFailure extends Error {}
 
@@ -12,14 +17,14 @@ export function messageForStatus(status: number, serverMsg?: string): string {
 }
 
 /** Streams the reply. Calls onText with the full text so far. Returns the final text. Throws ChatFailure with a user-safe message. */
-export async function streamChat(opts: { messages: ChatTurn[]; terms?: unknown; signal?: AbortSignal; onText?: (t: string) => void; fetchFn?: typeof fetch }): Promise<string> {
+export async function streamChat(opts: { messages: ChatTurn[]; terms?: unknown; attachment?: ChatAttachment | null; signal?: AbortSignal; onText?: (t: string) => void; fetchFn?: typeof fetch }): Promise<string> {
   const doFetch = opts.fetchFn ?? fetch;
   let res: Response;
   try {
     res = await doFetch("/api/chat", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ messages: opts.messages, terms: opts.terms }),
+      body: JSON.stringify({ messages: opts.messages, terms: opts.terms, ...(opts.attachment ? { attachment: { ...opts.attachment, text: opts.attachment.text.slice(0, SEND_ATTACHMENT_CHARS) } } : {}) }),
       signal: opts.signal,
     });
   } catch (e) {

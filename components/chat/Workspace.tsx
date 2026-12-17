@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { isPaused, validateDraft } from "@/lib/flow/machine";
+import { SEND_ATTACHMENT_CHARS } from "@/lib/chat/chatClient";
 import { looksLikeOffer } from "@/lib/chat/offerDetect";
 import type { FlowState, FlowStep } from "@/lib/flow/types";
 import { SaveOffersPrompt } from "@/components/auth/SaveOffersPrompt";
@@ -10,6 +11,7 @@ import { BriefView } from "./BriefView";
 import { ChartsSlot } from "./ChartsSlot";
 import { DecisionLog } from "./DecisionLog";
 import { ExportsCard } from "./ExportsCard";
+import { AttachButton, FileChip, useFileDrop, useFileReader, type Picked } from "./Attach";
 import { MessageBubble } from "./MessageBubble";
 import { PrioritiesCard } from "./PrioritiesCard";
 import { TermsCard } from "./TermsCard";
@@ -56,31 +58,65 @@ function StatusBar({ state }: { state: FlowState }) {
   );
 }
 
+const DEFAULT_FILE_QUESTION = "What should I know about this file for my fundraising?";
+
 /** Free text box. Before an offer it takes the offer; at every step it can answer questions. It never moves a checkpoint. */
-function Composer({ state, dispatch, talk }: { state: FlowState; dispatch: (a: FlowAction) => void; talk: ReturnType<typeof useSmallTalk> }) {
+function Composer({ state, dispatch, talk, attachRef }: { state: FlowState; dispatch: (a: FlowAction) => void; talk: ReturnType<typeof useSmallTalk>; attachRef: MutableRefObject<((f: File) => void) | null> }) {
   const [text, setText] = useState("");
   const [hint, setHint] = useState<string | null>(null);
+  const [pending, setPending] = useState<Picked | null>(null);
   const atInput = state.step === "input";
+  const reader = useFileReader((f) => {
+    setHint(null);
+    // An offer file at the input step fills the box, like pasted text. Anywhere else a file is only context for a question.
+    if (atInput && looksLikeOffer(f.text)) {
+      setText(f.text);
+      setPending(null);
+      setHint(`Read the offer from ${f.name}. Press Send to start.`);
+    } else {
+      setPending(f);
+      if (!atInput && looksLikeOffer(f.text)) setHint("This chat already has an offer. The file is used as context for your question only.");
+    }
+  });
+  const pick = reader.pick;
+  useEffect(() => {
+    attachRef.current = (f) => void pick(f);
+    return () => {
+      attachRef.current = null;
+    };
+  }, [attachRef, pick]);
+
   async function send() {
-    const q = text.trim();
+    const typed = text.trim();
+    const q = typed || (pending ? DEFAULT_FILE_QUESTION : "");
     if (!q || talk.busy) return;
     setHint(null);
-    if (looksLikeOffer(q)) {
+    reader.clearError();
+    if (typed && looksLikeOffer(typed)) {
       if (atInput) {
         setText("");
-        dispatch({ type: "SUBMIT", text: q, kind: "paste" });
+        setPending(null);
+        dispatch({ type: "SUBMIT", text: typed, kind: "paste" });
       } else setHint("This chat already has an offer. To read another one, start a new chat from the home page.");
       return;
     }
     const history = state.messages.filter((m) => m.chat).map((m) => ({ role: m.role, content: m.text }));
+    // The newest file in this chat stays as context for follow-up questions.
+    const file = pending ?? [...state.messages].reverse().find((m) => m.attachment?.text)?.attachment ?? null;
     // At Checkpoint 1 the terms are still a draft. Send them as context only.
     const v = state.terms ? { ok: true as const, terms: state.terms } : validateDraft(state.draft);
+    const sent = pending;
     setText("");
-    const a = await talk.ask(q, history, v.ok ? v.terms : undefined);
-    if (a) dispatch({ type: "CHAT_TURN", question: q, answer: a });
-    else setText(q);
+    setPending(null);
+    const a = await talk.ask(q, history, v.ok ? v.terms : undefined, file ? { name: file.name, kind: file.kind, text: file.text.slice(0, SEND_ATTACHMENT_CHARS) } : null);
+    if (a) dispatch({ type: "CHAT_TURN", question: q, answer: a, attachment: sent ? { ...sent, text: sent.text.slice(0, SEND_ATTACHMENT_CHARS) } : undefined });
+    else {
+      setText(typed);
+      setPending(sent);
+    }
   }
   const label = atInput ? "Paste an offer, or ask a question" : "Ask a question about your offer";
+  const canSend = !!text.trim() || !!pending;
   return (
     <form
       className="border-t border-line px-4 py-3"
@@ -90,7 +126,13 @@ function Composer({ state, dispatch, talk }: { state: FlowState; dispatch: (a: F
       }}
     >
       <label htmlFor="chat-input" className="sr-only">{label}</label>
+      {pending && (
+        <div className="mb-2">
+          <FileChip file={pending} onRemove={() => setPending(null)} />
+        </div>
+      )}
       <div className="flex items-end gap-2">
+        <AttachButton onFile={(f) => void pick(f)} busy={reader.busy} disabled={talk.busy} />
         <textarea
           id="chat-input"
           rows={atInput ? 3 : 2}
@@ -102,16 +144,16 @@ function Composer({ state, dispatch, talk }: { state: FlowState; dispatch: (a: F
               void send();
             }
           }}
-          placeholder={`${label}...`}
+          placeholder={`${pending ? "Ask about this file" : label}...`}
           className={`${inputClass} resize-none`}
         />
-        <Button type="submit" variant={atInput ? "primary" : "quiet"} loading={talk.busy} disabled={!text.trim()} className={atInput ? "" : "border border-line-strong px-3"}>
+        <Button type="submit" variant={atInput ? "primary" : "quiet"} loading={talk.busy} disabled={!canSend} className={atInput ? "" : "border border-line-strong px-3"}>
           Send
         </Button>
       </div>
-      {(hint || talk.error) && (
-        <p role="alert" className="mt-2 text-xs text-warn">
-          {hint ?? talk.error}
+      {(reader.error || hint || talk.error) && (
+        <p role="alert" className={`mt-2 text-xs ${reader.error || talk.error ? "text-warn" : "text-ink-2"}`}>
+          {reader.error ?? hint ?? talk.error}
         </p>
       )}
       {isPaused(state) && <p className="mt-1.5 text-xs text-ink-3">Questions do not change anything. Use the card above to approve or edit.</p>}
@@ -126,6 +168,8 @@ export function Workspace({ id }: { id: string }) {
   const [pickedRight, setRight] = useState<"results" | "brief" | "log" | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const talk = useSmallTalk();
+  const attachRef = useRef<((f: File) => void) | null>(null);
+  const drop = useFileDrop((f) => attachRef.current?.(f), talk.busy);
 
   const count = state?.messages.length ?? 0;
   useEffect(() => {
@@ -171,7 +215,8 @@ export function Workspace({ id }: { id: string }) {
       </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <section aria-label="Chat" className={`min-h-0 flex-col md:flex md:border-r md:border-line ${side === "chat" ? "flex" : "hidden"}`}>
+        <section aria-label="Chat" {...drop.props} className={`relative min-h-0 flex-col md:flex md:border-r md:border-line ${side === "chat" ? "flex" : "hidden"}`}>
+          {drop.over && <div aria-hidden className="pointer-events-none absolute inset-2 z-10 grid place-items-center rounded-xl border-2 border-dashed border-accent bg-surface/90 text-sm font-medium text-accent-ink">Drop a file to attach it</div>}
           <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
             <Disclaimer />
             {state.messages.map((m, i) => (
@@ -185,7 +230,7 @@ export function Workspace({ id }: { id: string }) {
             {talk.busy && <MessageBubble message={{ id: "pa", role: "assistant", text: talk.partial || "Thinking...", at: "" }} stream={false} startOpen={false} />}
             <div ref={end} />
           </div>
-          <Composer state={state} dispatch={dispatch} talk={talk} />
+          <Composer state={state} dispatch={dispatch} talk={talk} attachRef={attachRef} />
           <StatusBar state={state} />
         </section>
 

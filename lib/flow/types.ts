@@ -32,6 +32,9 @@ export type Ask = {
   founderGainAtExit: Record<number, number>;
 };
 
+/** A file the founder attached to a question. Only the text is kept (clipped), never the file. */
+export type FileAttachment = { name: string; kind: string; size: number; text: string; truncated?: boolean; pages?: number };
+
 export type MessageCard = "terms" | "priorities" | "exports";
 export type Message = {
   id: string;
@@ -43,6 +46,8 @@ export type Message = {
   card?: MessageCard;
   /** Free Q&A with the assistant (not a flow step). Saved with the offer. */
   chat?: boolean;
+  /** File attached to this question. It adds context only; it never changes the flow. */
+  attachment?: FileAttachment;
   at: string;
 };
 
