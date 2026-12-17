@@ -1,0 +1,79 @@
+{
+  "fields": {
+    "investorName": {
+      "value": "Harbor Capital Partners",
+      "quote": "Lead Investor: Harbor Capital Partners (the \"Investor\")",
+      "confidence": 0.95
+    },
+    "investment": {
+      "value": 2000000,
+      "quote": "Harbor Capital Partners will invest $2,000,000 in Series A Preferred Stock.",
+      "confidence": 0.95
+    },
+    "preMoneyValuation": {
+      "value": 8000000,
+      "quote": "Pre-money valuation: $8,000,000, fully diluted.",
+      "confidence": 0.95
+    },
+    "optionPoolPct": {
+      "value": 0.1,
+      "quote": "The employee option pool will be 10% of the post-money capitalization",
+      "confidence": 0.9
+    },
+    "optionPoolInPreMoney": {
+      "value": true,
+      "quote": "is included in the pre-money valuation",
+      "confidence": 0.9
+    },
+    "liquidationPrefMultiple": {
+      "value": 1,
+      "quote": "the greater of (i) one times (1x) the Original Purchase Price",
+      "confidence": 0.96
+    },
+    "participation": {
+      "value": "none",
+      "quote": "The Series A Preferred is non-participating.",
+      "confidence": 0.97
+    },
+    "capMultiple": {
+      "value": null,
+      "quote": null,
+      "confidence": 0
+    },
+    "antiDilution": {
+      "value": "broad",
+      "quote": "Anti-dilution: Broad-based weighted average.",
+      "confidence": 0.97
+    },
+    "boardSeats": {
+      "value": {
+        "founders": 2,
+        "investors": 1,
+        "independent": 0
+      },
+      "quote": "Three members: two designated by the Founders and one designated by the Investor.",
+      "confidence": 0.95
+    },
+    "vetoRights": {
+      "value": [
+        "amend the Charter adversely to the Series A Preferred",
+        "create stock senior to the Series A Preferred",
+        "sell the Company"
+      ],
+      "quote": "The Investor's consent is needed to amend the Charter adversely to the Series A Preferred, to create stock senior to the Series A Preferred, or to sell the Company.",
+      "confidence": 0.9
+    },
+    "dividendPct": {
+      "value": 0,
+      "quote": "Non-cumulative dividends, payable only when and if declared by the Board. No dividend accrues.",
+      "confidence": 0.9
+    },
+    "expiryDate": {
+      "value": "2027-01-15",
+      "quote": "This Term Sheet expires on January 15, 2027",
+      "confidence": 0.97
+    }
+  },
+  "source": "saved",
+  "model": "saved (hand-written from the sample text)"
+}

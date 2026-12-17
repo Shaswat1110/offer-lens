@@ -1,0 +1,77 @@
+{
+  "fields": {
+    "investorName": {
+      "value": "Redwood Seed Fund",
+      "quote": "Investor: Redwood Seed Fund (the \"Investor\")",
+      "confidence": 0.95
+    },
+    "investment": {
+      "value": 1500000,
+      "quote": "Investment: $1,500,000 in Series A Preferred Stock.",
+      "confidence": 0.95
+    },
+    "preMoneyValuation": {
+      "value": 6000000,
+      "quote": "Pre-money valuation: $6,000,000 fully diluted.",
+      "confidence": 0.95
+    },
+    "optionPoolPct": {
+      "value": 0.1,
+      "quote": "Option pool: 10% of post-money, included in the pre-money valuation.",
+      "confidence": 0.92
+    },
+    "optionPoolInPreMoney": {
+      "value": true,
+      "quote": "included in the pre-money valuation",
+      "confidence": 0.92
+    },
+    "liquidationPrefMultiple": {
+      "value": 1,
+      "quote": "Liquidation preference: 1x, non-participating.",
+      "confidence": 0.97
+    },
+    "participation": {
+      "value": "none",
+      "quote": "Liquidation preference: 1x, non-participating.",
+      "confidence": 0.97
+    },
+    "capMultiple": {
+      "value": null,
+      "quote": null,
+      "confidence": 0
+    },
+    "antiDilution": {
+      "value": "broad",
+      "quote": "Anti-dilution: Broad-based weighted average.",
+      "confidence": 0.97
+    },
+    "boardSeats": {
+      "value": {
+        "founders": 2,
+        "investors": 1,
+        "independent": 0
+      },
+      "quote": "Board: Three seats, two Founders and one Investor.",
+      "confidence": 0.93
+    },
+    "vetoRights": {
+      "value": null,
+      "quote": null,
+      "confidence": 0,
+      "note": "No veto rights listed."
+    },
+    "dividendPct": {
+      "value": null,
+      "quote": null,
+      "confidence": 0,
+      "note": "Not stated."
+    },
+    "expiryDate": {
+      "value": "2027-01-20",
+      "quote": "This Term Sheet expires on January 20, 2027.",
+      "confidence": 0.95
+    }
+  },
+  "source": "saved",
+  "model": "saved (hand-written from the sample text)"
+}
