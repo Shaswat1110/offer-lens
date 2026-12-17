@@ -1,0 +1,16 @@
+/* Motion for chat messages and cards. Kept separate from globals.css so the design session can restyle freely. */
+@keyframes ol-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ol-dot {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.ol-enter { animation: ol-enter 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ol-dot { animation: ol-dot 1.2s infinite ease-in-out; }
+.ol-dot:nth-child(2) { animation-delay: 0.15s; }
+.ol-dot:nth-child(3) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .ol-enter, .ol-dot { animation: none; }
+}
