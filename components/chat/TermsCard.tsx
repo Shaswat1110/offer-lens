@@ -10,7 +10,7 @@ import { Button, Tag, inputClass } from "./ui";
 
 const LOW = 0.7;
 
-function FieldEditor({ meta, value, disabled, onCommit }: { meta: FieldMeta; value: unknown; disabled: boolean; onCommit: (v: unknown) => void }) {
+function FieldEditor({ meta, value, disabled, onCommit, onCancel }: { meta: FieldMeta; value: unknown; disabled: boolean; onCommit: (v: unknown) => void; onCancel?: () => void }) {
   const shown = formatField(meta.kind, value);
   const [text, setText] = useState(shown);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +79,7 @@ function FieldEditor({ meta, value, disabled, onCommit }: { meta: FieldMeta; val
       <input
         id={id}
         aria-label={meta.label}
+        autoComplete="off"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-err` : undefined}
         disabled={disabled}
@@ -87,7 +88,13 @@ function FieldEditor({ meta, value, disabled, onCommit }: { meta: FieldMeta; val
         placeholder="not found"
         onChange={(e) => setText(e.target.value)}
         onBlur={() => commit(text)}
-        onKeyDown={(e) => e.key === "Enter" && commit(text)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") commit(text);
+          else if (e.key === "Escape" && onCancel) {
+            e.stopPropagation();
+            onCancel();
+          }
+        }}
       />
       {error && (
         <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-bad">
@@ -103,6 +110,15 @@ function FieldInput(props: { meta: FieldMeta; value: unknown; disabled: boolean;
   const shown = formatField(props.meta.kind, props.value);
   const [editing, setEditing] = useState(shown === "");
   const id = `f-${props.meta.key}`;
+  // Closing the editor removes the focused input, so put focus back on the value button.
+  const close = () => {
+    setEditing(false);
+    // Only when focus was lost with the input. If the user tabbed to another control, leave focus there.
+    setTimeout(() => {
+      const a = document.activeElement;
+      if (!a || a === document.body || a.id === id) document.getElementById(id)?.focus();
+    }, 0);
+  };
   if (props.disabled || !editing)
     return (
       <button
@@ -114,7 +130,7 @@ function FieldInput(props: { meta: FieldMeta; value: unknown; disabled: boolean;
           setEditing(true);
           setTimeout(() => document.getElementById(id)?.focus(), 0);
         }}
-        className="group flex w-full items-center justify-between gap-2 rounded-lg border border-transparent bg-soft/70 px-2.5 py-1.5 text-left transition-[background-color,border-color] hover:border-line-strong hover:bg-soft disabled:cursor-default disabled:hover:border-transparent focus-visible:outline-2 focus-visible:outline-accent"
+        className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-transparent bg-soft/70 px-2.5 py-1.5 text-left transition-[background-color,border-color] hover:border-line-strong hover:bg-soft disabled:cursor-default disabled:hover:border-transparent focus-visible:outline-2 focus-visible:outline-accent"
       >
         <span className="truncate text-sm font-semibold text-ink">{shown || "not set"}</span>
         {!props.disabled && (
@@ -127,8 +143,9 @@ function FieldInput(props: { meta: FieldMeta; value: unknown; disabled: boolean;
       {...props}
       onCommit={(v) => {
         props.onCommit(v);
-        setEditing(false);
+        close();
       }}
+      onCancel={shown === "" ? undefined : close}
     />
   );
 }
@@ -183,7 +200,7 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
           const unsure = f.value === null || f.confidence < LOW;
           const edited = JSON.stringify(value) !== JSON.stringify(f.value);
           return (
-            <li key={meta.key} className={`grid gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "-mx-2 rounded-md bg-warn-soft px-2" : ""}`}>
+            <li key={meta.key} className={`grid grid-cols-[minmax(0,1fr)] gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "-mx-2 rounded-md bg-warn-soft px-2" : ""}`}>
               <div className="space-y-1">
                 <label htmlFor={`f-${meta.key}`} className="text-xs font-medium text-ink-2">
                   {meta.label}

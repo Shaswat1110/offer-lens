@@ -13,7 +13,7 @@ export function SaveOffersPrompt({ next = "/" }: { next?: string }) {
   const { open } = useSignInDialog();
   if (!configured || loading || user) return null;
   return (
-    <button type="button" onClick={() => open(next)} className="rounded-md text-sm font-medium text-ink-2 underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+    <button type="button" onClick={() => open(next)} className="rounded-md max-md:min-h-11 text-sm font-medium text-ink-2 underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
       Save my offers
     </button>
   );

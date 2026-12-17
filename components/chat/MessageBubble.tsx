@@ -36,7 +36,7 @@ export function MessageBubble({ message, stream, startOpen, children }: Props) {
           <StreamText text={message.text} stream={stream} />
         </div>
         {!mine && (message.more || message.sources?.length || message.formula) && (
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <div className="flex flex-wrap gap-x-3 gap-y-0">
             {message.more && (
               <Toggle open={more} onClick={() => setMore((v) => !v)} controls={`${uid}-more`}>
                 {more ? "Collapse" : "Expand"}

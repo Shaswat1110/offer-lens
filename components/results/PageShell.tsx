@@ -8,7 +8,7 @@ export function PageShell({ title, intro, children }: { title: string; intro?: s
     <Shell>
       <AppHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        <nav className="mb-5 flex gap-5" aria-label="Results pages">
+        <nav className="mb-3 flex gap-5" aria-label="Results pages">
           <QuietLink href="/compare">Compare</QuietLink>
           <QuietLink href="/negotiate">Negotiate</QuietLink>
         </nav>

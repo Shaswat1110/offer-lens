@@ -5,7 +5,7 @@ import { useAuth } from "./AuthProvider";
 import { useSignInDialog } from "./SignInDialog";
 
 export const pillBtn =
-  "inline-flex h-9 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium transition-[background-color,border-color,transform,box-shadow] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex h-9 max-md:h-11 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium transition-[background-color,border-color,transform,box-shadow] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Header entry: "Sign in" opens a dialog for guests; signed-in users get an account menu. Hidden when sign-in is not set up. */
 export function AccountMenuLink() {

@@ -135,7 +135,7 @@ export function HomeHero() {
                     <Button type="button" disabled={busy} onClick={() => file.current?.click()}>
                       Upload PDF
                     </Button>
-                    <input ref={file} type="file" accept=".pdf,.txt,application/pdf,text/plain" className="sr-only" tabIndex={-1} aria-label="Upload a PDF" onChange={(e) => void onFile(e.target.files?.[0])} />
+                    <input ref={file} type="file" accept=".pdf,application/pdf" className="sr-only" tabIndex={-1} aria-label="Upload a PDF" onChange={(e) => void onFile(e.target.files?.[0])} />
                   </div>
                   <Button id="send" type="submit" variant="primary" loading={busy} disabled={empty} disabledReason={empty ? "Paste an offer first." : undefined}>
                     Send

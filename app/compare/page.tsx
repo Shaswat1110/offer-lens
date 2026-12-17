@@ -12,7 +12,7 @@ import { PayoutTable } from "@/components/results/PayoutTable";
 import { Card, primaryBtn } from "@/components/results/Section";
 
 const selectCls =
-  "h-10 w-full rounded-lg border border-line-strong bg-transparent px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "h-11 w-full rounded-lg border border-line-strong bg-transparent px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export default function ComparePage() {
   const [offers, setOffers] = useState<SavedOffer[] | null>(null);

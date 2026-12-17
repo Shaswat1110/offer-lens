@@ -65,7 +65,7 @@ export function Negotiation({ baseline, sensitivity, walkAway, exits, selectedEx
               inputMode="decimal"
               min={0}
               step="0.5"
-              className="h-10 w-36 rounded-lg border border-line-strong bg-transparent px-3 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="h-11 w-36 rounded-lg border border-line-strong bg-transparent px-3 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               value={target === null ? "" : target / 1e6}
               onChange={(e) => onTargetChange(e.target.value === "" ? null : Math.max(0, Number(e.target.value)) * 1e6)}
               placeholder="e.g. 45"
@@ -74,7 +74,7 @@ export function Negotiation({ baseline, sensitivity, walkAway, exits, selectedEx
           <label className="text-sm">
             <span className="mb-1 block text-ink-2">At a sale price of</span>
             <select
-              className="h-10 rounded-lg border border-line-strong bg-transparent px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="h-11 rounded-lg border border-line-strong bg-transparent px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               value={selectedExit}
               onChange={(e) => onSelectExit(Number(e.target.value))}
             >
