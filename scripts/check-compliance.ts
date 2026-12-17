@@ -108,6 +108,8 @@ function walk(dir: string, out: string[]): void {
     const full = join(dir, name);
     const st = statSync(full);
     if (st.isDirectory()) walk(full, out);
+    else if (/^\.env(\..+)?$/.test(name) && name !== ".env.example") continue; // git-ignored local secrets: checked separately below
+    else if (name === "scan-secrets.test.ts") continue; // contains fake keys on purpose to test the scanner
     else if (!skipExt.has(name.slice(name.lastIndexOf(".")).toLowerCase()) && name !== "package-lock.json" && st.size < 2_000_000) out.push(full);
   }
 }
