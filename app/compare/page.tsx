@@ -72,7 +72,7 @@ export default function ComparePage() {
         <>
           <Card title="Which pays you more?">
             <p className="mb-4 text-base" aria-live="polite">{cmp.note}</p>
-            <PayoutChart a={{ name: a.name, result: a.result }} b={{ name: b.name, result: b.result }} crossoverExit={cmp.crossoverExit} />
+            <PayoutChart a={{ name: a.name, result: cmp.a }} b={{ name: b.name, result: cmp.b }} crossoverExit={cmp.crossoverExit} />
           </Card>
           <div className="grid gap-6 md:grid-cols-2">
             {[a, b].map((o) => (

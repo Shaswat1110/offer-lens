@@ -122,11 +122,8 @@ export function createSupabaseOfferStore(supabase: SupabaseClient): OfferStore {
  */
 export async function importLocalOffers(cloud: OfferStore, local: FlowState[]): Promise<number> {
   const existing = new Set((await cloud.list()).map((o) => o.id));
-  let n = 0;
-  for (const o of local) {
-    if (existing.has(o.id) || !isUuid(o.id)) continue;
-    await cloud.save(o);
-    n += 1;
-  }
-  return n;
+  const fresh = local.filter((o) => !existing.has(o.id) && isUuid(o.id));
+  // Five at a time: quick, without flooding the free database.
+  for (let i = 0; i < fresh.length; i += 5) await Promise.all(fresh.slice(i, i + 5).map((o) => cloud.save(o)));
+  return fresh.length;
 }

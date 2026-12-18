@@ -1,11 +1,10 @@
-/**
- * Adapter point: compareOffers() is a local stand-in for the math session's Compare.
- * At merge, replace the body with a call into lib/payout and keep the signature.
- */
-import type { Compare, PayoutResult } from "@/lib/types";
+/** Puts two saved offers on one chart and says where the lead changes. */
+import type { Compare, PayoutResult, Terms } from "@/lib/types";
+import { crossoverExit } from "@/lib/payout/compare";
+import { computePayout, defaultExits, founderPayoutAt } from "@/lib/payout/waterfall";
 import { formatUsd } from "@/lib/exports/format";
 
-export type Series = { name: string; result: PayoutResult };
+export type Offer = { name: string; terms: Terms };
 export type ChartPoint = { exit: number; a: number; b?: number };
 
 /** Founder payout of a result at any exit, by straight lines between its rows. */
@@ -26,29 +25,19 @@ export function mergeSeries(a: PayoutResult, b?: PayoutResult): ChartPoint[] {
   return exits.map((exit) => ({ exit, a: founderAt(a, exit), ...(b ? { b: founderAt(b, exit) } : {}) }));
 }
 
-export function compareOffers(a: Series, b: Series): Compare {
-  const pts = mergeSeries(a.result, b.result);
-  let cross: number | null = null;
-  for (let i = 1; i < pts.length; i++) {
-    const d0 = pts[i - 1].a - pts[i - 1].b!;
-    const d1 = pts[i].a - pts[i].b!;
-    // Tolerance: a diff within half a dollar counts as zero (exact ties at grid points).
-    const z0 = Math.abs(d0) < 0.5 ? 0 : d0;
-    const z1 = Math.abs(d1) < 0.5 ? 0 : d1;
-    if (z0 !== 0 && (z0 * z1 < 0 || z1 === 0)) {
-      cross = pts[i - 1].exit + ((pts[i].exit - pts[i - 1].exit) * d0) / (d0 - d1);
-      break;
-    }
-  }
-  const first = pts[0];
-  const last = pts[pts.length - 1];
-  const better = (p: ChartPoint) => (p.a > p.b! ? a.name : b.name);
+/** Both offers at the same sale prices, including the exact crossover. All numbers come from lib/payout, the same math as the chat. */
+export function compareOffers(a: Offer, b: Offer): Compare & { a: PayoutResult; b: PayoutResult } {
+  const cross = crossoverExit(a.terms, b.terms);
+  const grid = [...new Set([...defaultExits(a.terms), ...defaultExits(b.terms), ...(cross ? [cross] : [])])].sort((x, y) => x - y);
+  const far = grid[grid.length - 1];
+  const gap = (x: number) => founderPayoutAt(a.terms, x) - founderPayoutAt(b.terms, x);
   let note: string;
   if (cross === null) {
-    const diff = Math.abs(last.a - last.b!);
-    note = diff === 0 ? "Both offers pay the founder the same in every case shown." : `${better(last)} pays the founder more at every exit shown. The gap is ${formatUsd(diff)} at ${formatUsd(last.exit)}.`;
+    const d = grid.map(gap).find((x) => Math.abs(x) > 0.5) ?? 0;
+    note = d === 0 ? "Both offers pay the founder the same in every case shown." : `${d > 0 ? a.name : b.name} pays the founder more, or the same, at every sale price. The gap is ${formatUsd(Math.abs(gap(far)))} at ${formatUsd(far)}.`;
   } else {
-    note = `${better(first)} pays the founder more if the company sells for less than about ${formatUsd(cross)}. Above that, ${better(last)} pays more. Crossover found by straight-line steps between the table rows.`;
+    const low = gap(cross * 0.99) > 0;
+    note = `${low ? a.name : b.name} pays the founder more if the company sells for less than about ${formatUsd(cross)}. Above that, ${low ? b.name : a.name} pays more.`;
   }
-  return { crossoverExit: cross, note };
+  return { crossoverExit: cross, note, a: computePayout(a.terms, grid), b: computePayout(b.terms, grid) };
 }
