@@ -2,6 +2,7 @@ import { Terms } from "@/lib/types";
 import type { Compare, ExtractionResult, Lever, PayoutResult } from "@/lib/types";
 import { FIELD_LABEL } from "./fields";
 import { describeValue, EMPTY_GATHER, fieldLabel, hasRequired, isReady, mergeDetails, missing, nextReply, skipAsked, toExtraction, type Parsed } from "@/lib/chat/gather";
+import { sameValue } from "@/lib/same-value";
 import { assessOffer, knownTerms } from "@/lib/verdict";
 import { msg } from "./messages";
 import {
@@ -101,9 +102,7 @@ function say(s: FlowState, m: Omit<FlowState["messages"][number], "id">): FlowSt
   return [...s.messages, { ...m, id: `m${s.messages.length + 1}` }];
 }
 
-function same(a: unknown, b: unknown) {
-  return JSON.stringify(a) === JSON.stringify(b);
-}
+const same = sameValue;
 
 /**
  * The only way state changes. An event that does not fit the current step is ignored,

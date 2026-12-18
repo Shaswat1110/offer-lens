@@ -3,6 +3,7 @@ import { useState } from "react";
 import { FIELD_META, formatField, parseFieldInput, type FieldMeta } from "@/lib/flow/fields";
 import { validateDraft } from "@/lib/flow/machine";
 import type { FieldKey, FlowState } from "@/lib/flow/types";
+import { sameValue } from "@/lib/same-value";
 import { visibleById } from "@/lib/visibleById";
 import type { FlowAction } from "./useFlow";
 import { CheckpointCard } from "@/components/ui/checkpoint-card";
@@ -221,7 +222,7 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
           const f = ex.fields[meta.key as FieldKey];
           const value = state.draft[meta.key as FieldKey] ?? null;
           const unsure = f.value === null || f.confidence < LOW;
-          const edited = JSON.stringify(value) !== JSON.stringify(f.value);
+          const edited = !sameValue(value, f.value);
           return (
             <li key={meta.key} className={`grid grid-cols-[minmax(0,1fr)] gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "ol-row-low -mx-3 px-3" : ""}`}>
               <div className="space-y-1">

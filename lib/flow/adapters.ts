@@ -13,6 +13,7 @@ import { compareOffers } from "@/lib/payout/compare";
 import { sensitivity } from "@/lib/payout/solver";
 import { extractPdfText } from "@/lib/pdf";
 import { getOfferStore } from "@/lib/offer-store";
+import { sameValue } from "@/lib/same-value";
 
 export type Adapters = {
   extract(text: string): Promise<ExtractionResult>;
@@ -41,7 +42,7 @@ async function compare(terms: Terms, payout: PayoutResult): Promise<Compare> {
   try {
     const others = (await getOfferStore().list()).filter((o) => o.terms && o.payout && o.step !== "input" && o.payout.rows.length > 0);
     // The current offer is saved as it is read, so skip any entry that has the same terms.
-    const prev = others.find((o) => JSON.stringify(o.terms) !== JSON.stringify(terms));
+    const prev = others.find((o) => !sameValue(o.terms, terms));
     if (!prev?.terms) return none;
     const c = compareOffers(terms, prev.terms, exitsOf(payout));
     return { crossoverExit: c.crossoverExit, note: `Compared with ${prev.terms.investorName === "Investor" ? "your earlier offer" : prev.terms.investorName}. ${c.note}` };
