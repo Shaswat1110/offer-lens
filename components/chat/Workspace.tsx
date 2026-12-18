@@ -66,6 +66,7 @@ function Composer({ state, dispatch, talk, attachRef }: { state: FlowState; disp
   const [text, setText] = useState("");
   const [hint, setHint] = useState<string | null>(null);
   const [pending, setPending] = useState<Picked | null>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
   const atInput = state.step === "input";
   const reader = useFileReader((f) => {
     setHint(null);
@@ -118,6 +119,13 @@ function Composer({ state, dispatch, talk, attachRef }: { state: FlowState; disp
   }
   const label = atInput ? "Paste an offer, or ask a question" : "Ask a question about your offer";
   const canSend = !!text.trim() || !!pending;
+  // Grow with the text, up to the CSS max-height.
+  useEffect(() => {
+    const t = box.current;
+    if (!t) return;
+    t.style.height = "auto";
+    t.style.height = `${t.scrollHeight}px`;
+  }, [text]);
   return (
     <form
       className="px-4 pb-3 pt-2 sm:px-6"
@@ -133,10 +141,10 @@ function Composer({ state, dispatch, talk, attachRef }: { state: FlowState; disp
         </div>
       )}
       <div className="ol-composer">
-        <AttachButton onFile={(f) => void pick(f)} busy={reader.busy} disabled={talk.busy} />
         <textarea
+          ref={box}
           id="chat-input"
-          rows={atInput ? 3 : 2}
+          rows={1}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -147,9 +155,13 @@ function Composer({ state, dispatch, talk, attachRef }: { state: FlowState; disp
           }}
           placeholder={`${pending ? "Ask about this file" : label}...`}
         />
-        <Button type="submit" variant={atInput ? "primary" : "quiet"} loading={talk.busy} disabled={!canSend} className={`ol-send ${atInput ? "" : "ol-ghost"}`}>
-          Send
-        </Button>
+        <div className="ol-composer-row">
+          <AttachButton onFile={(f) => void pick(f)} busy={reader.busy} disabled={talk.busy} />
+          <Button type="submit" variant={atInput ? "primary" : "quiet"} loading={talk.busy} disabled={!canSend} className={`ol-send ${atInput ? "" : "ol-ghost"}`}>
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6" /></svg>
+            <span className="sr-only">Send</span>
+          </Button>
+        </div>
       </div>
       {(reader.error || hint || talk.error) && (
         <p role="alert" className={`mt-2 text-xs ${reader.error || talk.error ? "text-warn" : "text-ink-2"}`}>
