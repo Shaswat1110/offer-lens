@@ -377,6 +377,9 @@ export const isDocument = (t: string) => t.trim().split(/\s+/).length >= 90 || t
 /** Worth a second reading by the AI: a full sentence where the code reader may have missed something. */
 export const worthAiReading = (t: string, p: Parsed) => {
   const words = t.trim().split(/\s+/).length;
+  // The amounts are understood and nothing else is mentioned: no need to wait for the AI.
+  const more = /back|first|rest|left|twice|double|triple|board|seat|veto|control|approv|dividend|dilut|ratchet|pool|esop|prefer|expir|until|valid/i.test(t);
+  if (p.fields.investment && (p.fields.preMoneyValuation || p.hints.ownership || p.hints.postMoney) && !more) return false;
   return words >= 4 && t.length <= 4000 && !p.unclear && (words >= 9 || Object.keys(p.fields).length === 0);
 };
 

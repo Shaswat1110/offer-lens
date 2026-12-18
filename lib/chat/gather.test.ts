@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createState, decisionLog, reduce, validateDraft } from "@/lib/flow/machine";
 import type { FieldKey, FlowState } from "@/lib/flow/types";
-import { addAiReading, isApprove, isFinish, isLesson, isQuestion, isSkip, parseDetails, toExtraction, wantsToStart, type Parsed } from "./gather";
+import { addAiReading, isApprove, isFinish, isLesson, isQuestion, isSkip, parseDetails, toExtraction, wantsToStart, worthAiReading, type Parsed } from "./gather";
 
 const at = "2026-12-18T12:00:00.000Z";
 const values = (p: Parsed) => Object.fromEntries(Object.entries(p.fields).map(([k, f]) => [k, f!.value]));
@@ -138,6 +138,19 @@ describe("conversation: names what is missing, asks, then shows Checkpoint 1", (
     expect(last(s).text).toContain("I cannot work out your payout without");
     s = turn(s, "show me the chart");
     expect(s.step).toBe("input");
+  });
+
+  it("refuses shares that add up to more than 100%", () => {
+    let s = turn(createState("i", at), "Invest $2M at $8M pre-money, 1x non-participating, 10% pool");
+    s = reduce(s, { type: "CHAT_EDIT", text: "make the option pool 95%", details: parseDetails("make the option pool 95%"), at });
+    expect(last(s).text).toContain("not possible");
+    expect(reduce(s, { type: "APPROVE_TERMS", at })).toBe(s);
+  });
+
+  it("waits for the AI only when something may have been missed", () => {
+    const worth = (t: string) => worthAiReading(t, parseDetails(t));
+    expect(worth("hey so I just got an offer, they give 2m at 8m pre")).toBe(false);
+    expect(worth("they give 2m at 8m pre and they want to see their cash again before anyone else, then half the board")).toBe(true);
   });
 
   it("applies a typed correction at Checkpoint 1 and logs it", () => {

@@ -68,7 +68,13 @@ export function draftToTermsInput(draft: FlowState["draft"]): Record<string, unk
 
 export function validateDraft(draft: FlowState["draft"]): { ok: true; terms: Terms } | { ok: false; problems: string[] } {
   const parsed = Terms.safeParse(draftToTermsInput(draft));
-  if (parsed.success) return { ok: true, terms: parsed.data };
+  if (parsed.success) {
+    const t = parsed.data;
+    const share = t.investment / (t.investment + t.preMoneyValuation);
+    if (t.optionPoolPct >= 1 || (t.optionPoolInPreMoney && share + t.optionPoolPct >= 1))
+      return { ok: false, problems: [`${FIELD_LABEL.optionPoolPct} is not possible: with the investor's ${Math.round(share * 100)}% it leaves nothing for the founders.`] };
+    return { ok: true, terms: t };
+  }
   const problems = [...new Set(parsed.error.issues.map((i) => String(i.path[0] ?? "")))].map(
     (k) => `${FIELD_LABEL[k] ?? k} is missing or not valid.`,
   );
