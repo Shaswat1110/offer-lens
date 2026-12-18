@@ -46,7 +46,7 @@ export type GatherState = {
   asked?: FieldKey;
 };
 
-export type MessageCard = "terms" | "priorities" | "exports" | "payout";
+export type MessageCard = "terms" | "priorities" | "exports" | "payout" | "verdict";
 export type Message = {
   id: string;
   role: "user" | "assistant";

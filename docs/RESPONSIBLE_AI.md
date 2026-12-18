@@ -44,6 +44,7 @@ The project uses no real third-party personal data. The demo uses invented offer
 | Market-norm bias | "Standard" is based on US venture norms, mostly for software startups | The table cites its source and is labeled as a guide. It does not apply everywhere |
 | Unequal access | Founders without a lawyer or finance background | The app explains terms in plain language. It is free and needs no sign-in |
 | Extraction quality varies by document style | Poorly formatted or non-English documents work worse | Confidence is shown. The founder can type terms by hand at Checkpoint 1 |
+| The opinion is taken as an order | The founder signs or refuses because the app said so | It is labeled as a suggestion from fixed rules. Reasons, sources and unknown terms are shown. It says it cannot judge the investor or the market price, and lists how to check the investor |
 | Over-reliance on the negotiation ranking | The ranking reflects money impact, not the founder's values | Checkpoint 2 lets the founder set priorities |
 
 ## Why a human decides

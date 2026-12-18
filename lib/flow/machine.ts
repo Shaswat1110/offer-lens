@@ -2,6 +2,7 @@ import { Terms } from "@/lib/types";
 import type { Compare, ExtractionResult, Lever, PayoutResult } from "@/lib/types";
 import { FIELD_LABEL } from "./fields";
 import { describeValue, EMPTY_GATHER, fieldLabel, hasRequired, isReady, mergeDetails, missing, nextReply, skipAsked, toExtraction, type Parsed } from "@/lib/chat/gather";
+import { assessOffer, knownTerms } from "@/lib/verdict";
 import { msg } from "./messages";
 import {
   DEFAULT_PRIORITIES,
@@ -180,9 +181,12 @@ function step(s: FlowState, e: FlowEvent): FlowState {
         messages: say(e.said ? { ...s, messages: say(s, { role: "user", text: e.said, chat: true, at: e.at }) } : s, { role: "assistant", ...msg.termsApproved(), at: e.at }),
       };
     }
-    case "PAYOUT_DONE":
+    case "PAYOUT_DONE": {
       if (s.step !== "payout") return s;
-      return { ...s, step: "compare", payout: e.payout, messages: say(s, { role: "assistant", ...msg.payout(e.payout), card: "payout", at: e.at }) };
+      // The opinion comes first, then the numbers behind it.
+      const told = s.terms ? { ...s, messages: say(s, { role: "assistant", ...msg.verdict(assessOffer(s.terms, knownTerms(s.draft))), card: "verdict", at: e.at }) } : s;
+      return { ...s, step: "compare", payout: e.payout, messages: say(told, { role: "assistant", ...msg.payout(e.payout), card: "payout", at: e.at }) };
+    }
     case "COMPARE_DONE":
       if (s.step !== "compare") return s;
       return { ...s, step: "negotiation", compare: e.compare, messages: say(s, { role: "assistant", ...msg.compare(e.compare), at: e.at }) };

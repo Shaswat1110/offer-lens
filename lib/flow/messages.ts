@@ -1,5 +1,6 @@
 import { formatMoney } from "./fields";
 import type { Compare, PayoutResult } from "@/lib/types";
+import type { Verdict } from "@/lib/verdict";
 import type { InputKind, Message } from "./types";
 
 type Body = Pick<Message, "text" | "more" | "sources" | "formula">;
@@ -35,7 +36,10 @@ export const msg = {
     };
   },
   termsApproved(): Body {
-    return { text: "Terms approved. Working out what you receive at different sale prices." };
+    return { text: "Terms approved. Checking them and working out what you receive at different sale prices." };
+  },
+  verdict(v: Verdict): Body {
+    return { text: v.level === "fair" ? "Here is what I think of this offer." : "Here is what I think of this offer, and what I would change." };
   },
   payout(p: PayoutResult): Body {
     const mid = p.rows[Math.floor(p.rows.length / 2)];

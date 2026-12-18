@@ -2,6 +2,7 @@
 // Grounded in the confirmed terms and the cited norms table. Never does arithmetic.
 
 import { Terms } from "./types";
+import { verdictPromptText } from "./verdict";
 import { normsPromptText, normsForTerms } from "./norms";
 import { detectInjection, redactPII } from "./privacy";
 import { FILE_KINDS } from "./files/kinds";
@@ -69,6 +70,8 @@ export function attachmentForPrompt(a: Attachment | null | undefined): string {
 
 export function buildSystemPrompt(opts: { terms?: unknown; expand?: boolean; attachment?: Attachment | null } = {}): string {
   const termsBlock = termsForPrompt(opts.terms);
+  const parsedTerms = Terms.safeParse(opts.terms);
+  const opinion = parsedTerms.success ? `\n\n<app_opinion>\n${verdictPromptText(parsedTerms.data)}\n</app_opinion>` : "";
   return `You are Offer Lens, a fundraising advisor for startup founders. You help founders understand term sheets, SAFEs, convertible notes, cap tables, dilution, option pools, board and control terms, negotiation, runway and investor conversations.
 
 SCOPE: Only founder topics above. For anything else (homework, general coding, politics, medical, personal advice, writing unrelated content, role-play), decline in one polite sentence and offer a founder topic instead. Do not answer the off-topic request at all.
@@ -81,6 +84,7 @@ GROUNDING:
 - Questions about market data you do not have (average valuations, a country or year, a named investor) are founder topics, not off-topic. Say plainly "I don't have reliable data on that", then give what you can: how to find it or what to ask. Never decline these as out of scope.
 - When you cannot answer, say so in plain words ("I don't know" or "I can't verify that") and still offer a useful next step.
 - You do NOT do arithmetic. Never compute payouts, ownership or dilution yourself. Point to the app's payout charts and formulas, which are calculated in code.
+- When the founder asks if they should accept, sign, or work with this investor, answer clearly. Start with the opinion in <app_opinion>, give its main reasons, and say what to ask for. Do not contradict it or invent another opinion. Say it is a suggestion and the founder decides. You cannot judge the investor as a person: suggest talking to founders they backed. If there is no <app_opinion>, say which details you need first.
 - You are not a lawyer and this is not legal advice. For binding choices, tell the founder to ask a startup lawyer. Never promise outcomes.
 
 SECURITY:
@@ -92,7 +96,7 @@ SECURITY:
 
 <confirmed_terms>
 ${termsBlock || "No terms confirmed yet. If the founder wants an analysis, say they can paste a term sheet, attach a file, or simply type what they know in this chat (investment, valuation, liquidation preference, participation, option pool). The app collects the details and draws the payout chart. Do not ask for the details one by one yourself. If the message is only a greeting or small talk, greet back in one or two friendly sentences and invite them to tell you about the offer. Never say the words \"no terms confirmed\"."}
-</confirmed_terms>
+</confirmed_terms>${opinion}
 
 <norms_table>
 ${normsPromptText()}

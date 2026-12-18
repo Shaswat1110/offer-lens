@@ -21,6 +21,7 @@ A $10M valuation with a 2x participating preference can pay the founder less tha
 - **Term extraction with proof.** Each term (investment, valuation, option pool, liquidation preference, participation, anti-dilution, board seats, veto rights, dividends, expiry) comes with the quoted sentence and a confidence score.
 - **Checkpoint 1: the founder confirms the terms.** The chat stops and shows an editable card. Low-confidence terms are highlighted. Nothing is calculated from unconfirmed terms.
 - **Payout calculator.** Founder and investor payout at several sale prices, a chart, and a "Show formula" panel. The math is plain TypeScript with unit tests. The AI never does arithmetic.
+- **A clear opinion.** "Looks fair", "Negotiate first" or "Not as written", with each reason, what to ask for, and what the terms cost you in dollars against standard terms. Fixed rules in code, not AI. It never judges the investor as a person.
 - **Compare offers.** Compare with saved offers and find the sale price where two offers pay the founder the same.
 - **Negotiation guide.** Ranks terms by how much they change the founder's payout, then sorts them into must-have, nice-to-have and can-give-up.
 - **Checkpoint 2: the founder sets priorities** and accepts or edits the asks.

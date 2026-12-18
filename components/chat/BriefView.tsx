@@ -1,4 +1,5 @@
 "use client";
+import { VerdictCard } from "./VerdictCard";
 import { FIELD_META, formatField, formatMoney } from "@/lib/flow/fields";
 import { buildBrief } from "@/lib/flow/brief";
 import type { FlowState } from "@/lib/flow/types";
@@ -45,6 +46,10 @@ export function BriefView({ state }: { state: FlowState }) {
           Download (optional)
         </button>
       </header>
+
+      <Section title="My opinion">
+        <VerdictCard state={state} sources={false} />
+      </Section>
 
       <Section title="Approved terms">
         <dl className="ol-card divide-y divide-line !rounded-[20px]">

@@ -18,6 +18,7 @@ import { PayoutInline } from "./PayoutInline";
 import { PrioritiesCard } from "./PrioritiesCard";
 import { DEFAULT_WIDTH, loadWidth, SplitHandle } from "./SplitHandle";
 import { TermsCard } from "./TermsCard";
+import { VerdictCard } from "./VerdictCard";
 import { Button, PageShell, Tag, QuietLink, PrimaryLink } from "./ui";
 import { useConversation } from "./useConversation";
 import { useFlow } from "./useFlow";
@@ -211,10 +212,10 @@ export function Workspace({ id }: { id: string }) {
 
   const count = state?.messages.length ?? 0;
   useEffect(() => {
-    // Tall cards open at their top. After approval the chat stops at the chart, so it is not scrolled past.
+    // Tall cards open at their top. After approval the chat stops at the opinion and the chart, so they are not scrolled past.
     const msgs = state?.messages ?? [];
     const newest = msgs[msgs.length - 1];
-    const target = newest?.card === "terms" ? newest : newest?.card === "priorities" ? msgs.find((m) => m.card === "payout") : undefined;
+    const target = newest?.card === "terms" ? newest : newest?.card === "priorities" ? (msgs.find((m) => m.card === "verdict") ?? msgs.find((m) => m.card === "payout")) : undefined;
     const el = target && !talk.question && !convo.reading ? document.getElementById(`msg-${target.id}`) : null;
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     else end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -275,6 +276,7 @@ export function Workspace({ id }: { id: string }) {
               <MessageBubble message={m} stream={i >= loadedCount && m.role === "assistant" && (!m.chat || !!m.byCode)} startOpen={prefs.length === "detailed"}>
                 {m.card === "terms" && <TermsCard state={state} dispatch={dispatch} />}
                 {m.card === "priorities" && <PrioritiesCard state={state} dispatch={dispatch} />}
+                {m.card === "verdict" && <VerdictCard state={state} />}
                 {m.card === "payout" && <PayoutInline state={state} onOpen={() => showRight("results")} />}
                 {m.card === "exports" && <ExportsCard state={state} onView={() => showRight("brief")} />}
               </MessageBubble>
