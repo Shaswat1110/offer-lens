@@ -144,7 +144,12 @@ Runtime AI: Gemini free API and Groq free tier only. No paid model is used at ru
 
 ## Team Pravak
 
-- **Shaswat Tiwari** ([@Shaswat1110](https://github.com/Shaswat1110))
+| | Studies | Contribution |
+|---|---|---|
+| **Shaswat Tiwari** ([@Shaswat1110](https://github.com/Shaswat1110)) | B.Tech CSE, Sikkim Manipal Institute of Technology, class of 2028 | Most of the development, design, planning and tech stack |
+| **Acheev Dhakar** ([@Acheev-D](https://github.com/Acheev-D)) | CSE, VIT Bhopal, class of 2029 | The original idea, testing, debugging, design, planning and tech stack |
+
+We built this with Claude Code as an AI coding tool. See the [AI Disclosure Statement](docs/AI_DISCLOSURE.md).
 
 ## License
 
