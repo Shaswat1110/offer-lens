@@ -148,7 +148,7 @@ body { font-family: var(--font-sans-ui), system-ui, sans-serif; -webkit-font-smo
 .rv.in { opacity: 1; transform: none; filter: none; }
 /* Words rise out of a mask */
 .wm { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
-.wm > span { display: inline-block; transition: transform 0.9s var(--ease-out); transition-delay: var(--rd, 0ms); }
+.wm > span { display: inline-block; transition: transform 0.45s var(--ease-out); }
 .wm.pending > span { transform: translate3d(0, 115%, 0); }
 .in .wm.pending > span { transform: none; }
 
@@ -187,7 +187,7 @@ dialog.sheet[open] > .sheet-card { animation: pop 380ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
   /* Reduced motion: no sliding or blur, but content still fades in as you scroll. */
   .rv { transform: none; filter: none; transition: opacity 0.8s linear; transition-delay: var(--rd, 0ms); }
-  .wm.pending > span { transform: none; opacity: 0; transition: opacity 0.7s linear; transition-delay: var(--rd, 0ms); }
+  .wm.pending > span { transform: none; opacity: 0; transition: opacity 0.35s linear; }
   .in .wm.pending > span { opacity: 1; }
   .flow-drift, .hero-out, .parallax { animation: none; }
   dialog.sheet::backdrop, dialog.sheet[open] > .sheet-card { animation: none; }

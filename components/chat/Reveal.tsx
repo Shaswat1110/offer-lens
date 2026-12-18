@@ -53,7 +53,7 @@ export function RevealWords({ parts, as: Tag = "h2", className = "", id }: { par
           io.disconnect();
         }
       },
-      { rootMargin: "0px 0px -15% 0px" },
+      { rootMargin: "0px 0px -4% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -66,7 +66,7 @@ export function RevealWords({ parts, as: Tag = "h2", className = "", id }: { par
         const cls = typeof p === "string" ? "" : p.className;
         return text.split(" ").filter(Boolean).map((w) => (
           <Fragment key={`${pi}-${i}`}>
-            <span className={`wm ${cls}`} style={{ ["--rd" as string]: `${i++ * 70}ms` }}>
+            <span className={`wm ${cls}`} data-i={i++}>
               <span>{w}</span>
             </span>{" "}
           </Fragment>
