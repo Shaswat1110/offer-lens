@@ -12,7 +12,9 @@ export type FlowAction = DistributiveOmit<FlowEvent, "at">;
 /** Loads a flow from storage, saves every change, and runs the automatic steps. Stops at checkpoints. */
 export function useFlow(id: string) {
   const [state, setState] = useState<FlowState | null>(null);
-  const [missing, setMissing] = useState(false);
+  /** "gone": no such offer. "offline": it could not be loaded right now. */
+  const [missing, setMissing] = useState<false | "gone" | "offline">(false);
+  const [attempt, setAttempt] = useState(0);
   /** Messages that existed at load. Only newer ones are streamed. */
   const [loadedCount, setLoadedCount] = useState(0);
   const inflight = useRef<string | null>(null);
@@ -24,6 +26,7 @@ export function useFlow(id: string) {
 
   useEffect(() => {
     let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     getOfferStore()
       .get(id)
       .then((s) => {
@@ -34,12 +37,19 @@ export function useFlow(id: string) {
         if (s) {
           setLoadedCount(s.messages.length);
           setState(s);
-        } else setMissing(true);
+          setMissing(false);
+        } else setMissing("gone");
+      })
+      .catch(() => {
+        if (!live || stateRef.current?.id === id) return;
+        if (attempt < 3) timer = setTimeout(() => live && setAttempt((n) => n + 1), 1200 * (attempt + 1));
+        else setMissing("offline");
       });
     return () => {
       live = false;
+      clearTimeout(timer);
     };
-  }, [id]);
+  }, [id, attempt]);
 
   // Persist every change, so a refresh keeps the pause.
   useEffect(() => {

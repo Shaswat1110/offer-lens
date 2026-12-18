@@ -48,10 +48,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
     supabase.auth
       .getUser()
-      .then(({ data }) => active && setUser(data.user ?? null))
-      .catch(() => active && setUser(null))
+      .then(({ data, error }) => {
+        if (!active) return;
+        // Only a clear "not signed in" signs you out here. A network problem keeps the session from the cookie.
+        if (data.user) setUser(data.user);
+        else if (!error || error.name === "AuthSessionMissingError" || error.status === 401 || error.status === 403) setUser(null);
+      })
+      .catch(() => {})
       .finally(() => active && setLoading(false));
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null);
+      if (event === "INITIAL_SESSION" && session) setLoading(false);
+    });
     return () => {
       active = false;
       sub.subscription.unsubscribe();

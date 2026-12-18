@@ -11,7 +11,8 @@ import { useAuth } from "./AuthProvider";
 // Chooses where offers are stored: this browser (guests) or the account (signed in).
 // Guest mode never loads Supabase: when it is not configured this file changes nothing.
 
-const WAIT_MS = 4000; // never block the chat longer than this if sign-in check is slow
+/** The sign-in cookie is there before the sign-in check ends, so the right store is known at once, even on a slow connection. */
+const hasSession = () => /(?:^|;\s*)sb-[^=;]+-auth-token(?:\.0)?=/.test(document.cookie);
 /** Offers the founder chose not to add. Only those are never offered again. */
 const declinedKey = (userId: string) => `offerlens.declined.${userId}`;
 function declined(userId: string): Set<string> {
@@ -23,16 +24,10 @@ function declined(userId: string): Set<string> {
 }
 
 let active: OfferStore = localOfferStore;
-let release: () => void = () => {};
 
 if (typeof window !== "undefined" && getBrowserSupabase()) {
-  // Pages may ask for offers before the sign-in check ends. Hold those calls until it ends.
-  const ready = new Promise<void>((resolve) => {
-    release = resolve;
-    setTimeout(resolve, WAIT_MS);
-  });
+  if (hasSession()) active = createSupabaseOfferStore(getBrowserSupabase()!);
   const run = async <T,>(cloud: (s: OfferStore) => Promise<T>): Promise<T> => {
-    await ready;
     const store = active;
     if (store === localOfferStore) return cloud(localOfferStore);
     try {
@@ -44,11 +39,18 @@ if (typeof window !== "undefined" && getBrowserSupabase()) {
   setOfferStore({
     list: () => run((s) => s.list()),
     get: async (id) => {
-      const hit = await run((s) => s.get(id));
-      if (active === localOfferStore) return hit;
+      const store = active;
+      if (store === localOfferStore) return localOfferStore.get(id);
+      let hit: FlowState | null = null;
+      let failed: unknown = null;
+      try {
+        hit = await store.get(id);
+      } catch (e) {
+        failed = e;
+      }
       // A save that could not reach the cloud is kept in this browser, so take the newer copy.
       const mine = await localOfferStore.get(id);
-      return hit && mine ? (mine.updatedAt > hit.updatedAt ? mine : hit) : (hit ?? mine);
+      return hit && mine ? (mine.updatedAt > hit.updatedAt ? mine : hit) : (hit ?? mine ?? (failed ? Promise.reject(failed) : null));
     },
     save: (state) => run((s) => s.save(state)),
     remove: async (id) => {
@@ -69,8 +71,8 @@ export function StorageBridge() {
   useEffect(() => {
     if (!configured || loading) return;
     const sb = getBrowserSupabase();
-    active = userId && sb ? createSupabaseOfferStore(sb) : localOfferStore;
-    release();
+    if (!userId || !sb) active = localOfferStore;
+    else if (active === localOfferStore) active = createSupabaseOfferStore(sb);
     let live = true;
     if (userId && sb) {
       const no = declined(userId);

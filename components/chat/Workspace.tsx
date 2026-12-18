@@ -235,9 +235,9 @@ export function Workspace({ id }: { id: string }) {
       <PageShell>
         <AppHeader />
         <main className="mx-auto max-w-md flex-1 space-y-3 p-8 text-center">
-          <h1 className="text-lg font-semibold">We could not find this offer</h1>
-          <p className="text-sm text-ink-2">It may have been saved in another browser, or removed.</p>
-          <PrimaryLink href="/">Start a new offer</PrimaryLink>
+          <h1 className="text-lg font-semibold">{missing === "offline" ? "We could not load this offer right now" : "We could not find this offer"}</h1>
+          <p className="text-sm text-ink-2">{missing === "offline" ? "Your offer is safe. Check your connection, then try again." : "It may be saved in another browser or account, or removed. If you saved it to your account, sign in first."}</p>
+          {missing === "offline" ? <Button variant="primary" onClick={() => window.location.reload()}>Try again</Button> : <PrimaryLink href="/">Start a new offer</PrimaryLink>}
         </main>
       </PageShell>
     );
