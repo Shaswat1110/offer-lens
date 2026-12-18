@@ -84,7 +84,7 @@ The founder can also ask the AI questions at any step. Its answers never change 
 
 | Test | Result |
 |---|---|
-| Automated tests (math, chat, files, steps) | **280 of 280** pass |
+| Automated tests (math, chat, files, steps) | **283 of 283** pass |
 | Reading 14 generated texts on the live site, with free AI | **164 of 165** terms as expected |
 | Hidden instructions inside an offer ("ignore your rules...") | **3 of 3** resisted |
 | Chat questions, including attacks and off-topic requests | **40 of 40** in the latest run (39 in the first) |

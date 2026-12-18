@@ -23,7 +23,7 @@ export function HeroChart() {
   const [ref, seen] = useInView<HTMLDivElement>();
   return (
     <div ref={ref}>
-      {seen ? <PayoutChart a={a} b={b} crossoverExit={cross} height={300} metric="pct" /> : <div style={{ height: 300 }} aria-hidden />}
+      <PayoutChart a={a} b={b} crossoverExit={cross} height={300} metric="pct" ready={seen} />
       {cross && (
         <p className="mt-4 rounded-lg bg-soft px-4 py-3 text-sm text-ink-2">
           Offer A is the worse deal for you in every sale up to{" "}

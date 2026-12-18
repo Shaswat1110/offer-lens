@@ -39,7 +39,7 @@ export function TrustStrip() {
 /** Hero proof: the live payout chart. */
 export function ProofBand() {
   return (
-    <section aria-labelledby="proof-h" className="scroll-mt-16 py-16 sm:py-24 relative isolate">
+    <section id="payout" aria-labelledby="proof-h" className="scroll-mt-8 sm:scroll-mt-3 py-16 sm:py-24 relative isolate">
       <SectionArt variant="a" band="band-gold" />
       <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center`}>
         <div>
@@ -52,7 +52,7 @@ export function ProofBand() {
           </Reveal>
         </div>
         <Reveal variant="right" delay={120}>
-          <div className="rounded-[28px] border border-line bg-surface p-4 shadow-float sm:p-6">
+          <div id="payout-chart" className="scroll-mt-20 rounded-[28px] border border-line bg-surface p-4 shadow-float sm:p-6">
             <ProofChart />
           </div>
         </Reveal>
@@ -99,7 +99,7 @@ const STEPS = [
 
 export function ThreeSteps() {
   return (
-    <section aria-labelledby="steps-h" className="scroll-mt-16 py-16 sm:py-24 relative isolate">
+    <section id="how-it-works" aria-labelledby="steps-h" className="scroll-mt-8 sm:scroll-mt-3 py-16 sm:py-24 relative isolate">
       <SectionArt variant="c" band="band-sage" />
       <div className={wrap}>
         <RevealWords id="steps-h" className={`${h2} max-w-3xl`} parts={["Three steps,", { text: "two of them yours.", className: gold }]} />
@@ -155,25 +155,25 @@ export function WhoFor() {
 }
 
 const TERMS = [
-  { t: "Liquidation preference", b: "How much the investor takes back first. 1x is common. 2x or 3x costs you.", d: "M4 7h16M4 12h16M4 17h10" },
-  { t: "Participation", b: "Whether the investor also shares in what is left. “Participating” means they get paid twice.", d: "M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" },
-  { t: "Anti-dilution", b: "What happens to the investor’s share if you later raise at a lower price.", d: "M4 19 12 5l8 14zM12 10v4" },
-  { t: "Board control", b: "Who sits on the board, and who holds the deciding seat.", d: "M5 20v-6a7 7 0 0 1 14 0v6M12 4v3" },
-  { t: "Investor vetoes", b: "The decisions you cannot make without the investor’s yes.", d: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM6 6l12 12" },
-  { t: "Option pool", b: "How much stock is set aside for hires, and whether it comes out of your share.", d: "M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z" },
+  { id: "liquidation-preference", t: "Liquidation preference", b: "How much the investor takes back first. 1x is common. 2x or 3x costs you.", d: "M4 7h16M4 12h16M4 17h10" },
+  { id: "participation", t: "Participation", b: "Whether the investor also shares in what is left. “Participating” means they get paid twice.", d: "M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" },
+  { id: "anti-dilution", t: "Anti-dilution", b: "What happens to the investor’s share if you later raise at a lower price.", d: "M4 19 12 5l8 14zM12 10v4" },
+  { id: "board-control", t: "Board control", b: "Who sits on the board, and who holds the deciding seat.", d: "M5 20v-6a7 7 0 0 1 14 0v6M12 4v3" },
+  { id: "investor-vetoes", t: "Investor vetoes", b: "The decisions you cannot make without the investor’s yes.", d: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM6 6l12 12" },
+  { id: "option-pool", t: "Option pool", b: "How much stock is set aside for hires, and whether it comes out of your share.", d: "M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z" },
 ];
 
 export function WhatItFinds() {
   return (
-    <section aria-labelledby="finds-h" className="scroll-mt-16 py-16 sm:py-24 relative isolate">
+    <section id="terms" aria-labelledby="finds-h" className="scroll-mt-8 sm:scroll-mt-3 py-16 sm:py-24 relative isolate">
       <SectionArt variant="a" band="band-sky" />
       <div className={wrap}>
         <RevealWords id="finds-h" className={`${h2} max-w-3xl`} parts={["The six terms that", { text: "move your money.", className: gold }]} />
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TERMS.map((c, i) => (
-            <li key={c.t}>
+            <li key={c.t} id={c.id} className="scroll-mt-20">
               <Reveal delay={(i % 3) * 90} className="h-full">
-                <div className="land-card h-full p-6">
+                <div className="spot-target land-card h-full p-6">
                   <span className="grid size-10 place-items-center rounded-full bg-soft text-ink"><Icon d={c.d} /></span>
                   <h3 className="mt-5 text-lg font-semibold text-ink">{c.t}</h3>
                   <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{c.b}</p>
@@ -188,22 +188,22 @@ export function WhatItFinds() {
 }
 
 const GET = [
-  { t: "A payout chart", b: "What you take home at every sale price. Two offers on one chart if you have two.", d: "M4 19V5M4 19h16M8 15l4-5 3 3 5-7" },
-  { t: "Negotiation asks", b: "Specific changes to ask for, each with the dollar effect, so you know which ones matter.", d: "M4 6h16M4 12h10M4 18h6M17 14l3 3-3 3" },
-  { t: "A brief, lawyer questions and a calendar file", b: "A one-page summary, the questions to bring to your lawyer, and an .ics file with the dates that matter.", d: "M7 3v3M17 3v3M4 8h16M5 5h14v15H5zM9 13h6" },
+  { id: "your-payout", t: "A payout chart", b: "What you take home at every sale price. Two offers on one chart if you have two.", d: "M4 19V5M4 19h16M8 15l4-5 3 3 5-7" },
+  { id: "negotiation-asks", t: "Negotiation asks", b: "Specific changes to ask for, each with the dollar effect, so you know which ones matter.", d: "M4 6h16M4 12h10M4 18h6M17 14l3 3-3 3" },
+  { id: "brief-and-files", t: "A brief, lawyer questions and a calendar file", b: "A one-page summary, the questions to bring to your lawyer, and an .ics file with the dates that matter.", d: "M7 3v3M17 3v3M4 8h16M5 5h14v15H5zM9 13h6" },
 ];
 
 export function WhatYouGet() {
   return (
-    <section aria-labelledby="get-h" className="scroll-mt-16 py-16 sm:py-24 relative isolate">
+    <section id="what-you-get" aria-labelledby="get-h" className="scroll-mt-8 sm:scroll-mt-3 py-16 sm:py-24 relative isolate">
       <SectionArt variant="c" band="band-gold" />
       <div className={wrap}>
         <RevealWords id="get-h" className={`${h2} max-w-3xl`} parts={["What you", { text: "walk away with.", className: gold }]} />
         <ul className="mt-12 grid gap-4 md:grid-cols-3">
           {GET.map((c, i) => (
-            <li key={c.t}>
+            <li key={c.t} id={c.id} className="scroll-mt-20">
               <Reveal delay={i * 100} className="h-full">
-                <div className="land-card gold-wash h-full p-7">
+                <div className="spot-target land-card gold-wash h-full p-7">
                   <span className="grid size-11 place-items-center rounded-full bg-ink text-canvas"><Icon d={c.d} /></span>
                   <h3 className="mt-6 text-xl font-semibold tracking-[-0.01em] text-ink">{c.t}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{c.b}</p>
@@ -226,7 +226,7 @@ const QUOTES = [
 /** Real clauses from our invented sample term sheets. No people, no reviews. */
 export function SampleClauses() {
   return (
-    <section aria-labelledby="samples-h" className="relative isolate scroll-mt-16 py-16 sm:py-24">
+    <section id="samples" aria-labelledby="samples-h" className="relative isolate scroll-mt-8 sm:scroll-mt-3 py-16 sm:py-24">
       <SectionArt variant="c" band="band-sky" />
       <div className={wrap}>
         <RevealWords id="samples-h" className={`${h2} max-w-3xl`} parts={["The clause that", { text: "costs you.", className: gold }]} />
@@ -329,7 +329,7 @@ const FAQS: FaqItem[] = [
 
 export function FaqSection() {
   return (
-    <section aria-labelledby="faq-h" className="scroll-mt-16 py-16 sm:py-24 relative isolate">
+    <section id="faq" aria-labelledby="faq-h" className="scroll-mt-8 sm:scroll-mt-3 py-16 sm:py-24 relative isolate">
       <SectionArt variant="a" />
       <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]`}>
         <RevealWords id="faq-h" className={h2} parts={["Questions before you", { text: "start.", className: gold }]} />

@@ -276,6 +276,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .chart-wipe { clip-path: none; transition: none; }
   .faq-panel, .faq-plus { transition: none; }
 }
+/* The card a menu link points to lights up for a moment. */
+@keyframes spot { 0%, 100% { outline-color: transparent; } 12%, 70% { outline-color: var(--gold); } }
+.spot { outline: 3px solid transparent; outline-offset: 4px; animation: spot 2.8s ease-in-out 0.35s both; }
 .gold-wash { background-image: linear-gradient(160deg, #fff8e6 0%, var(--surface) 55%); }
 .gold-text-light { background-image: linear-gradient(180deg, #ffd77a, #e0a02c); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 

@@ -32,9 +32,11 @@ type Props = {
   metric?: "usd" | "pct";
   /** Single-offer view: add a gold dashed line for what the investor receives. */
   showInvestor?: boolean;
+  /** False keeps the full height with no lines yet, so the page does not move when the chart appears. */
+  ready?: boolean;
 };
 
-export function PayoutChart({ a, b, crossoverExit, height = 340, metric = "usd", showInvestor = false }: Props) {
+export function PayoutChart({ a, b, crossoverExit, height = 340, metric = "usd", showInvestor = false, ready = true }: Props) {
   const reduced = useReducedMotion();
   const pct = metric === "pct";
   const fmt = pct ? (v: number) => formatPct(v) : formatUsd;
@@ -59,7 +61,7 @@ export function PayoutChart({ a, b, crossoverExit, height = 340, metric = "usd",
         {inv && <li className="flex items-center gap-2"><span className="w-5 border-t-2 border-dashed" style={{ borderColor: SERIES_COLORS.b }} />Investor receives</li>}
       </ul>
       <div role="img" aria-label={summary} style={{ height }} className="ol-chart w-full">
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
+        {ready && <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
           <LineChart data={plotted} margin={{ top: 12, right: 16, bottom: 8, left: 0 }} accessibilityLayer>
             <CartesianGrid vertical={false} stroke="var(--ol-grid, rgba(15,30,46,0.13))" />
             <XAxis
@@ -129,7 +131,7 @@ export function PayoutChart({ a, b, crossoverExit, height = 340, metric = "usd",
               />
             )}
           </LineChart>
-        </ResponsiveContainer>
+        </ResponsiveContainer>}
       </div>
       <figcaption className="mt-2 px-1 text-xs text-ink-3">{pct ? "How much of the sale price you keep after the investor is paid." : "Founder payout = sale price minus what the investor takes. Each point has a formula in the table below."}</figcaption>
     </figure>

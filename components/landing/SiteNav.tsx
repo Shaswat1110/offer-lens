@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { onJump } from "./jump";
 import { navPill, ring } from "./navStyles";
 
 
@@ -8,27 +9,34 @@ const COLS = [
   {
     h: "What it reads",
     items: [
-      { t: "Preference and participation", b: "Who gets paid first, and twice", href: "/#finds-h", d: "M4 7h16M4 12h16M4 17h10" },
-      { t: "Anti-dilution", b: "What a lower round does", href: "/#finds-h", d: "M4 19 12 5l8 14zM12 10v4" },
-      { t: "Board and vetoes", b: "Who controls decisions", href: "/#finds-h", d: "M5 20v-6a7 7 0 0 1 14 0v6M12 4v3" },
+      { t: "Preference and participation", b: "Who gets paid first, and twice", to: ["liquidation-preference", "participation"], d: "M4 7h16M4 12h16M4 17h10" },
+      { t: "Anti-dilution", b: "What a lower round does", to: ["anti-dilution"], d: "M4 19 12 5l8 14zM12 10v4" },
+      { t: "Board and vetoes", b: "Who controls decisions", to: ["board-control", "investor-vetoes"], d: "M5 20v-6a7 7 0 0 1 14 0v6M12 4v3" },
     ],
   },
   {
     h: "What you get",
     items: [
-      { t: "Payout chart", b: "Your take at every sale price", href: "/#proof-h", d: "M4 19V5M4 19h16M8 15l4-5 3 3 5-7" },
-      { t: "Negotiation asks", b: "Changes worth asking for", href: "/#get-h", d: "M4 6h16M4 12h10M4 18h6" },
-      { t: "Brief, questions, .ics", b: "For you and your lawyer", href: "/#get-h", d: "M7 3v3M17 3v3M4 8h16M5 5h14v15H5z" },
+      { t: "Payout chart", b: "Your take at every sale price", to: ["payout-chart"], d: "M4 19V5M4 19h16M8 15l4-5 3 3 5-7" },
+      { t: "Negotiation asks", b: "Changes worth asking for", to: ["negotiation-asks"], d: "M4 6h16M4 12h10M4 18h6" },
+      { t: "Brief, questions, .ics", b: "For you and your lawyer", to: ["brief-and-files"], d: "M7 3v3M17 3v3M4 8h16M5 5h14v15H5z" },
     ],
   },
 ];
 
 const LINKS = [
-  { t: "How it works", href: "/#steps-h" },
-  { t: "Samples", href: "/#samples-h" },
-  { t: "FAQ", href: "/#faq-h" },
+  { t: "How it works", to: ["how-it-works"] },
+  { t: "Samples", to: ["samples"] },
+  { t: "FAQ", to: ["faq"] },
 ];
 const GITHUB = "https://github.com/Shaswat1110/offer-lens";
+
+const MOBILE = [
+  { t: "Payout chart", to: ["payout"] },
+  { t: "What it reads", to: ["terms"] },
+  { t: "What you get", to: ["what-you-get"] },
+  ...LINKS,
+];
 
 function Tile({ d }: { d: string }) {
   return (
@@ -89,7 +97,7 @@ export function SiteNav() {
                   <ul>
                     {c.items.map((it) => (
                       <li key={it.t}>
-                        <Link href={it.href} onClick={() => setMenu(false)} className={`group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-soft ${ring}`}>
+                        <Link href={`/#${it.to[0]}`} scroll={false} onClick={(e) => { onJump(e, it.to); setMenu(false); }} className={`group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-soft ${ring}`}>
                           <Tile d={it.d} />
                           <span>
                             <span className="block text-sm font-semibold text-ink">{it.t}</span>
@@ -106,7 +114,7 @@ export function SiteNav() {
         </li>
         {LINKS.map((l) => (
           <li key={l.t}>
-            <Link href={l.href} className={navPill}>{l.t}</Link>
+            <Link href={`/#${l.to[0]}`} scroll={false} onClick={(e) => onJump(e, l.to)} className={navPill}>{l.t}</Link>
           </li>
         ))}
         <li>
@@ -119,11 +127,14 @@ export function SiteNav() {
       </button>
       <div id={mobileId} hidden={!mobile} className="absolute inset-x-3 top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto glass glass-menu rounded-3xl p-3 shadow-float lg:hidden">
         <ul>
-          {[{ t: "Product: what it reads", href: "/#finds-h" }, { t: "Product: what you get", href: "/#get-h" }, ...LINKS, { t: "History", href: "/history" }].map((l) => (
+          {MOBILE.map((l) => (
             <li key={l.t}>
-              <Link href={l.href} onClick={() => setMobile(false)} className={`flex min-h-11 items-center rounded-2xl px-4 text-base font-medium text-ink hover:bg-soft ${ring}`}>{l.t}</Link>
+              <Link href={`/#${l.to[0]}`} scroll={false} onClick={(e) => { onJump(e, l.to); setMobile(false); }} className={`flex min-h-11 items-center rounded-2xl px-4 text-base font-medium text-ink hover:bg-soft ${ring}`}>{l.t}</Link>
             </li>
           ))}
+          <li>
+            <Link href="/history" onClick={() => setMobile(false)} className={`flex min-h-11 items-center rounded-2xl px-4 text-base font-medium text-ink hover:bg-soft ${ring}`}>History</Link>
+          </li>
           <li>
             <a href={GITHUB} target="_blank" rel="noopener noreferrer" className={`flex min-h-11 items-center rounded-2xl px-4 text-base font-medium text-ink hover:bg-soft ${ring}`}>GitHub<span className="sr-only"> (opens in a new tab)</span></a>
           </li>

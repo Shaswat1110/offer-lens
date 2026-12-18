@@ -15,6 +15,7 @@ import { PreferenceChips } from "./PreferenceChips";
 import { FileChip, useFileDrop, useFileReader, type Picked } from "./Attach";
 import { Button } from "./ui";
 import { HeroArt } from "@/components/landing/Art";
+import { finishJump } from "@/components/landing/jump";
 import { LoopVideo, VideoProvider } from "@/components/landing/LoopVideo";
 import { HeroPoster } from "@/components/landing/Posters";
 import { FaqSection, FinalCta, FreeCard, ProofBand, SampleClauses, ThreeSteps, TrustSafety, TrustStrip, WhatItDoes, WhatItFinds, WhatYouGet, WhoFor } from "@/components/landing/Sections";
@@ -50,6 +51,8 @@ export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
     const t = setTimeout(() => setBusy(false), 0);
     return () => clearTimeout(t);
   }, []);
+  // A menu link used on another page: go to its section now.
+  useEffect(finishJump, []);
   const reader = useFileReader((f) => {
     setHint(null);
     if (looksLikeOffer(f.text)) {
