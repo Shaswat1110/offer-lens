@@ -11,7 +11,7 @@ export class ChatFailure extends Error {}
 
 export function messageForStatus(status: number, serverMsg?: string): string {
   if (status === 429) return "You are sending messages too fast. Wait a minute, then try again.";
-  if (status === 503) return "The free AI is busy or out of quota right now. Try again in a minute. You can still paste your offer.";
+  if (status === 503) return "The free AI is busy or out of quota right now. Try your question again in a minute. Typing your offer details still works.";
   if (status === 413 || status === 400) return serverMsg || "That message could not be sent. Try a shorter one.";
   return "The assistant could not answer. Try again in a moment.";
 }

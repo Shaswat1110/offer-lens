@@ -3,6 +3,7 @@ import { FormulaPanel } from "@/components/results/FormulaPanel";
 import { PayoutChart } from "@/components/results/PayoutChart";
 import { PayoutTable } from "@/components/results/PayoutTable";
 import type { FlowState } from "@/lib/flow/types";
+import { offerName } from "./PayoutInline";
 import { Toggle } from "./ui";
 import { useState } from "react";
 
@@ -16,7 +17,7 @@ export function ChartsSlot({ state }: { state: FlowState }) {
       </p>
     );
   }
-  const name = state.terms?.investorName ?? "This offer";
+  const name = offerName(state);
   return (
     <div className="ol-enter ol-card space-y-4 p-5">
       <h3 className="font-serif text-xl font-normal tracking-tight text-ink">What you receive at each sale price</h3>

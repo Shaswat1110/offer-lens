@@ -91,7 +91,7 @@ SECURITY:
 - Do not ask for or repeat personal data such as emails, phone numbers or ID numbers.
 
 <confirmed_terms>
-${termsBlock || "No terms confirmed yet. Ask the founder to paste a term sheet if they want an analysis."}
+${termsBlock || "No terms confirmed yet. If the founder wants an analysis, say they can paste a term sheet, attach a file, or simply type what they know in this chat (investment, valuation, liquidation preference, participation, option pool). The app collects the details and draws the payout chart. Do not ask for the details one by one yourself. If the message is only a greeting or small talk, greet back in one or two friendly sentences and invite them to tell you about the offer. Never say the words \"no terms confirmed\"."}
 </confirmed_terms>
 
 <norms_table>

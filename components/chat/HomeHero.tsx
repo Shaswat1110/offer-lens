@@ -3,8 +3,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createState, reduce } from "@/lib/flow/machine";
 import { looksLikeOffer } from "@/lib/chat/offerDetect";
-import { SEND_ATTACHMENT_CHARS, type ChatTurn } from "@/lib/chat/chatClient";
-import type { FileAttachment } from "@/lib/flow/types";
+import { SEND_ATTACHMENT_CHARS } from "@/lib/chat/chatClient";
+import { isDocument } from "@/lib/chat/gather";
+import { queueFirst } from "@/lib/chat/queue";
 import { SAMPLE_TERM_SHEET } from "@/lib/flow/sample";
 import type { InputKind } from "@/lib/flow/types";
 import { ACCEPT } from "@/lib/files/readFile";
@@ -12,29 +13,21 @@ import { getOfferStore } from "@/lib/storage";
 import { AppFooter } from "./AppHeader";
 import { PreferenceChips } from "./PreferenceChips";
 import { FileChip, useFileDrop, useFileReader, type Picked } from "./Attach";
-import { MessageBubble } from "./MessageBubble";
 import { Button } from "./ui";
-import { useSmallTalk } from "./useSmallTalk";
 import { HeroArt } from "@/components/landing/Art";
 import { LoopVideo, VideoProvider } from "@/components/landing/LoopVideo";
 import { HeroPoster } from "@/components/landing/Posters";
 import { FaqSection, FinalCta, FreeCard, ProofBand, SampleClauses, ThreeSteps, TrustSafety, TrustStrip, WhatItDoes, WhatItFinds, WhatYouGet, WhoFor } from "@/components/landing/Sections";
 import "./motion.css";
 
-const DEFAULT_FILE_QUESTION = "What should I know about this file for my fundraising?";
-
-
 export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [kind, setKind] = useState<InputKind>("paste");
   const [busy, setBusy] = useState(false);
-  /** Small talk before an offer. Saved with the offer when it is sent. */
-  const [turns, setTurns] = useState<{ q: string; a: string; at: string; file?: FileAttachment }[]>([]);
   /** A file that is not an offer. It goes with the next question as context. */
   const [pending, setPending] = useState<Picked | null>(null);
   const [hint, setHint] = useState<string | null>(null);
-  const talk = useSmallTalk();
   const fileInput = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const [options, setOptions] = useState(false);
@@ -68,38 +61,22 @@ export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
       setPending(f);
     }
   });
-  const drop = useFileDrop((f) => void reader.pick(f), busy || talk.busy);
+  const drop = useFileDrop((f) => void reader.pick(f), busy);
 
+  /** Like any chat: the first message opens the chat page. A whole document is read there straight away. */
   async function start(body: string, k: InputKind) {
-    if (talk.busy) return;
-    if (k === "paste" && (!looksLikeOffer(body) || (pending && !body.trim()))) {
-      // Not an offer: talk to the assistant, keep the box open for the offer.
-      const q = body.trim() || DEFAULT_FILE_QUESTION;
-      const sent = pending;
-      const file = sent ?? [...turns].reverse().find((t) => t.file?.text)?.file ?? null;
-      const history: ChatTurn[] = turns.flatMap((t) => [{ role: "user" as const, content: t.q }, { role: "assistant" as const, content: t.a }]);
-      setText("");
-      setPending(null);
-      setHint(null);
-      const a = await talk.ask(q, history, undefined, file ? { name: file.name, kind: file.kind, text: file.text.slice(0, SEND_ATTACHMENT_CHARS) } : null);
-      if (a) setTurns((x) => [...x, { q, a, at: new Date().toISOString(), ...(sent ? { file: { ...sent, text: sent.text.slice(0, SEND_ATTACHMENT_CHARS) } } : {}) }]);
-      else {
-        setText(body.trim());
-        setPending(sent);
-      }
-      return;
-    }
     setBusy(true);
     const id = crypto.randomUUID();
     const at = new Date().toISOString();
-    let s = createState(id, at);
-    for (const t of turns) s = reduce(s, { type: "CHAT_TURN", question: t.q, answer: t.a, attachment: t.file, at: t.at });
-    await getOfferStore().save(reduce(s, { type: "SUBMIT", text: body, kind: k, at }));
+    const s = createState(id, at);
+    const whole = k !== "paste" || !!offerFile || (isDocument(body) && looksLikeOffer(body));
+    if (!whole) queueFirst(id, { text: body.trim(), ...(pending ? { file: { ...pending, text: pending.text.slice(0, SEND_ATTACHMENT_CHARS) } } : {}) });
+    await getOfferStore().save(whole ? reduce(s, { type: "SUBMIT", text: body, kind: k, at }) : s);
     router.push(`/chat/${id}`);
   }
 
   const empty = !text.trim() && !pending;
-  const off = busy || talk.busy;
+  const off = busy;
   return (
     <VideoProvider value={videos}>
       <div className="flex flex-1 flex-col overflow-x-clip">
@@ -118,25 +95,13 @@ export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
             </p>
 
             <div id="prompt" className="relative mx-auto mt-10 w-full scroll-mt-24 text-left">
-              {(turns.length > 0 || talk.busy) && (
-                <div role="log" aria-label="Chat" aria-live="polite" className="relative mb-3 max-h-80 space-y-3 overflow-y-auto rounded-2xl border border-line bg-surface/90 p-4 text-left">
-                  {turns.map((t, i) => (
-                    <div key={t.at + i} className="space-y-3">
-                      <MessageBubble message={{ id: `q${i}`, role: "user", text: t.q, attachment: t.file, at: t.at }} stream={false} startOpen={false} />
-                      <MessageBubble message={{ id: `a${i}`, role: "assistant", text: t.a, at: t.at }} stream={false} startOpen={false} />
-                    </div>
-                  ))}
-                  {talk.question && <MessageBubble message={{ id: "pq", role: "user", text: talk.question, at: "" }} stream={false} startOpen={false} />}
-                  {talk.busy && <MessageBubble message={{ id: "pa", role: "assistant", text: talk.partial || "Thinking...", at: "" }} stream={false} startOpen={false} />}
-                </div>
-              )}
               <form
                 {...drop.props}
                 className="hero-in gold-card rounded-[28px] p-2.5 sm:p-3.5"
                 style={{ ["--i" as string]: 2 }}
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (!empty && !busy && !talk.busy) void start(text, kind);
+                  if (!empty && !busy) void start(text, kind);
                 }}
               >
                 <div className={`glass rounded-[20px] p-2 transition-shadow duration-200 sm:p-3 ${drop.over ? "!border-ink" : ""} focus-within:shadow-[0_0_0_3px_rgb(15_30_46/0.25)]`}>
@@ -166,16 +131,12 @@ export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
                     onChange={(e) => {
                       setText(e.target.value);
                       setKind("paste");
+                      setOfferFile(null);
                     }}
                     rows={2}
-                    placeholder={turns.length ? "Paste the term sheet text here, or ask another question..." : "Paste the term sheet text here, or say hi..."}
+                    placeholder="Type what you know, like: $2M at $8M pre-money, 1x. Or paste the term sheet."
                     className="block w-full resize-none rounded-xl bg-transparent px-3 py-2 text-[17px] leading-7 text-ink outline-none placeholder:text-ink-3 sm:text-[18px]"
                   />
-                  {talk.error && (
-                    <p role="alert" className="mx-2 mb-1 rounded-xl bg-warn-soft px-3 py-2 text-sm text-warn">
-                      {talk.error}
-                    </p>
-                  )}
                   {(reader.error || hint) && (
                     <p role="alert" className={`px-3 pb-1 text-xs ${reader.error ? "text-bad" : "text-ink-2"}`}>
                       {reader.error ?? hint}
@@ -197,8 +158,8 @@ export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
                       )}
                     </button>
                     <div className="flex items-center gap-3">
-                      {empty && <span aria-hidden className="hidden text-xs text-ink-3 sm:inline">Paste an offer or attach a file first.</span>}
-                      <Button id="send" type="submit" variant="primary" loading={off} disabled={empty} disabledReason={empty ? "Paste an offer or attach a file first." : undefined} reasonHidden>
+                      {empty && <span aria-hidden className="hidden text-xs text-ink-3 sm:inline">Type, paste or attach a file.</span>}
+                      <Button id="send" type="submit" variant="primary" loading={off} disabled={empty} disabledReason={empty ? "Type a message, paste an offer or attach a file first." : undefined} reasonHidden>
                         Send
                         <svg aria-hidden viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
                       </Button>
@@ -211,6 +172,9 @@ export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
             <div className="hero-in mt-5 flex flex-wrap justify-center gap-2.5" style={{ ["--i" as string]: 3 }}>
               <button type="button" className="pill-chip" disabled={off} onClick={() => void start(SAMPLE_TERM_SHEET, "sample")}>
                 Try a sample
+              </button>
+              <button type="button" className="pill-chip" disabled={off} onClick={() => void start("I have an offer but no document.", "paste")}>
+                I have no document
               </button>
               <input
                 ref={fileInput}

@@ -32,5 +32,6 @@ export function useSmallTalk() {
     }
   }, []);
 
-  return { ask, busy, question, partial, error, clearError: () => setError(null) };
+  const clearError = useCallback(() => setError(null), []);
+  return { ask, busy, question, partial, error, clearError };
 }

@@ -21,6 +21,22 @@ function StreamText({ text, stream }: { text: string; stream: boolean }) {
   return <RichText text={words.slice(0, n).join("")} />;
 }
 
+/** Three dots while an answer is on its way. */
+export function TypingBubble({ label }: { label: string }) {
+  return (
+    <div className="ol-enter flex justify-start">
+      <div role="status" className="ol-bubble-ai inline-flex items-center gap-2 text-sm text-ink-3">
+        <span aria-hidden className="inline-flex gap-1">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="ol-dot size-1.5 rounded-full bg-[var(--ol-gold,#C9A24A)]" />
+          ))}
+        </span>
+        {label}
+      </div>
+    </div>
+  );
+}
+
 type Props = { message: Message; stream: boolean; startOpen: boolean; children?: ReactNode };
 
 export function MessageBubble({ message, stream, startOpen, children }: Props) {

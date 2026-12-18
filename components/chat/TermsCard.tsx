@@ -210,12 +210,12 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
                 </label>
                 <FieldInput key={formatField(meta.kind, value)} meta={meta} value={value} disabled={!waiting} onCommit={(v) => dispatch({ type: "EDIT_FIELD", key: meta.key, to: v })} />
                 <div className="flex flex-wrap items-center gap-2">
-                  {unsure && <Tag tone="warn">{f.value === null ? "Not found" : `Check this (${Math.round(f.confidence * 100)}% sure)`}</Tag>}
+                  {unsure && <Tag tone="warn">{f.value === null ? (state.inputKind === "chat" ? "Not given" : "Not found") : `Check this (${Math.round(f.confidence * 100)}% sure)`}</Tag>}
                   {edited && <Tag tone="info">Edited (was {formatField(meta.kind, f.value) || "not found"})</Tag>}
                 </div>
                 {unsure && f.note && <p className="text-xs text-warn">{f.note}</p>}
               </div>
-              <blockquote className="ol-quote text-[13px] leading-5 !text-ink-3">{f.quote ? <>&ldquo;{f.quote}&rdquo;</> : <span>No sentence found in the document.</span>}</blockquote>
+              <blockquote className="ol-quote text-[13px] leading-5 !text-ink-3">{f.quote ? <>&ldquo;{f.quote}&rdquo;</> : <span>{state.inputKind === "chat" ? "You did not mention this." : "No sentence found in the document."}</span>}</blockquote>
             </li>
           );
         })}

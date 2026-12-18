@@ -25,6 +25,7 @@ A $10M valuation with a 2x participating preference can pay the founder less tha
 - **Negotiation guide.** Ranks terms by how much they change the founder's payout, then sorts them into must-have, nice-to-have and can-give-up.
 - **Checkpoint 2: the founder sets priorities** and accepts or edits the asks.
 - **Exports.** Negotiation brief, lawyer question list, and an `.ics` expiry reminder. Files only. Nothing is sent.
+- **No document needed.** Type what you know in your own words ("they offer $2M at $8M pre-money"). Code reads the details, names what is missing, asks for it, and accepts "I don't know" for optional terms. A valuation given as a share or as post-money is worked out in code, with the steps shown. The same Checkpoint 1 follows, and the payout chart appears in the chat. This path still works when the free AI is out of quota.
 - **Founder chat.** A fundraising advisor that answers questions about the offer, market norms (cited), SAFEs, cap tables and runway. It politely declines unrelated requests.
 - **Decision log.** Every edit and approval is recorded.
 - **Guest mode.** No account needed. Guest data stays in the browser. Sign-in (Google or email code) is optional and only adds cloud-saved offers, with delete-my-data and delete-my-account buttons.

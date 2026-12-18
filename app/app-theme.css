@@ -183,3 +183,21 @@
 .ol-panel-in { animation: ol-panel-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes ol-panel-in { from { opacity: 0; transform: translate3d(40px, 0, 0); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ol-panel-in { animation: none; } }
+
+/* Chat and side panel next to each other, with a divider the founder can drag. */
+@media (min-width: 768px) {
+  .ol-split { grid-template-columns: minmax(0, 1fr) 12px minmax(0, var(--ol-panel, 44%)); }
+}
+.ol-split-handle { position: relative; cursor: col-resize; touch-action: none; user-select: none; outline: none; }
+.ol-split-handle::before { content: ""; position: absolute; inset: 0 auto 0 50%; width: 1px; background: var(--line, #e6dfcf); transition: background-color 150ms; }
+.ol-split-handle::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 44px; border-radius: 999px; background: var(--line-strong, #d8cfbb); transform: translate(-50%, -50%); transition: background-color 150ms, height 200ms var(--ol-ease); }
+.ol-split-handle:hover::after, .ol-split-handle:focus-visible::after, .ol-split-handle[data-drag="true"]::after { background: var(--ol-gold); height: 72px; }
+.ol-split-handle:hover::before, .ol-split-handle[data-drag="true"]::before { background: var(--ol-gold); }
+.ol-split-handle:focus-visible::after { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ol-navy) 60%, transparent); }
+
+/* Quick answers under the newest message. */
+.ol-reply { min-height: 36px; border: 1px solid var(--line-strong, #d8cfbb); border-radius: 999px; background: var(--surface, var(--ol-cream)); padding: 6px 16px; font-size: 14px; font-weight: 500; color: var(--ink); transition: transform 160ms ease-out, border-color 150ms, background-color 150ms; }
+.ol-reply:hover { border-color: var(--ol-gold); background: var(--ol-gold-soft); transform: translateY(-1px); }
+.ol-reply:focus-visible { outline: 2px solid var(--ol-navy); outline-offset: 2px; }
+@media (max-width: 767px) { .ol-reply { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ol-reply, .ol-split-handle::after { transition: none; } .ol-reply:hover { transform: none; } }

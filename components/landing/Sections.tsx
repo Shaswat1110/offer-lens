@@ -321,6 +321,7 @@ const FAQS: FaqItem[] = [
   { q: "Do I need to sign in?", a: "No. Your offers stay in this browser. You can sign in to keep them across devices, and you can delete any offer from History." },
   { q: "Who sees my document?", a: "Names and emails are removed by rules before the AI sees your text. Rules can miss a name, and free AI tiers may use what they receive to improve their products. Use made-up or non-confidential documents." },
   { q: "What if the AI misreads a term?", a: "Every term shows the quote it came from. If the AI is unsure, the row turns amber. You fix it or approve it, and your edits go into a decision log. No payout is calculated until you approve." },
+  { q: "Do I need a term sheet file?", a: "No. Type what you know in your own words, for example: they offer $2M at $8M pre-money. The chat names what is missing, asks for it, and then shows the same chart. You can also say you do not know." },
   { q: "What files can I use?", a: "Paste the text, or attach a PDF, Word, Excel, CSV or text file. You can also try the sample term sheet." },
   { q: "Is this legal advice?", a: "No. It is decision support. The lawyer questions it writes are there to help you use your lawyer’s time well." },
   { q: "Does anything go to the investor?", a: "Never. Offer Lens does not send, sign or negotiate anything on your behalf." },
