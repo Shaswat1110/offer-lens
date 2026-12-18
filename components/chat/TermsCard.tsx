@@ -36,22 +36,41 @@ function FieldEditor({ meta, value, disabled, onCommit, onCancel }: { meta: Fiel
       </div>
     );
   if (meta.kind === "board") {
-    const parts = shown.split("/").map((x) => x.trim());
-    const set = (i: number, v: string) => {
-      const next = [parts[0] ?? "", parts[1] ?? "", parts[2] ?? ""];
-      next[i] = v.replace(/\D/g, "").slice(0, 2);
-      setText(next.join(" / "));
-      if (next.every((x) => x !== "")) commit(next.join(" / "));
-    };
     const cur = text.split("/").map((x) => x.trim());
     const names = ["Founders", "Investors", "Independent"];
+    const set = (i: number, v: string) => {
+      const next = [cur[0] ?? "", cur[1] ?? "", cur[2] ?? ""];
+      next[i] = v.replace(/\D/g, "").slice(0, 2);
+      setText(next.join(" / "));
+    };
+    // Saved when you leave the three boxes or press Enter, so you can fill them in any order. A box left empty counts as 0.
+    const save = () => {
+      if (cur.some((x) => x)) commit([0, 1, 2].map((i) => cur[i] || "0").join(" / "));
+      else if (shown) commit("");
+    };
     return (
       <div>
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label={meta.label}>
+        <div
+          className="grid grid-cols-3 gap-2"
+          role="group"
+          aria-label={meta.label}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) save();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              save();
+            } else if (e.key === "Escape" && onCancel) {
+              e.stopPropagation();
+              onCancel();
+            }
+          }}
+        >
           {names.map((n, i) => (
             <label key={n} className="block text-[11px] font-medium text-ink-3">
               {n}
-              <input id={i === 0 ? id : undefined} inputMode="numeric" disabled={disabled} value={cur[i] ?? ""} onChange={(e) => set(i, e.target.value)} placeholder="0" className={`${inputClass} mt-0.5 text-center`} />
+              <input id={i === 0 ? id : undefined} inputMode="numeric" autoComplete="off" disabled={disabled} value={cur[i] ?? ""} onChange={(e) => set(i, e.target.value)} placeholder="0" className={`${inputClass} mt-0.5 text-center`} />
             </label>
           ))}
         </div>
@@ -197,7 +216,7 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
         <div className="mb-2"><Tag tone="info">Saved result, not a live AI call</Tag></div>
       )}
       <ul className="divide-y divide-line">
-        {FIELD_META.map((meta) => {
+        {FIELD_META.filter((m) => m.key !== "capMultiple" || state.draft.participation === "capped" || (state.draft.capMultiple ?? null) !== null).map((meta) => {
           const f = ex.fields[meta.key as FieldKey];
           const value = state.draft[meta.key as FieldKey] ?? null;
           const unsure = f.value === null || f.confidence < LOW;

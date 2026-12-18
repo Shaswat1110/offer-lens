@@ -135,7 +135,8 @@ function step(s: FlowState, e: FlowEvent): FlowState {
       if (s.step !== "extracting") return s;
       const draft: FlowState["draft"] = {};
       for (const [k, f] of Object.entries(e.result.fields)) draft[k as FieldKey] = f.value;
-      const low = Object.values(e.result.fields).filter((f) => f.value === null || f.confidence < 0.7).length;
+      // A cap only matters when participation is capped, so a missing cap is not counted otherwise.
+      const low = Object.entries(e.result.fields).filter(([k, f]) => (f.value === null || f.confidence < 0.7) && !(k === "capMultiple" && f.value === null && draft.participation !== "capped")).length;
       return {
         ...s,
         step: "checkpoint1",
