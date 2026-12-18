@@ -81,7 +81,7 @@ export function SiteNav() {
             Product
             <svg aria-hidden viewBox="0 0 20 20" className={`size-3.5 transition-transform duration-200 ${menu ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 8 5 5 5-5" /></svg>
           </button>
-          <div id={menuId} hidden={!menu} className="glass absolute left-1/2 top-full z-50 mt-3 w-[560px] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-3xl p-5 shadow-float">
+          <div id={menuId} hidden={!menu} className="glass glass-menu absolute left-1/2 top-full z-50 mt-3 w-[560px] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-3xl p-5 shadow-float">
             <div className="grid grid-cols-2 gap-6">
               {COLS.map((c) => (
                 <div key={c.h}>
@@ -117,7 +117,7 @@ export function SiteNav() {
       <button ref={burger} type="button" className={`${navPill} !size-11 !justify-center !px-0 lg:hidden`} aria-expanded={mobile} aria-controls={mobileId} aria-label="Menu" onClick={() => setMobile((v) => !v)}>
         <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">{mobile ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
       </button>
-      <div id={mobileId} hidden={!mobile} className="absolute inset-x-3 top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto glass rounded-3xl p-3 shadow-float lg:hidden">
+      <div id={mobileId} hidden={!mobile} className="absolute inset-x-3 top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto glass glass-menu rounded-3xl p-3 shadow-float lg:hidden">
         <ul>
           {[{ t: "Product: what it reads", href: "/#finds-h" }, { t: "Product: what you get", href: "/#get-h" }, ...LINKS, { t: "History", href: "/history" }].map((l) => (
             <li key={l.t}>

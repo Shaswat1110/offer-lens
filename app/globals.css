@@ -280,6 +280,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   backdrop-filter: blur(16px) saturate(1.4);
 }
+/* Menus sit inside the blurred header, where a nested blur cannot see the page, so they are nearly solid. */
+.glass.glass-menu { background: rgb(255 254 251 / 0.98); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass, .glass-header, .land-card, .pill-chip { background: var(--surface); }
 }
