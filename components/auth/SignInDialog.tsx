@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { LogoMark } from "@/components/chat/AppHeader";
 import { GoogleIcon } from "./GoogleIcon";
 import { useAuth } from "./AuthProvider";
 
@@ -71,12 +72,13 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
         if (e.target === dialogRef.current) close();
       }}
     >
-      <div className="sheet-card relative overflow-hidden rounded-[28px] border border-line bg-surface p-7 shadow-[0_2px_4px_rgb(15_30_46/0.05),0_10px_24px_rgb(15_30_46/0.08),0_28px_56px_-16px_rgb(15_30_46/0.2)]">
+      <div className="sheet-card relative overflow-hidden rounded-[28px] border border-line bg-surface px-7 pb-7 pt-9 text-center shadow-[0_2px_4px_rgb(15_30_46/0.05),0_10px_24px_rgb(15_30_46/0.08),0_28px_56px_-16px_rgb(15_30_46/0.2)]">
         <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-40 rounded-full opacity-60" style={{ background: "radial-gradient(closest-side, var(--ol-gold-soft, #F6ECD0), transparent)" }} />
         <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 grid size-9 place-items-center rounded-full text-ink-3 transition-colors hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </button>
 
+        <span className="relative mx-auto mb-4 grid size-14 place-items-center rounded-full border border-line bg-[var(--ol-cream,#FCFAF5)] shadow-[0_6px_16px_-6px_rgb(15_30_46/0.2)]"><LogoMark className="size-8" /></span>
         {step === "start" ? (
           <>
             <h2 id="signin-title" className="relative font-serif text-2xl font-normal tracking-[-0.02em] text-ink">
@@ -103,7 +105,7 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
               <span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" />
             </div>
             <form
-              className="relative space-y-2.5"
+              className="relative space-y-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 void send();
@@ -122,7 +124,7 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
             <h2 id="signin-title" className="relative font-serif text-2xl font-normal tracking-[-0.02em] text-ink">Check your email</h2>
             <p className="relative mt-1.5 text-sm leading-relaxed text-ink-2">We sent a 6-digit code to <strong className="font-semibold text-ink">{email}</strong>.</p>
             <form
-              className="relative mt-5 space-y-2.5"
+              className="relative mt-5 space-y-3"
               onSubmit={async (e) => {
                 e.preventDefault();
                 setBusy("verify");
@@ -150,14 +152,14 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
                 {busy === "verify" ? "Checking..." : "Sign in"}
               </button>
             </form>
-            <div className="relative mt-3 flex items-center justify-between text-sm">
+            <div className="relative mt-4 flex items-center justify-center gap-5 text-sm">
               <button type="button" onClick={() => { setStep("start"); setCode(""); setError(null); }} className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">Use a different email</button>
               <button type="button" disabled={busy !== null} onClick={() => void send()} className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink disabled:opacity-50">Send again</button>
             </div>
           </>
         )}
 
-        <p role="status" aria-live="polite" className="relative mt-3 min-h-5 text-sm text-bad">{error}</p>
+        <p role="status" aria-live="polite" className="relative mt-3 min-h-5 text-center text-sm text-bad">{error}</p>
         <button
           type="button"
           onClick={close}
