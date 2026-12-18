@@ -118,7 +118,11 @@ export function enforceQuotes(fields: ExtractionResult["fields"], doc: string): 
       out[k] = { ...f, quote: null };
       continue;
     }
-    if (f.quote === null) {
+    const nothing = f.value === "none" || f.value === 0 || f.value === false || (Array.isArray(f.value) && f.value.length === 0);
+    if (f.quote === null && (nothing || f.confidence < 0.3)) {
+      // "none" without a sentence behind it is a guess. The term is simply not stated.
+      out[k] = { value: null, quote: null, confidence: 0 };
+    } else if (f.quote === null) {
       out[k] = { ...f, confidence: Math.min(f.confidence, 0.4), note: [f.note, "No quote was given. Check this value."].filter(Boolean).join(" ") };
     } else if (!quoteInDocument(f.quote, doc)) {
       out[k] = { value: null, quote: null, confidence: 0, note: "The model gave a value, but its quote is not in the document, so it was removed." };

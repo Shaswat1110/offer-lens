@@ -374,12 +374,22 @@ export const wantsToStart = (t: string) =>
     /\b(?:type|enter|give|tell)\b.{0,20}\b(?:details|terms|numbers)\b/i.test(t));
 /** A long or many-line text is a document: the AI reads it as a whole. */
 export const isDocument = (t: string) => t.trim().split(/\s+/).length >= 90 || t.split(/\r?\n/).filter((l) => l.trim()).length >= 7;
+const TOPICS: [FieldKey, RegExp][] = [
+  ["liquidationPrefMultiple", /back|first|twice|double|triple|prefer/i],
+  ["participation", /\brest\b|\bleft\b|particip/i],
+  ["boardSeats", /board|\bseats?\b|control/i],
+  ["vetoRights", /veto|approv/i],
+  ["dividendPct", /dividend/i],
+  ["antiDilution", /dilut|ratchet/i],
+  ["optionPoolPct", /pool|esop/i],
+  ["expiryDate", /expir|until|valid|deadline/i],
+];
 /** Worth a second reading by the AI: a full sentence where the code reader may have missed something. */
 export const worthAiReading = (t: string, p: Parsed) => {
   const words = t.trim().split(/\s+/).length;
-  // The amounts are understood and nothing else is mentioned: no need to wait for the AI.
-  const more = /back|first|rest|left|twice|double|triple|board|seat|veto|control|approv|dividend|dilut|ratchet|pool|esop|prefer|expir|until|valid/i.test(t);
-  if (p.fields.investment && (p.fields.preMoneyValuation || p.hints.ownership || p.hints.postMoney) && !more) return false;
+  // Every topic in the message is already understood: no need to wait for the AI.
+  const known = Object.keys(p.fields).length + (p.hints.ownership || p.hints.postMoney ? 1 : 0);
+  if (known >= 2 && TOPICS.every(([k, r]) => k in p.fields || !r.test(t))) return false;
   return words >= 4 && t.length <= 4000 && !p.unclear && (words >= 9 || Object.keys(p.fields).length === 0);
 };
 
@@ -389,7 +399,7 @@ export function addAiReading(p: Parsed, ai: ExtractionResult["fields"]): Parsed 
   const fields: Details = { ...p.fields };
   for (const k of ALL_KEYS) {
     const a = ai[k] as Found;
-    if (a.value === null) continue;
+    if (a.value === null || !a.quote) continue; // no words behind it: not stated
     if (k === "preMoneyValuation" && (p.hints.postMoney || p.hints.ownership)) continue;
     const mine = fields[k];
     if (!mine) fields[k] = { value: a.value, quote: a.quote, confidence: a.confidence, ...(a.note ? { note: a.note } : {}) };

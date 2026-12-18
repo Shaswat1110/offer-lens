@@ -7,6 +7,7 @@ function show(field: string, v: unknown): string {
   if (v === null || v === undefined) return "(none)";
   const meta = FIELD_META.find((m) => m.key === field);
   if (meta) return formatField(meta.kind, v) || "(none)";
+  if (Array.isArray(v)) return v.join(", ");
   return typeof v === "object" ? JSON.stringify(v) : String(v);
 }
 
