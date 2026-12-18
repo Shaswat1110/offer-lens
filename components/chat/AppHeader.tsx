@@ -20,7 +20,7 @@ export function LogoMark({ className = "size-8" }: { className?: string }) {
 export function Logo() {
   return (
     <Link href="/" className="group flex items-center gap-2.5 rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-      <LogoMark className="size-8 transition-transform duration-300 group-hover:scale-110" />
+      <LogoMark className="size-8 transition-[transform,filter] duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_10px_rgba(232,168,38,0.85)]" />
       <span className="flex items-baseline gap-1 leading-none">
         <span className="font-serif text-[26px] tracking-[-0.01em] text-ink">Offer</span>
         <span className="font-serif text-[26px] italic text-accent-ink">Lens</span>

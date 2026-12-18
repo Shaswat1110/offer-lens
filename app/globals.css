@@ -281,7 +281,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   backdrop-filter: blur(16px) saturate(1.4);
 }
 /* Menus sit inside the blurred header, where a nested blur cannot see the page, so they are nearly solid. */
-.glass.glass-menu { background: rgb(255 254 251 / 0.98); }
+.glass.glass-menu { background: rgb(255 254 251); }
+.menu-icon { transition: box-shadow 220ms var(--ease-out), background-color 220ms var(--ease-out), transform 220ms var(--ease-out); }
+.group:hover .menu-icon, .group:focus-visible .menu-icon { background: #ffe9ae; box-shadow: 0 0 0 4px rgb(232 168 38 / 0.18), 0 0 18px 4px rgb(232 168 38 / 0.55); transform: scale(1.06); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass, .glass-header, .land-card, .pill-chip { background: var(--surface); }
 }

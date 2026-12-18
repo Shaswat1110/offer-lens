@@ -32,7 +32,7 @@ const GITHUB = "https://github.com/Shaswat1110/offer-lens";
 
 function Tile({ d }: { d: string }) {
   return (
-    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-ink">
+    <span className="menu-icon grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-ink">
       <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
     </span>
   );
@@ -89,7 +89,7 @@ export function SiteNav() {
                   <ul>
                     {c.items.map((it) => (
                       <li key={it.t}>
-                        <Link href={it.href} onClick={() => setMenu(false)} className={`flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-soft ${ring}`}>
+                        <Link href={it.href} onClick={() => setMenu(false)} className={`group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-soft ${ring}`}>
                           <Tile d={it.d} />
                           <span>
                             <span className="block text-sm font-semibold text-ink">{it.t}</span>
