@@ -145,11 +145,13 @@ body { font-family: var(--font-sans-ui), system-ui, sans-serif; -webkit-font-smo
 .rv[data-rv="left"] { transform: translate3d(-48px, 0, 0); }
 .rv[data-rv="right"] { transform: translate3d(48px, 0, 0); }
 .rv[data-rv="scale"] { transform: scale(0.94) translate3d(0, 20px, 0); }
+.rv[data-from="above"] { transform: translate3d(0, -30px, 0); }
 .rv.in { opacity: 1; transform: none; filter: none; }
 /* Words rise out of a mask */
 .wm { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
 .wm > span { display: inline-block; transition: transform 0.6s var(--ease-out); }
 .wm.pending > span { transform: translate3d(0, 115%, 0); }
+[data-from="above"] .wm.pending > span { transform: translate3d(0, -115%, 0); }
 .in .wm.pending > span { transform: none; }
 
 /* Moving string art */
@@ -189,6 +191,7 @@ dialog.sheet[open] > .sheet-card { animation: pop 380ms var(--ease-out); }
   .rv { transform: none; filter: none; transition: opacity 0.8s linear; transition-delay: var(--rd, 0ms); }
   .wm.pending > span { transform: none; opacity: 0; transition: opacity 0.35s linear; }
   .in .wm.pending > span { opacity: 1; }
+  .rv[data-from], .rv[data-rv], [data-from] .wm.pending > span { transform: none; }
   .flow-drift, .hero-out, .parallax { animation: none; }
   dialog.sheet::backdrop, dialog.sheet[open] > .sheet-card { animation: none; }
 }

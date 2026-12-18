@@ -3,38 +3,51 @@ import { Fragment, useEffect, useRef, type ElementType, type ReactNode } from "r
 
 type Props = { children: ReactNode; as?: ElementType; variant?: "up" | "left" | "right" | "scale"; delay?: number; className?: string };
 
-/** Runs `cb` once, when the element's top passes the line three quarters down the screen (or the page cannot scroll further). */
-function whenScrolledTo(el: HTMLElement, cb: () => void) {
-  const off = () => {
+/**
+ * Keeps the element's "in" class in step with the scroll position, in both directions: it appears when it
+ * reaches three quarters down the screen and leaves again past either edge. `data-from` says which edge,
+ * so the exit and the next entrance move the right way. The two sets of lines differ to stop flicker.
+ */
+function followScroll(el: HTMLElement) {
+  function check() {
+    const { top, bottom } = el.getBoundingClientRect();
+    const h = window.innerHeight;
+    const atEnd = window.scrollY + h >= document.documentElement.scrollHeight - 4;
+    if (el.classList.contains("in")) {
+      const below = top > h * 0.86 && !atEnd;
+      const above = bottom < h * 0.06;
+      if (below || above) {
+        el.dataset.from = above ? "above" : "below";
+        el.classList.remove("in");
+      }
+    } else if ((top <= h * 0.75 || (atEnd && top < h)) && bottom >= h * 0.14) {
+      el.classList.add("in");
+    } else {
+      el.dataset.from = bottom < h * 0.5 ? "above" : "below";
+    }
+  }
+  check();
+  window.addEventListener("scroll", check, { passive: true });
+  window.addEventListener("resize", check);
+  return () => {
     window.removeEventListener("scroll", check);
     window.removeEventListener("resize", check);
   };
-  function check() {
-    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-    if (el.getBoundingClientRect().top <= window.innerHeight * 0.75 || atEnd) {
-      off();
-      cb();
-    }
-  }
-  window.addEventListener("scroll", check, { passive: true });
-  window.addEventListener("resize", check);
-  return off;
 }
 
 /**
  * Fades and slides its content in when it scrolls into view. Content is visible without JavaScript:
- * the hidden state is only added after mount, and only when the element starts below the fold.
+ * the hidden state is only added after mount. It replays every time the element comes back into view.
  */
 export function Reveal({ children, as: Tag = "div", variant = "up", delay = 0, className = "" }: Props) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
     el.classList.add("rv");
     el.dataset.rv = variant;
     el.style.setProperty("--rd", `${delay}ms`);
-    return whenScrolledTo(el, () => requestAnimationFrame(() => el.classList.add("in")));
+    return followScroll(el);
   }, [variant, delay]);
   return (
     <Tag ref={ref} className={className}>
@@ -51,10 +64,9 @@ export function RevealWords({ parts, as: Tag = "h2", className = "", id }: { par
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
     el.dataset.pending = "1";
     el.querySelectorAll<HTMLElement>(".wm").forEach((w) => w.classList.add("pending"));
-    return whenScrolledTo(el, () => el.classList.add("in"));
+    return followScroll(el);
   }, []);
   let i = 0;
   return (
