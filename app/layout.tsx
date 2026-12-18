@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Newsreader, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { SignInDialogProvider } from "@/components/auth/SignInDialog";
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable} h-full`}>
       <body className="min-h-full flex flex-col"><AuthProvider>
-          <StorageBridge />
+          <Suspense fallback={null}><StorageBridge /></Suspense>
           <AuthNotice />
           <ScrollTint />
           <SignInDialogProvider>{children}</SignInDialogProvider>
