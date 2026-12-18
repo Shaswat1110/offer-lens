@@ -28,14 +28,14 @@ Hard limit: 3:00. Target: 2:50. The voice-over is about 370 words, at a calm pac
 | 0:50 to 1:15 **Live: just talk to it** | Type A. It lists what is missing. Type B, then C. | "No sign-in and no document needed. I type what I know. It notes it, names what is missing, and asks. I can also drop in a PDF, and every term comes with the sentence it was found in." |
 | 1:15 to 1:38 **Checkpoint 1** | The terms card. Point at the quotes and an amber row. Set the board seats to 2, 1, 0. Press Approve. | "Now it stops. Checkpoint one. Every value shows my own words next to it. Amber means it was not told, and it never guesses. I add the board seats. My edit goes into the decision log. Nothing is calculated until I approve." |
 | 1:38 to 2:05 **The wow moment** | The opinion card, then the chart. Click "Show formula". | "And it does not only calculate. It tells me: I would not sign this as written. At a twenty-four million dollar sale, these terms cost me almost three million. For me, this ten million valuation is worth about five. The rules and the math are code, so I can open every formula." |
-| 2:05 to 2:20 **Compare and ask** | Scroll to the comparison with Harbor Capital. Type D. | "Against the eight million offer, the bigger number loses. I can just ask: should I take this investor? It gives a straight answer, and says what it cannot judge: the person." |
+| 2:05 to 2:20 **Compare and ask** | Scroll to the comparison with Harbor Capital. Type D. | "Unless we sell for more than eighty-eight million, the smaller offer pays me more. I can just ask: should I take this investor? It gives a straight answer, and says what it cannot judge: the person." |
 | 2:20 to 2:40 **Checkpoint 2 and brief** | Rank priorities, accept two asks, drop one, Approve. The brief slides in. Show the downloads. | "Checkpoint two. I rank what matters to me and choose my asks. Then I get a brief, questions for my lawyer and a reminder. It sends nothing to anyone." |
 | 2:40 to 2:55 **Hard parts and close** | Test results, then the live link and repo. | "The hard parts: exact math outside the model, a quote for every term, resisting hidden instructions in documents, and staying free, even when the AI is busy. Offer Lens. Read the term sheet. See the real deal." |
 
 ## Notes
 
 - **Required by the rules.** The video must show a full run with the human checkpoint. This script shows both.
-- **Numbers.** With text A, B and C the app shows a cost of $2.93M at a $24M sale and a "$4.9M valuation, not $10M". If you type other numbers, change the voice-over.
+- **Numbers.** With text A, B and C the app shows a cost of $2.93M at a $24M sale and a "$4.9M valuation, not $10M". Against the Harbor offer, the two pay the same at an $88M sale. If you type other numbers, change the voice-over.
 - **Do not say "measured"** about time saved. It is an estimate until a person times it.
 - **If the free AI is busy:** typed details, both checkpoints, the opinion and the chart still work. Only text D needs the AI. Wait a minute and record that part again.
 - **If over 3:00:** shorten "State of the field" first, then "Compare and ask". Never cut a checkpoint.

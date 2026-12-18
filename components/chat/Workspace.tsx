@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { isPaused } from "@/lib/flow/machine";
 import { isDocument } from "@/lib/chat/gather";
 import { takeFirst } from "@/lib/chat/queue";
+import { visibleById } from "@/lib/visibleById";
 import { looksLikeOffer } from "@/lib/chat/offerDetect";
 import type { FlowState, FlowStep } from "@/lib/flow/types";
 import { SaveOffersPrompt } from "@/components/auth/SaveOffersPrompt";
@@ -216,7 +217,7 @@ export function Workspace({ id }: { id: string }) {
     const msgs = state?.messages ?? [];
     const newest = msgs[msgs.length - 1];
     const target = newest?.card === "terms" ? newest : newest?.card === "priorities" ? (msgs.find((m) => m.card === "verdict") ?? msgs.find((m) => m.card === "payout")) : undefined;
-    const el = target && !talk.question && !convo.reading ? document.getElementById(`msg-${target.id}`) : null;
+    const el = target && !talk.question && !convo.reading ? visibleById(`msg-${target.id}`) : null;
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     else end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     // eslint-disable-next-line react-hooks/exhaustive-deps

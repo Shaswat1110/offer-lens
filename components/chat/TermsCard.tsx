@@ -3,6 +3,7 @@ import { useState } from "react";
 import { FIELD_META, formatField, parseFieldInput, type FieldMeta } from "@/lib/flow/fields";
 import { validateDraft } from "@/lib/flow/machine";
 import type { FieldKey, FlowState } from "@/lib/flow/types";
+import { visibleById } from "@/lib/visibleById";
 import type { FlowAction } from "./useFlow";
 import { CheckpointCard } from "@/components/ui/checkpoint-card";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -137,7 +138,7 @@ function FieldInput(props: { meta: FieldMeta; value: unknown; disabled: boolean;
     // Only when focus was lost with the input. If the user tabbed to another control, leave focus there.
     setTimeout(() => {
       const a = document.activeElement;
-      if (!a || a === document.body || a.id === id) document.getElementById(id)?.focus();
+      if (!a || a === document.body || a.id === id) visibleById(id)?.focus();
     }, 0);
   };
   if (props.disabled || !editing)
@@ -149,7 +150,7 @@ function FieldInput(props: { meta: FieldMeta; value: unknown; disabled: boolean;
         aria-label={`${props.meta.label}: ${shown || "not set"}. Edit`}
         onClick={() => {
           setEditing(true);
-          setTimeout(() => document.getElementById(id)?.focus(), 0);
+          setTimeout(() => visibleById(id)?.focus(), 0);
         }}
         className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl border border-transparent bg-soft/70 px-3 py-1.5 text-left transition-[background-color,border-color] duration-150 hover:border-line-strong hover:bg-soft disabled:cursor-default disabled:hover:border-transparent focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]"
       >
@@ -199,7 +200,7 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
               <Button
                 className="ol-ghost"
                 onClick={() => {
-                  const el = document.getElementById(`f-${firstBad.key}`);
+                  const el = visibleById(`f-${firstBad.key}`);
                   el?.scrollIntoView({ block: "center", behavior: "smooth" });
                   if (el instanceof HTMLButtonElement) el.click();
                   else el?.focus();
