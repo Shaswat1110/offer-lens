@@ -158,12 +158,16 @@ body { font-family: var(--font-sans-ui), system-ui, sans-serif; -webkit-font-smo
 @keyframes flowdrift { from { transform: translate3d(-2%, 0, 0); } to { transform: translate3d(2%, -3%, 0); } }
 
 /* Frosted, liquid-glass header */
-.glass-header { transition: background-color 400ms var(--ease-out), box-shadow 400ms var(--ease-out), border-color 400ms var(--ease-out), backdrop-filter 400ms; border-bottom: 1px solid transparent; background: color-mix(in srgb, var(--canvas) 60%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+/* The blur lives on ::before. A backdrop-filter on the header itself would stop the menus inside it from blurring the page. */
+.glass-header { border-bottom: 1px solid transparent; transition: border-color 400ms var(--ease-out), box-shadow 400ms var(--ease-out); }
+.glass-header::before { content: ""; position: absolute; inset: 0; z-index: -1; transition: background 400ms var(--ease-out); background: color-mix(in srgb, var(--canvas) 60%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
 .glass-header[data-scrolled="true"] {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 72%, transparent), color-mix(in srgb, var(--canvas) 52%, transparent));
-  -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.03); backdrop-filter: blur(22px) saturate(1.8) brightness(1.03);
   border-bottom-color: color-mix(in srgb, #fff 55%, transparent);
   box-shadow: 0 1px 0 color-mix(in srgb, #fff 70%, transparent) inset, 0 8px 30px rgb(15 30 46 / 0.08);
+}
+.glass-header[data-scrolled="true"]::before {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 72%, transparent), color-mix(in srgb, var(--canvas) 52%, transparent));
+  -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.03); backdrop-filter: blur(22px) saturate(1.8) brightness(1.03);
 }
 
 /* Dialog */
@@ -280,12 +284,12 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   backdrop-filter: blur(16px) saturate(1.4);
 }
-/* Menus sit inside the blurred header, where a nested blur cannot see the page, so they are nearly solid. */
-.glass.glass-menu { background: rgb(255 254 251); }
+/* Frosted menus: a little see-through, strongly blurred so the text behind never competes. */
+.glass.glass-menu { background: rgb(255 254 251 / 0.78); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
 .menu-icon { transition: box-shadow 220ms var(--ease-out), background-color 220ms var(--ease-out), transform 220ms var(--ease-out); }
 .group:hover .menu-icon, .group:focus-visible .menu-icon { background: #ffe9ae; box-shadow: 0 0 0 4px rgb(232 168 38 / 0.18), 0 0 18px 4px rgb(232 168 38 / 0.55); transform: scale(1.06); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass-header, .land-card, .pill-chip { background: var(--surface); }
+  .glass, .glass.glass-menu, .glass-header::before, .land-card, .pill-chip { background: var(--surface); }
 }
 
 /* ---------- Moving art (all CSS/SVG, transform and opacity only) ---------- */
