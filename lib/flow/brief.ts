@@ -1,6 +1,6 @@
 import { assessOffer, INVESTOR_CHECKS, knownTerms } from "@/lib/verdict";
 import { decisionLog } from "./machine";
-import { FIELD_LABEL, FIELD_META, formatField, formatMoney } from "./fields";
+import { FIELD_LABEL, FIELD_META, formatMoney, termForBrief } from "./fields";
 import type { FlowState } from "./types";
 
 function show(v: unknown): string {
@@ -22,9 +22,8 @@ export function buildBrief(s: FlowState): string {
   }
   L.push("## Approved terms", "");
   for (const m of FIELD_META) {
-    const v = s.terms ? (s.terms as Record<string, unknown>)[m.key] : s.draft[m.key];
     const q = s.extraction?.fields[m.key]?.quote;
-    L.push(`- **${m.label}:** ${formatField(m.kind, v) || "not set"}${q ? `  \n  > ${q}` : ""}`);
+    L.push(`- **${m.label}:** ${termForBrief(m, s.terms as Record<string, unknown> | undefined, s.draft)}${q ? `  \n  > ${q}` : ""}`);
   }
   if (s.payout) {
     L.push("", "## What you receive at each sale price", "", "| Sale price | Investor | Founders and others | Share |", "|---|---|---|---|");

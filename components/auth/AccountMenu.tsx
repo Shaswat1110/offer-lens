@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { clearLocalOffers } from "@/lib/storage";
 import { useAuth } from "./AuthProvider";
 
 /** Quiet account row for signed-in users: email, sign out, delete my data. Hidden for guests. */
-export function AccountMenu({ onDeleted }: { onDeleted?: () => void }) {
+export function AccountMenu() {
   const { user, signOut } = useAuth();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -13,8 +14,8 @@ export function AccountMenu({ onDeleted }: { onDeleted?: () => void }) {
   async function deleteMine(deleteAccount: boolean) {
     const ok = window.confirm(
       deleteAccount
-        ? "Delete all your saved offers AND your account? This cannot be undone."
-        : "Delete all your saved offers and decision log? This cannot be undone.",
+        ? "Delete your account and all your saved offers, in your account and in this browser? This cannot be undone."
+        : "Delete all your saved offers and decision logs, in your account and in this browser? This cannot be undone.",
     );
     if (!ok) return;
     setBusy(true);
@@ -26,9 +27,12 @@ export function AccountMenu({ onDeleted }: { onDeleted?: () => void }) {
         body: JSON.stringify({ confirm: "DELETE", deleteAccount }),
       });
       if (!res.ok) throw new Error();
+      clearLocalOffers();
       setMsg("Done. Your data is deleted.");
-      onDeleted?.();
       if (deleteAccount) await signOut();
+      // Open chats still hold a copy in memory. A full page load (not a router push) clears them.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      setTimeout(() => window.location.assign("/"), 1200);
     } catch {
       setMsg("Could not delete. Please try again.");
     } finally {

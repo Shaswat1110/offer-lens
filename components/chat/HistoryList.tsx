@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isPaused } from "@/lib/flow/machine";
 import type { FlowState } from "@/lib/flow/types";
-import { getOfferStore } from "@/lib/storage";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { getOfferStore, OFFERS_CHANGED } from "@/lib/storage";
 import { Button, PrimaryLink, Tag } from "./ui";
 
 function status(s: FlowState) {
@@ -14,15 +15,20 @@ function status(s: FlowState) {
 }
 
 export function HistoryList() {
+  // Signing in or out changes whose offers are shown.
+  const userId = useAuth().user?.id;
   const [items, setItems] = useState<FlowState[] | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    getOfferStore().list().then((l) => live && setItems(l));
+    const load = () => void getOfferStore().list().then((l) => live && setItems(l.filter((s) => s.messages.length > 0)));
+    load();
+    window.addEventListener(OFFERS_CHANGED, load);
     return () => {
       live = false;
+      window.removeEventListener(OFFERS_CHANGED, load);
     };
-  }, []);
+  }, [userId]);
   const remove = async (id: string) => {
     await getOfferStore().remove(id);
     setItems((l) => l?.filter((s) => s.id !== id) ?? l);

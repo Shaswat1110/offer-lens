@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { ExportLinks } from "@/components/results/ExportLinks";
 import { FormulaPanel } from "@/components/results/FormulaPanel";
 import { Negotiation } from "@/components/results/Negotiation";
@@ -12,6 +13,7 @@ import { Card, primaryBtn } from "@/components/results/Section";
 import { buildBriefMarkdown, downloadText, type BriefInput } from "@/lib/exports";
 
 export default function NegotiatePage() {
+  const userId = useAuth().user?.id;
   const [data, setData] = useState<NegotiationData | null | undefined>(undefined);
   const [exit, setExit] = useState<number>(0);
   const [target, setTarget] = useState<number | null>(null);
@@ -21,7 +23,7 @@ export default function NegotiatePage() {
       setData(d);
       if (d) setExit(d.exits[Math.floor(d.exits.length / 2)]);
     });
-  }, []);
+  }, [userId]);
 
   if (data === undefined) {
     return <PageShell title="Negotiation plan"><p className="text-sm text-ink-3">Loading...</p></PageShell>;
@@ -49,7 +51,7 @@ export default function NegotiatePage() {
   const slug = data.offer.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
   return (
-    <PageShell title="Negotiation plan" intro={`What to ask ${data.offer.terms.investorName} for, what to hold firm on, and what you can trade away.`}>
+    <PageShell title="Negotiation plan" intro={`What to ask ${data.offer.terms.investorName === "Investor" ? "the investor" : data.offer.terms.investorName} for, what to hold firm on, and what you can trade away.`}>
       <Card title="Your payout today">
         <PayoutChart a={{ name: data.offer.name, result: data.offer.result }} height={260} />
         <div className="mt-3">

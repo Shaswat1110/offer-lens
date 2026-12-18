@@ -19,8 +19,11 @@ function fit(state: FlowState): FlowState {
   return { ...state, rawText: state.rawText.slice(0, 2000) };
 }
 
+type Saving = { latest: FlowState; done: Promise<void> };
+
 export function createSupabaseOfferStore(supabase: SupabaseClient): OfferStore {
   const loggedEdits = new Map<string, number>();
+  const saving = new Map<string, Saving>();
 
   async function syncDecisions(state: FlowState) {
     const edits = [
@@ -47,6 +50,7 @@ export function createSupabaseOfferStore(supabase: SupabaseClient): OfferStore {
 
   return {
     async list() {
+      await Promise.all([...saving.values()].map((j) => j.done.catch(() => {})));
       const { data, error } = await supabase.from("offers").select("state").not("state", "is", null).limit(200);
       if (error) throw new Error("Could not load saved offers.");
       return (data ?? [])
@@ -57,13 +61,46 @@ export function createSupabaseOfferStore(supabase: SupabaseClient): OfferStore {
 
     async get(id) {
       if (!isUuid(id)) return null;
+      await saving.get(id)?.done.catch(() => {});
       const { data, error } = await supabase.from("offers").select("state").eq("id", id).maybeSingle();
-      if (error || !data) return null;
+      if (error) throw new Error("Could not load the offer."); // the caller falls back to this browser
+      if (!data) return null;
       return asState((data as { state: unknown }).state);
     },
 
-    async save(state) {
-      if (!isUuid(state.id)) return; // chat ids are UUIDs; anything else cannot be stored
+    /** Saves run one at a time per chat, and the newest state always wins. Without this, two quick saves could finish in the wrong order. */
+    save(state) {
+      if (!isUuid(state.id)) return Promise.resolve(); // chat ids are UUIDs; anything else cannot be stored
+      const running = saving.get(state.id);
+      if (running) {
+        running.latest = state;
+        return running.done;
+      }
+      const job: Saving = { latest: state, done: Promise.resolve() };
+      saving.set(state.id, job);
+      job.done = (async () => {
+        try {
+          for (;;) {
+            const s = job.latest;
+            await write(s);
+            if (job.latest === s) return;
+          }
+        } finally {
+          saving.delete(state.id);
+        }
+      })();
+      return job.done;
+    },
+
+    async remove(id) {
+      if (!isUuid(id)) return;
+      await saving.get(id)?.done.catch(() => {});
+      const { error } = await supabase.from("offers").delete().eq("id", id);
+      if (error) throw new Error("Could not delete the offer.");
+    },
+  };
+
+  async function write(state: FlowState): Promise<void> {
       const s = fit(state);
       // user_id is filled by the database default (auth.uid()) and checked by RLS.
       const { error } = await supabase.from("offers").upsert({
@@ -76,14 +113,7 @@ export function createSupabaseOfferStore(supabase: SupabaseClient): OfferStore {
       });
       if (error) throw new Error("Could not save the offer.");
       await syncDecisions(s).catch(() => {}); // the log also lives inside the chat state
-    },
-
-    async remove(id) {
-      if (!isUuid(id)) return;
-      const { error } = await supabase.from("offers").delete().eq("id", id);
-      if (error) throw new Error("Could not delete the offer.");
-    },
-  };
+  }
 }
 
 /**

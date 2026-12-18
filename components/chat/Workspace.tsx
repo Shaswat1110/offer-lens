@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { isPaused } from "@/lib/flow/machine";
 import { isDocument } from "@/lib/chat/gather";
-import { takeFirst } from "@/lib/chat/queue";
+import { dropFirst, peekFirst, type Queued } from "@/lib/chat/queue";
 import { visibleById } from "@/lib/visibleById";
 import { looksLikeOffer } from "@/lib/chat/offerDetect";
 import type { FlowState, FlowStep } from "@/lib/flow/types";
@@ -66,10 +66,10 @@ function StatusBar({ state }: { state: FlowState }) {
 }
 
 /** Free text box. It takes an offer, single details, corrections or questions. Approving stays an explicit act of the founder. */
-function Composer({ state, convo, error, attachRef }: { state: FlowState; convo: ReturnType<typeof useConversation>; error: string | null; attachRef: MutableRefObject<((f: File) => void) | null> }) {
-  const [text, setText] = useState("");
+function Composer({ state, convo, error, attachRef, initial }: { initial: Queued | null; state: FlowState; convo: ReturnType<typeof useConversation>; error: string | null; attachRef: MutableRefObject<((f: File) => void) | null> }) {
+  const [text, setText] = useState(initial?.text ?? "");
   const [hint, setHint] = useState<string | null>(null);
-  const [pending, setPending] = useState<Picked | null>(null);
+  const [pending, setPending] = useState<Picked | null>((initial?.file as Picked | undefined) ?? null);
   const fromFile = useRef(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const atInput = state.step === "input";
@@ -199,7 +199,9 @@ export function Workspace({ id }: { id: string }) {
     return () => clearTimeout(t);
   }, []);
 
-  // The first message typed on the home page. It is taken once.
+  // The first message typed on the home page. It is sent once.
+  const firstSent = useRef(false);
+  const [restore, setRestore] = useState<Queued | null>(null);
   const sendRef = useRef(convo.send);
   useEffect(() => {
     sendRef.current = convo.send;
@@ -207,8 +209,13 @@ export function Workspace({ id }: { id: string }) {
   const ready = !!state;
   useEffect(() => {
     if (!ready) return;
-    const q = takeFirst(id);
-    if (q) void sendRef.current(q.text, q.file);
+    const q = peekFirst(id);
+    if (!q || firstSent.current) return;
+    firstSent.current = true;
+    void sendRef.current(q.text, q.file).then((ok) => {
+      dropFirst(id);
+      if (!ok) setRestore(q); // the AI was busy or you left: the text goes back into the box
+    });
   }, [ready, id]);
 
   const count = state?.messages.length ?? 0;
@@ -301,7 +308,7 @@ export function Workspace({ id }: { id: string }) {
               ))}
             <div ref={end} />
           </div>
-          <Composer state={state} convo={convo} error={talk.error} attachRef={attachRef} />
+          <Composer key={restore ? "restored" : "new"} initial={restore} state={state} convo={convo} error={talk.error} attachRef={attachRef} />
           <StatusBar state={state} />
         </section>
 

@@ -46,6 +46,7 @@ export async function POST(req: Request) {
     accountDeleted = true;
   }
 
-  await supabase.auth.signOut().catch(() => {});
+  // Deleting only the data keeps the founder signed in.
+  if (accountDeleted) await supabase.auth.signOut().catch(() => {});
   return Response.json({ ok: true, rowsDeleted: true, accountDeleted }, { headers: noStore });
 }

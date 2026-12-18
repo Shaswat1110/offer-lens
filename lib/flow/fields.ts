@@ -29,6 +29,23 @@ export function formatMoney(n: number): string {
   return usd.format(n);
 }
 
+const compact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
+
+/** "Kestrel Ventures, $2M at $10M". Short enough for a menu, and different for each offer. */
+export function offerLabel(t: { investorName: string; investment: number; preMoneyValuation: number }): string {
+  const deal = `${compact.format(t.investment)} at ${compact.format(t.preMoneyValuation)}`;
+  return t.investorName === "Investor" ? `Offer: ${deal}` : `${t.investorName}, ${deal}`;
+}
+
+/** What the math uses when a term was never stated. */
+const ASSUMED: Partial<Record<FieldKey, string>> = { liquidationPrefMultiple: "1x", participation: "non-participating", optionPoolPct: "no new pool" };
+
+/** A term for the brief. A default is never shown as if the founder had approved it. */
+export function termForBrief(m: FieldMeta, terms: Record<string, unknown> | null | undefined, draft: Partial<Record<FieldKey, unknown>>): string {
+  if ((draft[m.key] ?? null) === null) return `not stated${ASSUMED[m.key] ? ` (the math uses ${ASSUMED[m.key]})` : ""}`;
+  return formatField(m.kind, terms ? terms[m.key] : draft[m.key]) || "none";
+}
+
 export function formatField(kind: FieldKind, value: unknown): string {
   if (value === null || value === undefined || value === "") return "";
   switch (kind) {

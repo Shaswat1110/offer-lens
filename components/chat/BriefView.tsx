@@ -1,6 +1,6 @@
 "use client";
 import { VerdictCard } from "./VerdictCard";
-import { FIELD_META, formatField, formatMoney } from "@/lib/flow/fields";
+import { FIELD_META, termForBrief, formatMoney } from "@/lib/flow/fields";
 import { buildBrief } from "@/lib/flow/brief";
 import type { FlowState } from "@/lib/flow/types";
 import { DecisionLog } from "./DecisionLog";
@@ -54,13 +54,12 @@ export function BriefView({ state }: { state: FlowState }) {
       <Section title="Approved terms">
         <dl className="ol-card divide-y divide-line !rounded-[20px]">
           {FIELD_META.map((m) => {
-            const v = terms ? terms[m.key] : state.draft[m.key];
             const q = state.extraction?.fields[m.key]?.quote;
             return (
               <div key={m.key} className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-4">
                 <dt className="text-sm text-ink-2">{m.label}</dt>
                 <dd>
-                  <span className="text-sm font-semibold text-ink">{formatField(m.kind, v) || "not set"}</span>
+                  <span className="text-sm font-semibold text-ink">{termForBrief(m, terms, state.draft)}</span>
                   {q && <p className="ol-quote mt-1 text-xs leading-5 !text-ink-3">&ldquo;{q}&rdquo;</p>}
                 </dd>
               </div>

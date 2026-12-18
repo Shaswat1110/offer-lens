@@ -3,6 +3,7 @@
  * sensitivity from lib/payout, and the decision log saved by the chat.
  */
 import type { Checkpoint, Lever } from "@/lib/types";
+import { offerLabel } from "@/lib/flow/fields";
 import { getOfferStore } from "@/lib/storage";
 import { sensitivity, walkAway as solveWalkAway } from "@/lib/payout/solver";
 import type { SavedOffer } from "./fixtures";
@@ -28,7 +29,7 @@ export const chatNegotiationSource: NegotiationSource = {
     const base = s.payout.rows.find((r) => r.exit === mid)?.founderPayout ?? 0;
     const w = solveWalkAway(s.terms, { exit: mid, founderPayout: base * 1.15 }, exits);
     return {
-      offer: { id: s.id, name: `${s.terms.investorName} (${s.title})`, savedAt: s.updatedAt.slice(0, 10), terms: s.terms, result: s.payout },
+      offer: { id: s.id, name: offerLabel(s.terms), savedAt: s.updatedAt.slice(0, 10), terms: s.terms, result: s.payout },
       sensitivity: sensitivity(s.terms, exits),
       walkAway: w.levers,
       exits,

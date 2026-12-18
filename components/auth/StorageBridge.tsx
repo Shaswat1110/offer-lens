@@ -1,8 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { FlowState } from "@/lib/flow/types";
-import { localOfferStore, setOfferStore, type OfferStore } from "@/lib/storage";
+import { localOfferStore, OFFERS_CHANGED, setOfferStore, type OfferStore } from "@/lib/storage";
 import { createSupabaseOfferStore, importLocalOffers } from "@/lib/storage-supabase";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { useAuth } from "./AuthProvider";
@@ -11,7 +12,15 @@ import { useAuth } from "./AuthProvider";
 // Guest mode never loads Supabase: when it is not configured this file changes nothing.
 
 const WAIT_MS = 4000; // never block the chat longer than this if sign-in check is slow
-const importedKey = (userId: string) => `offerlens.imported.${userId}`;
+/** Offers the founder chose not to add. Only those are never offered again. */
+const declinedKey = (userId: string) => `offerlens.declined.${userId}`;
+function declined(userId: string): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(declinedKey(userId)) ?? "[]") as string[]);
+  } catch {
+    return new Set();
+  }
+}
 
 let active: OfferStore = localOfferStore;
 let release: () => void = () => {};
@@ -36,11 +45,15 @@ if (typeof window !== "undefined" && getBrowserSupabase()) {
     list: () => run((s) => s.list()),
     get: async (id) => {
       const hit = await run((s) => s.get(id));
-      return hit ?? (active === localOfferStore ? null : localOfferStore.get(id));
+      if (active === localOfferStore) return hit;
+      // A save that could not reach the cloud is kept in this browser, so take the newer copy.
+      const mine = await localOfferStore.get(id);
+      return hit && mine ? (mine.updatedAt > hit.updatedAt ? mine : hit) : (hit ?? mine);
     },
     save: (state) => run((s) => s.save(state)),
     remove: async (id) => {
       await run((s) => s.remove(id));
+      await localOfferStore.remove(id); // also the copy in this browser, or it would come back
     },
   });
 }
@@ -49,6 +62,8 @@ export function StorageBridge() {
   const { configured, loading, user } = useAuth();
   const [pending, setPending] = useState<FlowState[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const path = usePathname();
   const userId = user?.id ?? null;
 
   useEffect(() => {
@@ -57,18 +72,25 @@ export function StorageBridge() {
     active = userId && sb ? createSupabaseOfferStore(sb) : localOfferStore;
     release();
     let live = true;
-    if (userId && localStorage.getItem(importedKey(userId)) === null) {
-      void localOfferStore.list().then((l) => live && setPending(l));
+    if (userId && sb) {
+      const no = declined(userId);
+      void Promise.all([localOfferStore.list(), active.list()])
+        .then(([mine, cloud]) => {
+          const there = new Set(cloud.map((o) => o.id));
+          if (live) setPending(mine.filter((o) => !there.has(o.id) && !no.has(o.id) && o.messages.length > 0));
+        })
+        .catch(() => {});
     }
     return () => {
       live = false;
     };
   }, [configured, loading, userId]);
 
-  if (!userId || pending.length === 0) return msg ? <Note text={msg} onClose={() => setMsg(null)} /> : null;
+  // In a chat the box would cover the input, so it waits for the next page.
+  if (!userId || pending.length === 0 || path?.startsWith("/chat/")) return msg ? <Note text={msg} onClose={() => setMsg(null)} /> : null;
 
-  const dismiss = (flag: string) => {
-    localStorage.setItem(importedKey(userId), flag);
+  const decline = () => {
+    localStorage.setItem(declinedKey(userId), JSON.stringify([...declined(userId), ...pending.map((o) => o.id)]));
     setPending([]);
   };
 
@@ -87,19 +109,24 @@ export function StorageBridge() {
           className="font-medium text-accent-ink underline underline-offset-4"
           onClick={async () => {
             const sb = getBrowserSupabase();
-            if (!sb) return;
+            if (!sb || busy) return;
+            setBusy(true);
             try {
               const n = await importLocalOffers(createSupabaseOfferStore(sb), pending);
-              dismiss("done");
+              setPending([]);
+              window.dispatchEvent(new Event(OFFERS_CHANGED));
               setMsg(`Added ${n} offer${n === 1 ? "" : "s"} to your account.`);
             } catch {
               setMsg("Could not import right now. Your offers are still in this browser.");
+              setPending([]);
+            } finally {
+              setBusy(false);
             }
           }}
         >
-          Add to my account
+          {busy ? "Adding..." : "Add to my account"}
         </button>
-        <button type="button" className="text-ink-3 underline underline-offset-4" onClick={() => dismiss("skipped")}>
+        <button type="button" className="text-ink-3 underline underline-offset-4" onClick={decline}>
           Not now
         </button>
       </div>

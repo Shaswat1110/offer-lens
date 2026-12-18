@@ -2,6 +2,7 @@
  * Where the compare page gets saved offers: the same store the chat saves into
  * (localStorage by default, Supabase after sign-in). Only offers with confirmed terms and a payout are listed.
  */
+import { offerLabel } from "@/lib/flow/fields";
 import { getOfferStore } from "@/lib/storage";
 import type { SavedOffer } from "./fixtures";
 
@@ -17,7 +18,7 @@ export const localOfferStore: OfferStore = {
     for (const s of all) {
       if (!s.terms || !s.payout || seen.has(s.id)) continue;
       seen.add(s.id);
-      out.push({ id: s.id, name: `${s.terms.investorName} (${s.title})`, savedAt: s.updatedAt.slice(0, 10), terms: s.terms, result: s.payout });
+      out.push({ id: s.id, name: offerLabel(s.terms), savedAt: s.updatedAt.slice(0, 10), terms: s.terms, result: s.payout });
     }
     return out;
   },

@@ -30,6 +30,25 @@ describe("supabase offer store", () => {
     const { client } = fake([{ state: a }, { state: { junk: 1 } }, { state: b }]);
     expect((await createSupabaseOfferStore(client).list()).map((s) => s.id)).toEqual([ID2, ID]);
   });
+  it("runs quick saves in order, the newest state wins, and a read waits for it", async () => {
+    let stored: unknown = null;
+    let delay = 40; // the first save is the slowest, as on a bad connection
+    const q: Record<string, unknown> = {};
+    const self = () => q;
+    Object.assign(q, {
+      select: self, eq: self, delete: self,
+      maybeSingle: () => Promise.resolve({ data: stored ? { state: stored } : null, error: null }),
+      upsert: (row: { state: unknown }) => new Promise((r) => { const d = delay; delay = 1; setTimeout(() => { stored = row.state; r({ error: null }); }, d); }),
+      then: (r: (v: unknown) => unknown) => r({ error: null }),
+    });
+    const store = createSupabaseOfferStore({ from: () => q } as unknown as SupabaseClient);
+    const s = createState(ID, "2026-12-17T10:00:00Z");
+    void store.save({ ...s, title: "one" });
+    void store.save({ ...s, title: "two" });
+    void store.save({ ...s, title: "three" });
+    expect((await store.get(ID))?.title).toBe("three");
+  });
+
   it("saves with the state column and never sends a non-UUID id", async () => {
     const { client, calls } = fake([]);
     const store = createSupabaseOfferStore(client);

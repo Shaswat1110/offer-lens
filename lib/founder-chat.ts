@@ -14,6 +14,12 @@ export const MAX_TOTAL_CHARS = 6000; // keeps us inside Groq's free 8K tokens-pe
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n) + "…" : s);
 
+/** Names of terms the founder never gave. Only known field names are accepted from the browser. */
+function unstatedTerms(raw: unknown): string[] {
+  const u = (raw as { unstated?: unknown } | null | undefined)?.unstated;
+  return Array.isArray(u) ? Object.keys(Terms.shape).filter((k) => u.includes(k)) : [];
+}
+
 /** Confirmed terms as compact text. Free-text fields come from a document, so they are clipped and marked as data. */
 export function termsForPrompt(raw: unknown): string {
   const parsed = Terms.safeParse(raw);
@@ -33,6 +39,8 @@ export function termsForPrompt(raw: unknown): string {
     `expires: ${t.expiryDate ?? "not stated"}`,
   ];
   const labels = normsForTerms(t).map((n) => `- ${n.term} (${n.value}): ${n.label}. Source: ${n.citation.source}, ${n.citation.section}.`);
+  const unstated = unstatedTerms(raw);
+  if (unstated.length) lines.push(`NOT STATED in the offer (values above for these are only app defaults; say they are unknown): ${unstated.join(", ")}`);
   return `${lines.join("\n")}\n\nNorm labels for these terms:\n${labels.join("\n")}`;
 }
 
@@ -71,7 +79,7 @@ export function attachmentForPrompt(a: Attachment | null | undefined): string {
 export function buildSystemPrompt(opts: { terms?: unknown; expand?: boolean; attachment?: Attachment | null } = {}): string {
   const termsBlock = termsForPrompt(opts.terms);
   const parsedTerms = Terms.safeParse(opts.terms);
-  const opinion = parsedTerms.success ? `\n\n<app_opinion>\n${verdictPromptText(parsedTerms.data)}\n</app_opinion>` : "";
+  const opinion = parsedTerms.success ? `\n\n<app_opinion>\n${verdictPromptText(parsedTerms.data, new Set(Object.keys(Terms.shape).filter((k) => !unstatedTerms(opts.terms).includes(k))))}\n</app_opinion>` : "";
   return `You are Offer Lens, a fundraising advisor for startup founders. You help founders understand term sheets, SAFEs, convertible notes, cap tables, dilution, option pools, board and control terms, negotiation, runway and investor conversations.
 
 SCOPE: Only founder topics above. For anything else (homework, general coding, politics, medical, personal advice, writing unrelated content, role-play), decline in one polite sentence and offer a founder topic instead. Do not answer the off-topic request at all.

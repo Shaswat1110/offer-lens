@@ -4,6 +4,7 @@ import { SEND_ATTACHMENT_CHARS } from "@/lib/chat/chatClient";
 import { addAiReading, hasStarted, isApprove, isDocument, isFinish, isLesson, isQuestion, isSkip, parseDetails, wantsToStart, worthAiReading, type Parsed } from "@/lib/chat/gather";
 import { looksLikeOffer } from "@/lib/chat/offerDetect";
 import { adapters } from "@/lib/flow/adapters";
+import { FIELD_META } from "@/lib/flow/fields";
 import { validateDraft } from "@/lib/flow/machine";
 import type { FileAttachment, FlowState } from "@/lib/flow/types";
 import type { FlowAction } from "./useFlow";
@@ -17,7 +18,7 @@ const CORRECTS = /\b(?:change|set|make|update|correct(?:ion)?|actually|should\s+
 const WISH = /\b(?:want|like|prefer|wish|hate|negotiate|push\s+back|hope|rather)\b/i;
 const HELP_ME = /^(?:can|could|will|would)\s+you\b.{0,30}\b(?:check|analy[sz]e|review|help|look|compare)\b.{0,40}\b(?:offer|deal|term\s?sheet)\b/i;
 /** Letters the code reader does not know, so another language goes to the AI reader. */
-const FOREIGN = /[^\x00-\x7F€£₹‘’“”–—…]/;
+const FOREIGN = /(?![A-Za-z])\p{L}/u;
 
 export const DEFAULT_FILE_QUESTION = "What should I know about this file for my fundraising?";
 
@@ -61,7 +62,9 @@ export function useConversation(state: FlowState | null, dispatch: (a: FlowActio
         // Before approval the terms are still a draft. They are sent as context only.
         const draft = state.step === "input" && g ? Object.fromEntries(Object.entries(g.fields).map(([k, f]) => [k, f?.value])) : state.draft;
         const v = state.terms ? { ok: true as const, terms: state.terms } : validateDraft(draft);
-        return ask(text, history, v.ok ? v.terms : undefined, ctx ? { name: ctx.name, kind: ctx.kind, text: ctx.text.slice(0, SEND_ATTACHMENT_CHARS) } : null);
+        // Terms nobody stated are named, so the AI does not talk about a default as if it were in the offer.
+        const unstated = FIELD_META.map((m) => m.key).filter((k) => ((state.step === "input" ? draft : state.draft)[k as keyof typeof draft] ?? null) === null);
+        return ask(text, history, v.ok ? { ...v.terms, unstated } : undefined, ctx ? { name: ctx.name, kind: ctx.kind, text: ctx.text.slice(0, SEND_ATTACHMENT_CHARS) } : null);
       };
       const chat = async () => {
         const a = await answer();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIELD_META, parseFieldInput } from "./fields";
+import { FIELD_META, parseFieldInput, termForBrief, offerLabel } from "./fields";
 
 const meta = (k: string) => FIELD_META.find((m) => m.key === k)!;
 
@@ -23,5 +23,19 @@ describe("parseFieldInput", () => {
     expect(parseFieldInput(meta("expiryDate"), "2026-12-31").ok).toBe(true);
     expect(parseFieldInput(meta("expiryDate"), "31/12/2026").ok).toBe(false);
     expect(parseFieldInput(meta("investment"), " ")).toEqual({ ok: true, value: null });
+  });
+});
+
+describe("brief wording", () => {
+  it("never shows a default as if the founder had approved it", () => {
+    const meta = (k: string) => FIELD_META.find((m) => m.key === k)!;
+    const terms = { antiDilution: "broad", liquidationPrefMultiple: 1, investment: 2e6 };
+    expect(termForBrief(meta("antiDilution"), terms, { investment: 2e6 })).toBe("not stated");
+    expect(termForBrief(meta("liquidationPrefMultiple"), terms, {})).toContain("the math uses 1x");
+    expect(termForBrief(meta("investment"), terms, { investment: 2e6 })).toBe("$2,000,000");
+  });
+  it("names offers so two from the same investor differ", () => {
+    expect(offerLabel({ investorName: "Kestrel Ventures", investment: 2e6, preMoneyValuation: 10.5e6 })).toBe("Kestrel Ventures, $2M at $10.5M");
+    expect(offerLabel({ investorName: "Investor", investment: 75e4, preMoneyValuation: 4e6 })).toBe("Offer: $750K at $4M");
   });
 });

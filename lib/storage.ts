@@ -61,6 +61,16 @@ function parse(raw: string | null): FlowState | null {
   }
 }
 
+/** Removes every offer kept in this browser. Used by "Delete my data". */
+export function clearLocalOffers(): void {
+  const s = ls();
+  if (!s) return;
+  for (const k of Object.keys(s)) if (k.startsWith(PREFIX)) s.removeItem(k);
+}
+
+/** Tells open pages that the list of saved offers changed. */
+export const OFFERS_CHANGED = "offerlens:changed";
+
 let current: OfferStore = localOfferStore;
 export const getOfferStore = (): OfferStore => current;
 export const setOfferStore = (s: OfferStore) => {

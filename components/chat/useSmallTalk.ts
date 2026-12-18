@@ -25,7 +25,8 @@ export function useSmallTalk() {
       if (!ctl.signal.aborted) setError(e instanceof ChatFailure ? e.message : "The assistant could not answer. Try again in a moment.");
       return null;
     } finally {
-      if (!ctl.signal.aborted) {
+      // Also after an abort (you left the page), or the chat would stay on "Thinking" for ever.
+      if (abort.current === ctl) {
         setQuestion(null);
         setPartial("");
       }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { compareOffers } from "@/components/results/compare";
 import { FormulaPanel } from "@/components/results/FormulaPanel";
 import type { SavedOffer } from "@/components/results/fixtures";
@@ -15,6 +16,7 @@ const selectCls =
   "ol-field h-11 w-full rounded-full border border-line-strong bg-transparent px-4 text-sm";
 
 export default function ComparePage() {
+  const userId = useAuth().user?.id;
   const [offers, setOffers] = useState<SavedOffer[] | null>(null);
   const [aId, setAId] = useState<string>("");
   const [bId, setBId] = useState<string>("");
@@ -25,7 +27,7 @@ export default function ComparePage() {
       setAId(list[0]?.id ?? "");
       setBId(list[1]?.id ?? "");
     });
-  }, []);
+  }, [userId]);
 
   const a = offers?.find((o) => o.id === aId);
   const b = offers?.find((o) => o.id === bId);
@@ -46,7 +48,7 @@ export default function ComparePage() {
               </span>
               <select className={selectCls} value={aId} onChange={(e) => setAId(e.target.value)}>
                 {offers.map((o) => (
-                  <option key={o.id} value={o.id}>{o.name}</option>
+                  <option key={o.id} value={o.id}>{o.name} (saved {o.savedAt})</option>
                 ))}
               </select>
             </label>
@@ -56,7 +58,7 @@ export default function ComparePage() {
               </span>
               <select className={selectCls} value={bId} onChange={(e) => setBId(e.target.value)}>
                 {offers.map((o) => (
-                  <option key={o.id} value={o.id}>{o.name}</option>
+                  <option key={o.id} value={o.id}>{o.name} (saved {o.savedAt})</option>
                 ))}
               </select>
             </label>

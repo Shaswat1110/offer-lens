@@ -17,17 +17,24 @@ export function useFlow(id: string) {
   const [loadedCount, setLoadedCount] = useState(0);
   const inflight = useRef<string | null>(null);
 
+  const stateRef = useRef<FlowState | null>(null);
+  useEffect(() => {
+    stateRef.current = state;
+  });
+
   useEffect(() => {
     let live = true;
     getOfferStore()
       .get(id)
       .then((s) => {
         if (!live) return;
+        // The page stays alive when you leave it. If work finished meanwhile, the copy in memory is newer than the saved one.
+        const cur = stateRef.current;
+        if (cur?.id === id && (!s || cur.updatedAt >= s.updatedAt)) return;
         if (s) {
           setLoadedCount(s.messages.length);
           setState(s);
-        }
-        else setMissing(true);
+        } else setMissing(true);
       });
     return () => {
       live = false;

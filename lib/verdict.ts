@@ -148,7 +148,7 @@ export const INVESTOR_CHECKS = [
 export const knownTerms = (draft: Record<string, unknown>): Set<string> => new Set(Object.keys(draft).filter((k) => draft[k] !== null && draft[k] !== undefined));
 
 /** For the chat prompt, so the AI gives the same opinion and does not make up its own. */
-export function verdictPromptText(t: Terms): string {
-  const v = assessOffer(t);
-  return [`opinion: ${v.headline} ${v.summary}`, ...v.concerns.map((c) => `- ${c.text.replace(/\*\*/g, "")} ${c.ask}`), `next: ${v.next}`].join("\n");
+export function verdictPromptText(t: Terms, known?: ReadonlySet<string>): string {
+  const v = assessOffer(t, known);
+  return [`opinion: ${v.headline} ${v.summary}`, ...v.concerns.map((c) => `- ${c.text.replace(/\*\*/g, "")} ${c.ask}`), `next: ${v.next}`, ...(v.unknown.length ? [`not stated, so not judged: ${v.unknown.join(", ")}`] : [])].join("\n");
 }

@@ -73,6 +73,12 @@ export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
     if (!whole) queueFirst(id, { text: body.trim(), ...(pending ? { file: { ...pending, text: pending.text.slice(0, SEND_ATTACHMENT_CHARS) } } : {}) });
     await getOfferStore().save(whole ? reduce(s, { type: "SUBMIT", text: body, kind: k, at }) : s);
     router.push(`/chat/${id}`);
+    // The home page stays alive behind the chat. Empty it, so the next offer starts clean.
+    setText("");
+    setKind("paste");
+    setPending(null);
+    setOfferFile(null);
+    setHint(null);
   }
 
   const empty = !text.trim() && !pending;
