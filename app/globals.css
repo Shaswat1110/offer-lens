@@ -148,7 +148,7 @@ body { font-family: var(--font-sans-ui), system-ui, sans-serif; -webkit-font-smo
 .rv.in { opacity: 1; transform: none; filter: none; }
 /* Words rise out of a mask */
 .wm { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
-.wm > span { display: inline-block; transition: transform 0.45s var(--ease-out); }
+.wm > span { display: inline-block; transition: transform 0.6s var(--ease-out); }
 .wm.pending > span { transform: translate3d(0, 115%, 0); }
 .in .wm.pending > span { transform: none; }
 

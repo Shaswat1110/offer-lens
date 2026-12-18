@@ -3,6 +3,24 @@ import { Fragment, useEffect, useRef, type ElementType, type ReactNode } from "r
 
 type Props = { children: ReactNode; as?: ElementType; variant?: "up" | "left" | "right" | "scale"; delay?: number; className?: string };
 
+/** Runs `cb` once, when the element's top passes the line three quarters down the screen (or the page cannot scroll further). */
+function whenScrolledTo(el: HTMLElement, cb: () => void) {
+  const off = () => {
+    window.removeEventListener("scroll", check);
+    window.removeEventListener("resize", check);
+  };
+  function check() {
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+    if (el.getBoundingClientRect().top <= window.innerHeight * 0.75 || atEnd) {
+      off();
+      cb();
+    }
+  }
+  window.addEventListener("scroll", check, { passive: true });
+  window.addEventListener("resize", check);
+  return off;
+}
+
 /**
  * Fades and slides its content in when it scrolls into view. Content is visible without JavaScript:
  * the hidden state is only added after mount, and only when the element starts below the fold.
@@ -16,17 +34,7 @@ export function Reveal({ children, as: Tag = "div", variant = "up", delay = 0, c
     el.classList.add("rv");
     el.dataset.rv = variant;
     el.style.setProperty("--rd", `${delay}ms`);
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          requestAnimationFrame(() => el.classList.add("in"));
-          io.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -12% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    return whenScrolledTo(el, () => requestAnimationFrame(() => el.classList.add("in")));
   }, [variant, delay]);
   return (
     <Tag ref={ref} className={className}>
@@ -46,17 +54,7 @@ export function RevealWords({ parts, as: Tag = "h2", className = "", id }: { par
     if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
     el.dataset.pending = "1";
     el.querySelectorAll<HTMLElement>(".wm").forEach((w) => w.classList.add("pending"));
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          el.classList.add("in");
-          io.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -4% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    return whenScrolledTo(el, () => el.classList.add("in"));
   }, []);
   let i = 0;
   return (
