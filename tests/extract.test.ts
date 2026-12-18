@@ -145,3 +145,22 @@ describe("prompt injection", () => {
     expect(out.warnings.join(" ")).not.toMatch(/instructions to an AI/);
   });
 });
+
+describe("one odd field never discards the whole answer", () => {
+  const f = (value: unknown, quote: string | null = "q", confidence = 0.9) => ({ value, quote, confidence });
+  it("reads a board of nulls as not stated", () => {
+    const out = normalizeFields({ investment: f(2e6), boardSeats: f({ founders: null, investors: null, independent: null }) });
+    expect((out.boardSeats as { value: unknown }).value).toBeNull();
+    expect((out.investment as { value: unknown }).value).toBe(2e6);
+  });
+  it("keeps a partly stated board, but asks the founder to check it", () => {
+    expect(normalizeFields({ boardSeats: f({ founders: 2, investors: "1", independent: null }) }).boardSeats).toMatchObject({ value: { founders: 2, investors: 1, independent: 0 }, confidence: 0.6 });
+  });
+  it("empties only the field it cannot read", () => {
+    const out = normalizeFields({ investment: f(2e6), participation: f("sometimes"), vetoRights: f(["sale", null, ""]) });
+    expect(out.participation).toMatchObject({ value: null, confidence: 0 });
+    expect((out.vetoRights as { value: unknown }).value).toEqual(["sale"]);
+    expect((out.investment as { value: unknown }).value).toBe(2e6);
+    expect(ExtractionResult.shape.fields.safeParse(out).success).toBe(true);
+  });
+});

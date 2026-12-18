@@ -89,7 +89,20 @@ export function normalizeFields(raw: unknown): Record<FieldKey, unknown> {
     if (o.note !== undefined && typeof o.note !== "string") delete o.note;
     if (o.quote === undefined) o.quote = null;
     if (Array.isArray(o.value) && o.value.length === 0 && k === "vetoRights") o.value = [];
-    out[k] = o;
+    // "Not stated" sometimes comes back as {founders: null, investors: null, independent: null}.
+    if (k === "boardSeats" && o.value && typeof o.value === "object") {
+      const b = o.value as Record<string, unknown>;
+      const seats = ["founders", "investors", "independent"].map((n) => (b[n] === null || b[n] === undefined || b[n] === "" ? null : Number(b[n])));
+      if (seats.every((n) => !n)) o.value = null;
+      else {
+        if (seats.some((n) => n === null) && typeof o.confidence === "number") o.confidence = Math.min(o.confidence, 0.6);
+        o.value = { founders: seats[0] ?? 0, investors: seats[1] ?? 0, independent: seats[2] ?? 0 };
+      }
+    }
+    if (k === "vetoRights" && Array.isArray(o.value)) o.value = o.value.filter((x) => typeof x === "string" && x.trim());
+    if (k === "vetoRights" && typeof o.value === "string") o.value = [o.value];
+    // One unreadable field must not throw away the other twelve.
+    out[k] = ExtractionResult.shape.fields.shape[k].safeParse(o).success ? o : empty("The AI gave an answer for this that could not be read. Please fill it in.");
   }
   return out;
 }
