@@ -45,7 +45,7 @@ const FALLBACK: Partial<Record<FieldKey, string>> = {
 // ---------- small readers ----------
 
 const UNIT: Record<string, number> = { k: 1e3, thousand: 1e3, lakh: 1e5, lakhs: 1e5, m: 1e6, mm: 1e6, mil: 1e6, mill: 1e6, mn: 1e6, million: 1e6, millions: 1e6, cr: 1e7, crore: 1e7, crores: 1e7, b: 1e9, bn: 1e9, billion: 1e9 };
-const MONEY = /(?:([$€£₹]|\busd|\beur|\bgbp|\binr|\brs\.?)\s?)?(\d[\d,]*(?:\.\d+)?)(?:\s?(thousand|lakhs?|millions?|crores?|billion|mill?|mm|mn|bn|cr|[kmb])\b)?(?!\s?%|\s?x\b|[\d/])/gi;
+const MONEY = /(?:([$€£₹]|\busd|\beur|\bgbp|\binr|\brs\.?)\s?)?(\d+(?:,\d+)*(?:\.\d+)?)(?:\s?(thousand|lakhs?|millions?|crores?|billion|mill?|mm|mn|bn|cr|[kmb])\b)?(?!\s?%|\s?x\b|[\d/])/gi;
 const WORD_NUM: Record<string, number> = { zero: 0, no: 0, one: 1, a: 1, two: 2, three: 3, four: 4, five: 5 };
 const num = (s: string) => (s.toLowerCase() in WORD_NUM ? WORD_NUM[s.toLowerCase()] : Number(s));
 
@@ -74,8 +74,8 @@ function moneyIn(text: string): Money[] {
 const PRE = /pre[\s-]?money|\bpre\b/i;
 const POST = /post[\s-]?money|\bpost\b/i;
 const VAL = /valuation|valued|valuing|valu(?:e|es)\b|\bworth\b/i;
-const INV = /invest|\bputs?\b|putting|offer|rais(?:e|ing)|check|cheque|ticket|round|giv(?:e|ing)|\bfor\s+\d+(?:\.\d+)?\s?%|purchase|amount|funding/i;
-const NOT_DEAL = /\b(?:exit|sell|sold|sale|revenue|arr|mrr|burn|runway|salary|debt|profit|sales|acquir|per share|price)\w*/i;
+const INV = /invest|\bputs?\b|putting|offer|rais(?:e|ing)|check|cheque|ticket|\bround|giv(?:e|ing)|\bfor\s+\d+(?:\.\d+)?\s?%|purchase|amount|funding/i;
+const NOT_DEAL = /\b(?:exit|sell|sold|sale|revenue|arr|mrr|burn|runway|salary|debt|profit|sales|acquir|per share|price|raised|last (?:year|round)|previous|already)\w*/i;
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 function dateIn(t: string): { iso: string; at: number } | null {
@@ -123,10 +123,12 @@ export function parseDetails(input: string, asked?: FieldKey | null): Parsed {
     const before = t.slice(Math.max(prevEnd, m.at - 45), m.at).split(/[;\n]|\.\s/).pop() ?? "";
     const after = t.slice(m.end, Math.min(nextAt, m.end + 45)).split(/[;\n]|\.\s/)[0];
     // Words right after the amount belong to it, but not past a comma or "at", "on", "and".
-    const near = after.split(/,|\b(?:at|on|and|with|from|for)\b(?!\s+\d+(?:\.\d+)?\s?%)/i)[0] || after.slice(0, 22);
+    const near = after.split(/,|\b(?:at|on|and|with|from|for)\b(?!\s+\d+(?:\.\d+)?\s?%)/i)[0];
     const afterOn = /^\s*(?:on\s+)?(?:a\s+)?(?:pre|post)/i.test(after) ? after : near;
     const ctx = `${before}|${afterOn}`;
-    if (NOT_DEAL.test(ctx) && !PRE.test(ctx) && !POST.test(ctx) && !VAL.test(ctx)) return;
+    // "I raised 1m last year and now they put 3m": only the part next to the amount counts.
+    const beside = `${before.split(/\b(?:and|but|now)\b/i).pop()}|${afterOn}`;
+    if (NOT_DEAL.test(beside) && !PRE.test(ctx) && !POST.test(ctx) && !VAL.test(ctx)) return;
     dealMoney++;
     const pre = PRE.test(afterOn) || (PRE.test(before) && !POST.test(afterOn));
     const post = !pre && (POST.test(afterOn) || POST.test(before));
@@ -136,13 +138,13 @@ export function parseDetails(input: string, asked?: FieldKey | null): Parsed {
       hints.quote ??= quoteAt(text, m.at);
       return;
     }
-    const invWord = INV.test(before) || INV.test(after.slice(0, 25));
+    const invWord = INV.test(before) || INV.test(after.slice(0, 25)) || /%[^;\n]{0,30}\bfor\s+(?:about\s+)?$/i.test(before); // "20% for $2M"
     const valWord = VAL.test(afterOn) || VAL.test(before) || /\bcap\b/i.test(ctx);
     const atBefore = /\b(?:at|on)\s+(?:an?\s+)?$/i.test(before);
     if ((valWord && !(invWord && !VAL.test(afterOn) && !VAL.test(before))) || (atBefore && (i > 0 || asked === "preMoneyValuation")))
       return set("preMoneyValuation", m.value, m.at, 0.6, "You did not say pre-money or post-money. I read it as pre-money. Please check.");
     if (asked === "preMoneyValuation" && money.length === 1 && !invWord) return set("preMoneyValuation", m.value, m.at, 0.6, "I read this as the pre-money valuation. Please check.");
-    if (invWord || asked === "investment" || money.length > 1 || asked == null) set("investment", m.value, m.at, invWord || asked === "investment" ? 0.95 : 0.65);
+    if (invWord || asked === "investment" || money.length > 1 || asked == null) set("investment", m.value, m.at, invWord || asked === "investment" ? 0.95 : /^\s*(?:dollars\s*)?(?:at|on)\b/i.test(after) ? 0.9 : 0.65);
   });
   // A bare small number as the answer to a money question is not clear enough to use.
   if ((asked === "investment" || asked === "preMoneyValuation") && !money.length && short && !/%/.test(whole)) {
@@ -173,7 +175,7 @@ export function parseDetails(input: string, asked?: FieldKey | null): Parsed {
   else if (asked === "optionPoolPct") {
     const b = whole.match(/^\D{0,20}?(\d+(?:\.\d+)?)\s?(?:%|percent)?\D{0,15}$/);
     if (/^(?:no|none|zero|nope|nothing|no pool)\b/i.test(whole)) set("optionPoolPct", 0, 0);
-    else if (b && Number(b[1]) < 100 && !dealMoney) set("optionPoolPct", Number(b[1]) / 100, 0);
+    else if (b && Number(b[1]) < 100 && !dealMoney && !/\d\s?(?:x|times)\b/i.test(whole)) set("optionPoolPct", Number(b[1]) / 100, 0);
   }
   if ((pool || poolNo) && !poolNo) {
     const around = t.slice(pool!.index ?? 0, (pool!.index ?? 0) + 120);
@@ -185,9 +187,10 @@ export function parseDetails(input: string, asked?: FieldKey | null): Parsed {
   const capM =
     t.match(/(?:cap(?:ped)?(?:\s+(?:at|of|is))?|up to|until(?: they get)?|maximum of|max)\s*:?\s*(\d+(?:\.\d+)?)\s?(?:x|times)\b/i) ??
     t.match(/(\d+(?:\.\d+)?)\s?x\s+(?:total\s+|participation\s+)?cap\b/i) ??
-    (asked === "capMultiple" ? whole.match(/^\D{0,15}(\d+(?:\.\d+)?)\s*(?:x|times)?\D{0,15}$/) : null);
+    (asked === "capMultiple" && !/%/.test(whole) ? whole.match(/^\D{0,15}(\d+(?:\.\d+)?)\s*(?:x|times)?\D{0,15}$/) : null);
   const nonPart = t.match(/\b(?:non[\s-]?|not\s+|no\s+|isn'?t\s+)participat\w*/i);
-  const part = t.match(/participat\w*/i);
+  // "then share the rest", "also get a share of what is left", "double dip": participating, in plain words.
+  const part = t.match(/participat\w*/i) ?? t.match(/\b(?:shares?|sharing|split|splits|take|takes|get|gets)\b[^.;\n]{0,25}\b(?:the\s+rest|the\s+remainder|what(?:'s|\s+is)\s+left|the\s+remaining)\b/i) ?? t.match(/\bdouble[\s-]?dip\w*/i);
   const noCap = t.match(/\b(?:no cap|uncapped|without (?:any |a )?cap|full(?:y)?[\s-]+participat\w*|full participation)\b/i);
   if (nonPart) set("participation", "none", nonPart.index ?? 0);
   else if (noCap && (part || asked === "participation" || asked === "capMultiple")) set("participation", "full", noCap.index ?? 0);
@@ -216,9 +219,16 @@ export function parseDetails(input: string, asked?: FieldKey | null): Parsed {
       set("liquidationPrefMultiple", v, i);
       break;
     }
-    if (asked === "liquidationPrefMultiple" && !("liquidationPrefMultiple" in f) && !dealMoney) {
+    // "double their money back", "twice what they put in"
+    const word = t.match(/\b(double|twice|two times|triple|three times|one time|once)\b[^.;,\n]{0,25}\b(?:money|investment|back|put in|invested|amount)\b/i) ?? t.match(/\b(?:get|gets|take|takes|want|wants)\s+(?:just\s+)?(their|its)\s+(?:money|investment)\s+back\b/i);
+    if (word && !("liquidationPrefMultiple" in f)) {
+      const w = word[1].toLowerCase();
+      const v = /double|twice|two/.test(w) ? 2 : /triple|three/.test(w) ? 3 : 1;
+      set("liquidationPrefMultiple", v, word.index ?? 0, 0.8);
+    }
+    if (asked === "liquidationPrefMultiple" && !("liquidationPrefMultiple" in f) && !dealMoney && !/%|\bpool\b/i.test(whole)) {
       const m = whole.match(/^\D{0,15}?(\d+(?:\.\d+)?|one|two|three)\b\D{0,15}$/i);
-      if (m && num(m[1]) <= 10) set("liquidationPrefMultiple", num(m[1]), 0);
+      if (m && num(m[1]) <= 5) set("liquidationPrefMultiple", num(m[1]), 0);
       else if (/^(?:standard|normal|usual)\b/i.test(whole)) set("liquidationPrefMultiple", 1, 0, 0.6, "You said it is standard. 1x is the usual value. Please check.");
       else if (/^(?:no|none|zero)\b/i.test(whole)) set("liquidationPrefMultiple", 0, 0, 0.6, "I read this as no preference. Please check.");
     }

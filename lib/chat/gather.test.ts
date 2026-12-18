@@ -41,6 +41,28 @@ describe("reads details from normal sentences", () => {
     expect(read("No pool", "optionPoolPct")).toEqual({ optionPoolPct: 0 });
   });
 
+  it("does not read one detail as the answer to another", () => {
+    expect(read("10% pool", "liquidationPrefMultiple")).toEqual({ optionPoolPct: 0.1 });
+    expect(read("2x", "optionPoolPct")).toEqual({ liquidationPrefMultiple: 2 });
+    expect(read("10% pool", "capMultiple")).toEqual({ optionPoolPct: 0.1 });
+    expect(read("20% for 2m", "liquidationPrefMultiple")).toEqual({ investment: 2e6 });
+    expect(read("10", "liquidationPrefMultiple")).toEqual({});
+  });
+
+  it("understands plain words without the AI", () => {
+    expect(read("they get double their money back first and then share the rest with no cap")).toEqual({ liquidationPrefMultiple: 2, participation: "full" });
+    expect(read("they want their money back first")).toEqual({ liquidationPrefMultiple: 1 });
+    expect(read("twice their investment back, then they split what is left, up to 3x")).toEqual({ liquidationPrefMultiple: 2, participation: "capped", capMultiple: 3 });
+    expect(read("they can double dip")).toEqual({ participation: "full" });
+  });
+
+  it("puts each amount in the right place", () => {
+    expect(read("the fund wants to invest 750k, valuation cap 5m")).toEqual({ investment: 750e3, preMoneyValuation: 5e6 });
+    expect(read("around 8 million i think", "preMoneyValuation")).toEqual({ preMoneyValuation: 8e6 });
+    expect(read("I raised 1m last year and now they want to put 3m at 12m pre")).toEqual({ investment: 3e6, preMoneyValuation: 12e6 });
+    expect(read("they take 2 board seats and we have 3")).toEqual({ boardSeats: { founders: 3, investors: 2, independent: 0 } });
+  });
+
   it("does not guess the unit of a bare number, and asks instead", () => {
     const p = parseDetails("2", "investment");
     expect(p.fields.investment).toBeUndefined();
