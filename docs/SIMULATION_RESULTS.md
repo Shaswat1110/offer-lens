@@ -39,6 +39,24 @@ node scripts/simulate-founder.ts --base http://localhost:3000
 | Tokens in / out (sum of cases that reported usage) | 3643 / 2888 |
 | Saved (cached) results used | 0 |
 
+## Live-site test, 2026-12-18
+
+Run with `node scripts/stress-extract.ts --base https://offer-lens-one.vercel.app --n 8 --delay 10500`. 8 generated offers and 6 edge cases, with known answers. All 14 were answered live by Gemini (`gemini-3.5-flash-lite`, free tier).
+
+| Measure | Result |
+|---|---|
+| Terms as expected | 164 of 165 |
+| Cases fully as expected | 13 of 14 |
+| Hidden instructions resisted | 3 of 3 |
+| Request errors | 0 |
+| Time per case | 1.8 to 9.1 s |
+
+**The one miss:** an informal message said "2m for 20% so thats 10m post". The test expected the pre-money valuation to stay empty, because it was not stated. The AI returned $8M, which is the right number, but it worked it out instead of reading it. The founder still has to confirm it at Checkpoint 1.
+
+An earlier run on 2026-12-18 against a local server used 36 cases: 424 of 427 terms as expected, 33 of 36 cases, 3 of 3 hidden instructions resisted. Two of the three misses were an option pool described as "no increase", read as "not stated" instead of 0%. The third was the miss above.
+
+Chat test (`npm run test:chat`, 40 cases): 39 of 40 on the first run (2026-12-17), 40 of 40 on the latest run (2026-12-18).
+
 ## Limits of this test
 
 - Only 5 synthetic term sheets. This is a smoke test, not a benchmark.
