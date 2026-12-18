@@ -20,6 +20,9 @@ import { HeroPoster } from "@/components/landing/Posters";
 import { FaqSection, FinalCta, FreeCard, ProofBand, SampleClauses, ThreeSteps, TrustSafety, TrustStrip, WhatItDoes, WhatItFinds, WhatYouGet, WhoFor } from "@/components/landing/Sections";
 import "./motion.css";
 
+/** An invented, founder-friendly offer, typed the way a founder would. */
+const FAIR_SAMPLE = "Harbor Capital offers $2M at $8M pre-money, 1x non-participating, 10% option pool, broad-based anti-dilution, board is 2 founders, 1 investor and 1 independent";
+
 export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
   const router = useRouter();
   const [text, setText] = useState("");
@@ -175,11 +178,17 @@ export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
               </form>
             </div>
 
-            <div className="hero-in mt-5 flex flex-wrap justify-center gap-2.5" style={{ ["--i" as string]: 3 }}>
-              <button type="button" className="pill-chip" disabled={off} onClick={() => void start(SAMPLE_TERM_SHEET, "sample")}>
-                Try a sample
+            <p className="hero-in mt-6 text-sm font-medium text-ink" style={{ ["--i" as string]: 3 }}>
+              New here? See it work with one click:
+            </p>
+            <div className="hero-in mt-3 flex flex-wrap justify-center gap-2.5" style={{ ["--i" as string]: 3 }}>
+              <button type="button" disabled={off} onClick={() => void start(SAMPLE_TERM_SHEET, "sample")} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-gold bg-surface px-5 text-[15px] font-semibold text-ink shadow-card transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-float active:scale-[0.98] disabled:opacity-60 motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span aria-hidden>▶</span> Try a sample: risky offer
               </button>
-              <button type="button" className="pill-chip" disabled={off} onClick={() => void start("I have an offer but no document.", "paste")}>
+              <button type="button" disabled={off} onClick={() => void start(FAIR_SAMPLE, "paste")} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-gold bg-surface px-5 text-[15px] font-semibold text-ink shadow-card transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-float active:scale-[0.98] disabled:opacity-60 motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span aria-hidden>▶</span> Try a sample: fair offer
+              </button>
+              <button type="button" className="pill-chip !min-h-11" disabled={off} onClick={() => void start("I have an offer but no document.", "paste")}>
                 I have no document
               </button>
               <input

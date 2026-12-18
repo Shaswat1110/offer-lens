@@ -36,7 +36,7 @@ Two investors each offer $2M. One values the company at $10M, with a 2x particip
 ## How judges can test it (no sign-in)
 
 1. Open the [live app](https://offer-lens-one.vercel.app). Do not sign in.
-2. Type `Kestrel Ventures offers $2M at $10M pre-money, 2x participating with no cap, 10% option pool`. Or click **Try a sample**, or attach a file from [test-files/](test-files/).
+2. Type `Kestrel Ventures offers $2M at $10M pre-money, 2x participating with no cap, 10% option pool`. Or, with one click on the home page, choose **Try a sample: risky offer** or **Try a sample: fair offer**, or attach a file from [test-files/](test-files/).
 3. **Checkpoint 1:** check each term against its quote. Edit one if you like, then approve.
 4. Read the opinion and the payout chart. Click **Show formula**.
 5. Ask `Should I take this investor?`
