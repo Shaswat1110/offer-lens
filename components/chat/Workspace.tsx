@@ -176,6 +176,7 @@ function Composer({ state, dispatch, talk, attachRef }: { state: FlowState; disp
 export function Workspace({ id }: { id: string }) {
   const { state, missing, dispatch, loadedCount } = useFlow(id);
   const [prefs] = usePrefs();
+  const [collapsed, setCollapsed] = useState(false);
   const [side, setSide] = useState<"chat" | "results">("chat");
   const [pickedRight, setRight] = useState<"results" | "brief" | "log" | null>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -202,7 +203,12 @@ export function Workspace({ id }: { id: string }) {
   if (!state) return <PageShell><AppHeader /></PageShell>;
 
   const right = pickedRight ?? (state.done ? "brief" : "results");
+  // The right panel exists only once something was produced: that starts when the founder approves the terms.
+  const hasOutput = !!state.terms || state.done;
+  const panelOpen = hasOutput && !collapsed;
+  const view = hasOutput ? side : "chat";
   const showRight = (t: "results" | "brief" | "log") => {
+    setCollapsed(false);
     setRight(t);
     setSide("results");
   };
@@ -211,23 +217,23 @@ export function Workspace({ id }: { id: string }) {
   return (
     <PageShell className="ol-app h-dvh flex-none overflow-hidden" footer={false}>
       <AppHeader>
-        <button type="button" className={`${pillBtn} max-md:hidden border-transparent text-ink-2 hover:bg-surface/70 hover:text-ink`} onClick={() => showRight("log")}>
+        {hasOutput && <button type="button" className={`${pillBtn} max-md:hidden border-transparent text-ink-2 hover:bg-surface/70 hover:text-ink`} onClick={() => showRight("log")}>
           Decision log
           {logCount > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-[11px] font-semibold leading-5 text-canvas">{logCount}</span>}
-        </button>
+        </button>}
       </AppHeader>
 
-      <div role="tablist" aria-label="View" className="relative flex border-b border-line md:hidden">
-        <span aria-hidden className="absolute bottom-0 left-0 h-0.5 w-1/2 bg-[var(--ol-gold,#C9A24A)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: side === "results" ? "translateX(100%)" : "none" }} />
+      <div role="tablist" aria-label="View" hidden={!hasOutput} className={`relative border-b border-line md:hidden ${hasOutput ? "flex" : ""}`}>
+        <span aria-hidden className="absolute bottom-0 left-0 h-0.5 w-1/2 bg-[var(--ol-gold,#C9A24A)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: view === "results" ? "translateX(100%)" : "none" }} />
         {(["chat", "results"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={side === t} onClick={() => setSide(t)} className={`flex-1 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)] ${side === t ? "text-ink" : "text-ink-3"}`}>
+          <button key={t} role="tab" aria-selected={view === t} onClick={() => setSide(t)} className={`flex-1 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)] ${view === t ? "text-ink" : "text-ink-3"}`}>
             {t === "chat" ? "Chat" : "Results"}
           </button>
         ))}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <section aria-label="Chat" {...drop.props} className={`relative min-h-0 flex-col md:flex md:border-r md:border-line ${side === "chat" ? "flex" : "hidden"}`}>
+      <div className={`relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] ${panelOpen ? "md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : ""}`}>
+        <section aria-label="Chat" {...drop.props} className={`relative min-h-0 flex-col md:flex ${panelOpen ? "md:border-r md:border-line" : "md:mx-auto md:w-full md:max-w-3xl"} ${view === "chat" ? "flex" : "hidden"}`}>
           {drop.over && <div aria-hidden className="pointer-events-none absolute inset-2 z-10 grid place-items-center rounded-3xl border-2 border-dashed border-[var(--ol-gold,#C9A24A)] bg-surface/90 text-sm font-medium text-ink">Drop a file to attach it</div>}
           <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
             <Disclaimer />
@@ -246,16 +252,24 @@ export function Workspace({ id }: { id: string }) {
           <StatusBar state={state} />
         </section>
 
-        <section aria-label="Results" className={`min-h-0 flex-col bg-surface/70 md:flex ${side === "results" ? "flex" : "hidden"}`}>
+        {hasOutput && collapsed && (
+          <button type="button" onClick={() => setCollapsed(false)} className="ol-panel-in absolute right-0 top-3 z-20 hidden items-center gap-2 rounded-l-full border border-r-0 border-line bg-surface py-2.5 pl-4 pr-3 text-sm font-medium text-ink shadow-float focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)] md:flex">
+            <span aria-hidden>‹</span> Show results
+          </button>
+        )}
+        {hasOutput && <section aria-label="Results" className={`ol-panel-in min-h-0 flex-col bg-surface/70 ${collapsed ? "md:hidden" : "md:flex"} ${view === "results" ? "flex" : "hidden"}`}>
           <div role="tablist" aria-label="Results panel" className="flex gap-4 border-b border-line px-4 pt-2">
             {(state.done ? (["results", "brief", "log"] as const) : (["results", "log"] as const)).map((t) => (
               <button key={t} role="tab" aria-selected={right === t} onClick={() => setRight(t)} className={`border-b-2 pb-3 pt-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)] ${right === t ? "border-[var(--ol-gold,#C9A24A)] text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>
                 {t === "results" ? "Results" : t === "brief" ? "Brief" : "Decision log"} {t === "log" && logCount > 0 && <Tag>{logCount}</Tag>}
               </button>
             ))}
+            <button type="button" onClick={() => setCollapsed(true)} className="ml-auto mb-2 hidden self-center rounded-full px-3 py-1 text-sm font-medium text-ink-3 hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)] md:block">
+              Hide <span aria-hidden>›</span>
+            </button>
           </div>
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">{right === "results" ? <ChartsSlot state={state} /> : right === "brief" ? <BriefView state={state} /> : <DecisionLog state={state} />}</div>
-        </section>
+        </section>}
       </div>
       <AppFooter compact />
     </PageShell>

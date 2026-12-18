@@ -178,3 +178,8 @@
   .ol-primary:not(:disabled):hover, .ol-app .btn-fx:not(:disabled):hover { transform: none; }
   .ol-primary, .ol-app .btn-fx, .ol-ghost, .ol-composer { transition: none; }
 }
+
+/* Right panel slides in when there is something to show. */
+.ol-panel-in { animation: ol-panel-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes ol-panel-in { from { opacity: 0; transform: translate3d(40px, 0, 0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ol-panel-in { animation: none; } }
