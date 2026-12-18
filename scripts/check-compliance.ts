@@ -29,7 +29,7 @@ function read(path: string): string {
 // 1. Required documents ------------------------------------------------------
 const requiredDocs: [string, string][] = [
   ["README.md", "Install steps, env vars, how judges test"],
-  ["docs/ARCHITECTURE.md", "Architecture diagram (Mermaid)"],
+  ["docs/ARCHITECTURE.md", "Architecture diagram"],
   ["docs/architecture.png", "Architecture diagram image"],
   ["docs/AI_DISCLOSURE.md", "AI Disclosure Statement"],
   ["docs/TIME_SAVED.md", "Time-Saved Report"],
@@ -137,7 +137,7 @@ function docHas(file: string, needle: RegExp, label: string): void {
   if (!existsSync(join(root, file))) return; // already reported as missing
   add(label, needle.test(read(file)) ? "PASS" : "FAIL", file);
 }
-docHas("docs/ARCHITECTURE.md", /```mermaid/, "ARCHITECTURE.md contains a Mermaid diagram");
+docHas("docs/ARCHITECTURE.md", /!\[[^\]]*\]\(architecture\.png\)/, "ARCHITECTURE.md shows the architecture diagram");
 docHas("docs/RESPONSIBLE_AI.md", /not legal advice/i, "Responsible AI states it is not legal advice");
 docHas("docs/RESPONSIBLE_AI.md", /free (ai |api )?(api )?tiers?.{0,40}may/i, "Responsible AI warns that free tiers may use inputs");
 docHas("docs/HUMAN_JUDGMENT.md", /checkpoint 1/i, "Human Judgment covers Checkpoint 1");

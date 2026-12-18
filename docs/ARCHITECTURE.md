@@ -2,42 +2,7 @@
 
 Offer Lens runs one fixed pipeline. **The order of steps is set in code, not by the AI.** The AI reads documents and answers questions. Code does all arithmetic, gives the opinion and builds the files. The founder decides at two checkpoints.
 
-![Architecture diagram](architecture.png)
-
-The same diagram as Mermaid (this renders on GitHub). The source file is [`architecture.mmd`](architecture.mmd).
-
-```mermaid
-flowchart TB
-  classDef ai fill:#f6ecd0,stroke:#a86c08,color:#0f1e2e
-  classDef code fill:#dde8f1,stroke:#23425c,color:#0f1e2e
-  classDef human fill:#e2eadb,stroke:#3d5632,stroke-width:4px,color:#0f1e2e
-  classDef store fill:#eeeeee,stroke:#666,color:#0f1e2e
-
-  CHAT["Type the details in the chat<br/>code reads them, names what is missing"]:::code
-  FILE["Paste, sample or file<br/>files are read in the browser"]:::code
-  CLEAN["Remove emails, phones, names<br/>size and rate limits"]:::code
-  EXT["Extract terms (AI)<br/>value + exact quote + confidence<br/>Gemini free, Groq free as backup"]:::ai
-  VAL["Check the answer (code)<br/>no real quote: the value is removed"]:::code
-  CP1{{"CHECKPOINT 1 (human)<br/>confirm or correct every term"}}:::human
-  OPI["Opinion (fixed rules)<br/>fair, negotiate, or not as written"]:::code
-  MATH["Payout math (code)<br/>a formula for every number"]:::code
-  CMP["Compare offers (code)<br/>exact crossover price"]:::code
-  NEG["Rank the asks (code)<br/>by gain for the founder"]:::code
-  CP2{{"CHECKPOINT 2 (human)<br/>set priorities, accept, edit or drop asks"}}:::human
-  OUT["Brief, lawyer questions, .ics (code)<br/>files only, nothing is sent"]:::code
-  QA["Founder questions (AI)<br/>at any step, changes nothing"]:::ai
-  DB[("Browser storage for guests<br/>Supabase if signed in<br/>offers and decision log")]:::store
-  SAVED[("Saved result for samples<br/>if the free quota is gone, labeled")]:::store
-
-  FILE --> CLEAN --> EXT --> VAL --> CP1
-  CHAT --> CP1
-  CHAT -. "unclear sentence" .-> CLEAN
-  EXT -. "quota gone" .-> SAVED -.-> CP1
-  CP1 --> OPI --> MATH --> CMP --> NEG --> CP2 --> OUT
-  QA -. "context only" .- CP1
-  CP1 --> DB
-  CP2 --> DB
-```
+![Architecture diagram: the offer is read, confirmed at Checkpoint 1, judged and calculated by code, then the founder chooses at Checkpoint 2](architecture.png)
 
 Colour key: gold = AI step, blue = plain code, green = human checkpoint, grey = storage.
 

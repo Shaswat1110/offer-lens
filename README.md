@@ -6,7 +6,7 @@
 
 A free AI agent that helps a startup founder understand an investor's offer, and decide what to do about it, **before signing**.
 
-**[Try it live](https://offer-lens-one.vercel.app)** (free, no sign-in) · **[Test it in 1 minute](#try-it-in-1-minute)** · **[How it meets each criterion](#how-it-meets-the-judging-criteria)**
+**[Try it live](https://offer-lens-one.vercel.app)** (free, no sign-in) · **[Watch the demo](https://youtu.be/rCJ0NguPF14)** (2 min) · **[Test it in 1 minute](#try-it-in-1-minute)** · **[How it meets each criterion](#how-it-meets-the-judging-criteria)**
 
 Built by **Team Pravak** for the HETIC *AI Agents for Founders Challenge* 2026
 
@@ -38,6 +38,10 @@ Most founders pick A, because $10M is the bigger number. But in **every sale bel
 | Checkpoint 1: your words next to every term | The payout, calculated by code |
 |---|---|
 | ![Checkpoint 1 card with quotes](docs/checkpoint-1.png) | ![Payout chart](docs/payout.png) |
+
+## Demo video
+
+**[Watch it on YouTube](https://youtu.be/rCJ0NguPF14)** (2:13). It shows one full run on the live site, with both checkpoints. Voiceover by **Shaswat Tiwari**.
 
 ## Try it in 1 minute
 
@@ -101,7 +105,7 @@ These are our own tests on invented offers. They are small, and real documents a
 
 | | Studies | Contribution |
 |---|---|---|
-| **Shaswat Tiwari** ([@Shaswat1110](https://github.com/Shaswat1110)) | B.Tech CSE, Sikkim Manipal Institute of Technology, class of 2028 | Most of the development, design, planning and tech stack |
+| **Shaswat Tiwari** ([@Shaswat1110](https://github.com/Shaswat1110)) | B.Tech CSE, Sikkim Manipal Institute of Technology, class of 2028 | Most of the development, design, planning, tech stack and the demo video voiceover |
 | **Acheev Dhakar** ([@Acheev-D](https://github.com/Acheev-D)) | CSE, VIT Bhopal, class of 2029 | The original idea, testing, debugging, design, planning and tech stack |
 
 We built this with Claude Code as an AI coding tool. The app itself runs only on free AI models. Everything we used is in the [AI Disclosure Statement](docs/AI_DISCLOSURE.md).
