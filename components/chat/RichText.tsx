@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-const TOKEN = /(\*\*[^*]+\*\*|\$\d[\d,]*(?:\.\d+)?\s?(?:[MKB]\b)?|\b\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?x\b)/g;
+const TOKEN = /(\*\*[^*]+\*\*|\$\d+(?:,\d{3})*(?:\.\d+)?(?:\s?[MKB]\b)?|\b\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?x\b)/g;
 
 /** Money, percentages and multiples become small mono chips; **bold** works. */
 function inline(text: string): ReactNode[] {

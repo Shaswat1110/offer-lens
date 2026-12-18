@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { isPaused } from "@/lib/flow/machine";
 import type { FlowState } from "@/lib/flow/types";
 import { getOfferStore } from "@/lib/storage";
-import { Button, Card, PrimaryLink, Tag } from "./ui";
+import { Button, PrimaryLink, Tag } from "./ui";
 
 function status(s: FlowState) {
   if (s.done) return <Tag tone="good">Complete</Tag>;
@@ -40,9 +40,9 @@ export function HistoryList() {
     <ul className="space-y-3">
       {items.map((s) => (
         <li key={s.id}>
-          <Card className={`lift flex flex-wrap items-center justify-between gap-3 border-l-4 ${s.done ? "border-l-sage" : isPaused(s) ? "border-l-warn-line" : "border-l-line-strong"}`}>
+          <div className="ol-card ol-card-lift flex flex-wrap items-center justify-between gap-3 p-5">
             <div className="min-w-0 space-y-1">
-              <Link href={`/chat/${s.id}`} className="block truncate py-2 text-base font-medium text-ink hover:underline focus-visible:outline-2 focus-visible:outline-accent">
+              <Link href={`/chat/${s.id}`} className="block truncate py-2 text-base font-medium text-ink hover:underline focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]">
                 {s.title}
               </Link>
               <div className="flex items-center gap-2 text-xs text-ink-3">
@@ -51,16 +51,16 @@ export function HistoryList() {
               </div>
             </div>
             {confirm === s.id ? (
-              <span className="flex gap-3">
-                <Button onClick={() => void remove(s.id)}>Confirm delete</Button>
-                <Button onClick={() => setConfirm(null)}>Cancel</Button>
+              <span className="flex gap-2">
+                <Button className="ol-ghost" onClick={() => void remove(s.id)}>Confirm delete</Button>
+                <Button className="ol-ghost" onClick={() => setConfirm(null)}>Cancel</Button>
               </span>
             ) : (
-              <Button onClick={() => setConfirm(s.id)} aria-label={`Delete ${s.title}`}>
+              <Button className="ol-ghost" onClick={() => setConfirm(s.id)} aria-label={`Delete ${s.title}`}>
                 Delete
               </Button>
             )}
-          </Card>
+          </div>
         </li>
       ))}
     </ul>

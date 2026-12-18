@@ -21,10 +21,12 @@ A $10M valuation with a 2x participating preference can pay the founder less tha
 - **Term extraction with proof.** Each term (investment, valuation, option pool, liquidation preference, participation, anti-dilution, board seats, veto rights, dividends, expiry) comes with the quoted sentence and a confidence score.
 - **Checkpoint 1: the founder confirms the terms.** The chat stops and shows an editable card. Low-confidence terms are highlighted. Nothing is calculated from unconfirmed terms.
 - **Payout calculator.** Founder and investor payout at several sale prices, a chart, and a "Show formula" panel. The math is plain TypeScript with unit tests. The AI never does arithmetic.
+- **A clear opinion.** "Looks fair", "Negotiate first" or "Not as written", with each reason, what to ask for, and what the terms cost you in dollars against standard terms. Fixed rules in code, not AI. It never judges the investor as a person.
 - **Compare offers.** Compare with saved offers and find the sale price where two offers pay the founder the same.
 - **Negotiation guide.** Ranks terms by how much they change the founder's payout, then sorts them into must-have, nice-to-have and can-give-up.
 - **Checkpoint 2: the founder sets priorities** and accepts or edits the asks.
 - **Exports.** Negotiation brief, lawyer question list, and an `.ics` expiry reminder. Files only. Nothing is sent.
+- **No document needed.** Type what you know in your own words ("they offer $2M at $8M pre-money"). Code reads the details, names what is missing, asks for it, and accepts "I don't know" for optional terms. A valuation given as a share or as post-money is worked out in code, with the steps shown. The same Checkpoint 1 follows, and the payout chart appears in the chat. This path still works when the free AI is out of quota.
 - **Founder chat.** A fundraising advisor that answers questions about the offer, market norms (cited), SAFEs, cap tables and runway. It politely declines unrelated requests.
 - **Decision log.** Every edit and approval is recorded.
 - **Guest mode.** No account needed. Guest data stays in the browser. Sign-in (Google or email code) is optional and only adds cloud-saved offers, with delete-my-data and delete-my-account buttons.

@@ -44,7 +44,7 @@ async function compare(terms: Terms, payout: PayoutResult): Promise<Compare> {
     const prev = others.find((o) => JSON.stringify(o.terms) !== JSON.stringify(terms));
     if (!prev?.terms) return none;
     const c = compareOffers(terms, prev.terms, exitsOf(payout));
-    return { crossoverExit: c.crossoverExit, note: `Compared with ${prev.terms.investorName}. ${c.note}` };
+    return { crossoverExit: c.crossoverExit, note: `Compared with ${prev.terms.investorName === "Investor" ? "your earlier offer" : prev.terms.investorName}. ${c.note}` };
   } catch {
     return none;
   }

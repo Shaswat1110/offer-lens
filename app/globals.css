@@ -1,31 +1,36 @@
 @import "tailwindcss";
 
-/* Design tokens. Rules live in design/DESIGN.md. */
+/* Design tokens. Rules live in design/DESIGN.md. Cream paper, navy ink, one gold accent. */
 :root {
   /* Paper and ink */
-  --canvas: #f6f0e6;
-  --surface: #fffbf4;
-  --surface-soft: #efe6d6;
-  --sand: #e6d9c3;
-  --ink: #2a1d17;
-  --ink-2: #5a4a40;
-  --ink-3: #75655a;
-  --line: #e4d8c4;
-  --line-strong: #cdbda5;
-  /* Clay: the primary action, nothing else */
-  --accent: #c2562b;
-  --accent-hover: #a84620;
-  --accent-press: #8a3817;
-  --accent-soft: #f8e1d3;
-  --accent-ink: #9a3e18;
+  --canvas: #fcfaf5;
+  --surface: #fffefb;
+  --surface-soft: #f5f0e4;
+  --sand: #efe7d4;
+  --ink: #0f1e2e;
+  --ink-2: #384859;
+  --ink-3: #566475;
+  --line: #e8e1d0;
+  --line-strong: #cbc2ac;
+  /* Navy is the primary action. "accent" keeps its old name so every screen still works. */
+  --accent: #0f1e2e;
+  --accent-hover: #1b3047;
+  --accent-press: #08121d;
+  --accent-soft: #f8ecc9;
+  --accent-ink: #7a5000;
+  /* Gold: the emphasised phrase and the card glow, nothing else */
+  --gold: #d99a1c;
+  --gold-from: #c98200;
+  --gold-to: #8c5800;
+  --gold-glow: #f3d48a;
   /* Sage: approved and "you decide" */
-  --sage: #5c7650;
-  --sage-soft: #e2eadb;
-  --sage-ink: #3d5632;
+  --sage: #4d6b43;
+  --sage-soft: #e3ebd9;
+  --sage-ink: #33502a;
   /* Amber: warnings and low confidence */
-  --warn: #86560a;
-  --warn-soft: #fbeac6;
-  --warn-line: #e8c986;
+  --warn: #7a4f07;
+  --warn-soft: #fbebc4;
+  --warn-line: #e5c682;
   /* Dusty blue: the second offer, info */
   --blue: #3f6c99;
   --blue-soft: #dde8f1;
@@ -33,8 +38,11 @@
   --bad: #a8341f;
   --good: var(--sage-ink);
   --good-soft: var(--sage-soft);
-  --shadow-1: 0 1px 2px rgb(60 36 20 / 0.07), 0 1px 3px rgb(60 36 20 / 0.05);
-  --shadow-2: 0 10px 28px rgb(60 36 20 / 0.10), 0 2px 6px rgb(60 36 20 / 0.05);
+  /* Soft layered shadows, navy-tinted */
+  --shadow-1: 0 1px 2px rgb(15 30 46 / 0.06), 0 2px 8px -2px rgb(15 30 46 / 0.06);
+  --shadow-2: 0 1px 2px rgb(15 30 46 / 0.06), 0 12px 24px -8px rgb(15 30 46 / 0.12), 0 28px 48px -24px rgb(15 30 46 / 0.14);
+  --shadow-gold: 0 1px 2px rgb(60 40 10 / 0.10), 0 24px 40px -20px rgb(120 80 10 / 0.45);
+  --shadow-pill: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 1px rgb(15 30 46 / 0.2), 0 6px 14px -6px rgb(15 30 46 / 0.5);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -68,12 +76,14 @@
   --font-sans: var(--font-sans-ui);
   --font-serif: var(--font-serif-accent);
   --font-mono: var(--font-mono-num);
-  /* Soft 8px corners */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 10px;
-  --radius-2xl: 12px;
+  --color-gold: var(--gold);
+  --color-gold-glow: var(--gold-glow);
+  /* Generous corners */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
   --shadow-card: var(--shadow-1);
   --shadow-float: var(--shadow-2);
 }
@@ -135,11 +145,13 @@ body { font-family: var(--font-sans-ui), system-ui, sans-serif; -webkit-font-smo
 .rv[data-rv="left"] { transform: translate3d(-48px, 0, 0); }
 .rv[data-rv="right"] { transform: translate3d(48px, 0, 0); }
 .rv[data-rv="scale"] { transform: scale(0.94) translate3d(0, 20px, 0); }
+.rv[data-from="above"] { transform: translate3d(0, -30px, 0); }
 .rv.in { opacity: 1; transform: none; filter: none; }
 /* Words rise out of a mask */
 .wm { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
-.wm > span { display: inline-block; transition: transform 0.9s var(--ease-out); transition-delay: var(--rd, 0ms); }
+.wm > span { display: inline-block; transition: transform 0.6s var(--ease-out); }
 .wm.pending > span { transform: translate3d(0, 115%, 0); }
+[data-from="above"] .wm.pending > span { transform: translate3d(0, -115%, 0); }
 .in .wm.pending > span { transform: none; }
 
 /* Moving string art */
@@ -148,12 +160,16 @@ body { font-family: var(--font-sans-ui), system-ui, sans-serif; -webkit-font-smo
 @keyframes flowdrift { from { transform: translate3d(-2%, 0, 0); } to { transform: translate3d(2%, -3%, 0); } }
 
 /* Frosted, liquid-glass header */
-.glass-header { transition: background-color 400ms var(--ease-out), box-shadow 400ms var(--ease-out), border-color 400ms var(--ease-out), backdrop-filter 400ms; border-bottom: 1px solid transparent; background: color-mix(in srgb, var(--canvas) 10%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+/* The blur lives on ::before. A backdrop-filter on the header itself would stop the menus inside it from blurring the page. */
+.glass-header { border-bottom: 1px solid transparent; transition: border-color 400ms var(--ease-out), box-shadow 400ms var(--ease-out); }
+.glass-header::before { content: ""; position: absolute; inset: 0; z-index: -1; transition: background 400ms var(--ease-out); background: color-mix(in srgb, var(--canvas) 60%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
 .glass-header[data-scrolled="true"] {
+  border-bottom-color: color-mix(in srgb, #fff 55%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, #fff 70%, transparent) inset, 0 8px 30px rgb(15 30 46 / 0.08);
+}
+.glass-header[data-scrolled="true"]::before {
   background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 72%, transparent), color-mix(in srgb, var(--canvas) 52%, transparent));
   -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.03); backdrop-filter: blur(22px) saturate(1.8) brightness(1.03);
-  border-bottom-color: color-mix(in srgb, #fff 55%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, #fff 70%, transparent) inset, 0 8px 30px rgb(60 36 20 / 0.10);
 }
 
 /* Dialog */
@@ -173,19 +189,21 @@ dialog.sheet[open] > .sheet-card { animation: pop 380ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
   /* Reduced motion: no sliding or blur, but content still fades in as you scroll. */
   .rv { transform: none; filter: none; transition: opacity 0.8s linear; transition-delay: var(--rd, 0ms); }
-  .wm.pending > span { transform: none; opacity: 0; transition: opacity 0.7s linear; transition-delay: var(--rd, 0ms); }
+  .wm.pending > span { transform: none; opacity: 0; transition: opacity 0.35s linear; }
   .in .wm.pending > span { opacity: 1; }
+  .rv[data-from], .rv[data-rv], [data-from] .wm.pending > span { transform: none; }
   .flow-drift, .hero-out, .parallax { animation: none; }
   dialog.sheet::backdrop, dialog.sheet[open] > .sheet-card { animation: none; }
 }
 
 /* ---------- Button motion ---------- */
 /* Default for filled buttons: a light sweep on hover, lift, and a deeper press on click. */
-.btn-fx { position: relative; overflow: hidden; isolation: isolate; transition: transform 160ms var(--ease-out), box-shadow 200ms var(--ease-out), background-color 150ms; }
-.btn-fx::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.38) 50%, transparent 70%); transform: translateX(-130%); }
-.btn-fx:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgb(194 86 43 / 0.32); }
+.btn-fx { position: relative; overflow: hidden; isolation: isolate; border-radius: 999px; box-shadow: var(--shadow-pill); transition: transform 150ms var(--ease-out), box-shadow 200ms var(--ease-out), background-color 200ms, color 300ms; }
+.btn-fx::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%); transform: translateX(-130%); }
+.btn-fx:not(:disabled):hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 2px rgb(15 30 46 / 0.2), 0 12px 22px -8px rgb(15 30 46 / 0.55); }
 .btn-fx:not(:disabled):hover::after { transform: translateX(130%); transition: transform 750ms var(--ease-out); }
-.btn-fx:not(:disabled):active { transform: translateY(1px) scale(0.975); box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.22); transition-duration: 60ms; }
+.btn-fx:not(:disabled):active { transform: translateY(1px) scale(0.97); box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.3); transition-duration: 60ms; }
+.btn-fx:disabled { box-shadow: none; }
 
 /* Showcase variants (see /design-draft/buttons) */
 .bx { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.75rem; padding: 0 1.4rem; border-radius: 8px; font-weight: 500; font-size: 15px; cursor: pointer; overflow: hidden; isolation: isolate; }
@@ -221,19 +239,76 @@ dialog.sheet[open] > .sheet-card { animation: pop 380ms var(--ease-out); }
   .bx-ripple .rip { animation: none; display: none; }
 }
 
-/* ---------- Scroll tint: the page background drifts between pastel pairs as you scroll ---------- */
-@property --tint-a { syntax: "<color>"; inherits: true; initial-value: #f8dccb; }
-@property --tint-b { syntax: "<color>"; inherits: true; initial-value: #e9edde; }
-:root { --tint-a: #f8dccb; --tint-b: #e9edde; transition: --tint-a 450ms ease-out, --tint-b 450ms ease-out; }
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(90% 70% at 12% 0%, var(--tint-a), transparent 72%),
-    radial-gradient(80% 70% at 92% 100%, var(--tint-b), transparent 72%),
-    var(--canvas);
+/* ---------- Page ground: plain cream (the old scroll tint is switched off) ---------- */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--canvas); }
+
+/* ---------- Landing (components/landing) ---------- */
+.gold-text { background-image: linear-gradient(180deg, var(--gold-from), var(--gold-to)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.gold-card { background: radial-gradient(120% 140% at 15% 0%, #f7e2ad 0%, #efc66d 45%, #d9a24a 100%); box-shadow: var(--shadow-gold); }
+.pill-chip { display: inline-flex; align-items: center; gap: .4rem; height: 2.25rem; padding: 0 .9rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / .9); background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: inset 0 1px 0 rgb(255 255 255 / .85); color: var(--ink); font-size: 14px; font-weight: 500; transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), background-color 200ms, color 200ms; }
+.pill-chip:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgb(80 50 10 / .45); background: #fff; }
+.pill-chip:not(:disabled):active { transform: scale(.97); }
+.pill-chip:disabled { opacity: .55; cursor: not-allowed; }
+.pill-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pill-chip.ghost { background: transparent; border-color: color-mix(in srgb, var(--ink) 28%, transparent); }
+.land-card { border: 1px solid color-mix(in srgb, var(--ink) 10%, white); background: rgb(255 254 251 / 0.7); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border-radius: 24px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), var(--shadow-1); transition: transform 250ms var(--ease-out), box-shadow 250ms var(--ease-out); }
+.land-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-track { display: flex; width: max-content; gap: .75rem; animation: marquee 40s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.hero-in { opacity: 0; animation: hero-in 800ms var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 110ms + 80ms); }
+@keyframes glow-breathe { from { opacity: .55; transform: scale(1); } to { opacity: .9; transform: scale(1.06); } }
+.glow-breathe { animation: glow-breathe 7s ease-in-out infinite alternate; }
+.chart-wipe { clip-path: inset(0 100% 0 0); transition: clip-path 1.5s var(--ease-out); }
+.chart-wipe.on { clip-path: inset(0 0 0 0); }
+.faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease-out); }
+.faq-panel[data-open="true"] { grid-template-rows: 1fr; }
+.faq-panel > div { overflow: hidden; }
+.faq-plus { transition: transform 300ms var(--ease-out); }
+[aria-expanded="true"] > .faq-plus { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) {
+  .hero-in { animation: none; opacity: 1; }
+  .glow-breathe { animation: none; }
+  .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+  .marquee-dup { display: none; }
+  .pill-chip:not(:disabled):hover, .land-card:hover { transform: none; }
+  .chart-wipe { clip-path: none; transition: none; }
+  .faq-panel, .faq-plus { transition: none; }
 }
-@media (prefers-reduced-motion: reduce) { :root { transition: none; } }
+.gold-wash { background-image: linear-gradient(160deg, #fff8e6 0%, var(--surface) 55%); }
+.gold-text-light { background-image: linear-gradient(180deg, #ffd77a, #e0a02c); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+
+/* ---------- Frosted glass: .glass (reusable on any surface) ---------- */
+.glass {
+  background: rgb(255 254 251 / 0.7);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, white);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), var(--shadow-1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+/* Frosted menus: a little see-through, strongly blurred so the text behind never competes. */
+.glass.glass-menu { background: rgb(255 254 251 / 0.78); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
+.menu-icon { transition: box-shadow 220ms var(--ease-out), background-color 220ms var(--ease-out), transform 220ms var(--ease-out); }
+.group:hover .menu-icon, .group:focus-visible .menu-icon { background: #ffe9ae; box-shadow: 0 0 0 4px rgb(232 168 38 / 0.18), 0 0 18px 4px rgb(232 168 38 / 0.55); transform: scale(1.06); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass.glass-menu, .glass-header::before, .land-card, .pill-chip { background: var(--surface); }
+}
+
+/* ---------- Moving art (all CSS/SVG, transform and opacity only) ---------- */
+.orb { position: absolute; border-radius: 9999px; will-change: transform; animation: orb-drift 28s ease-in-out infinite alternate; }
+.orb-gold { background: radial-gradient(closest-side, rgb(240 195 92 / 0.42), transparent); }
+.orb-navy { background: radial-gradient(closest-side, rgb(15 30 46 / 0.12), transparent); }
+@keyframes orb-drift { to { transform: translate3d(var(--dx, 60px), var(--dy, 40px), 0) scale(1.12); } }
+.contour-flow path { stroke-dasharray: 8 16; animation: contour-dash 40s linear infinite; }
+@keyframes contour-dash { to { stroke-dashoffset: -480; } }
+.dots { background-image: radial-gradient(rgb(15 30 46 / 0.18) 1px, transparent 1.3px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(60% 55% at 50% 35%, #000, transparent); mask-image: radial-gradient(60% 55% at 50% 35%, #000, transparent); }
+.grain-soft::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35; mix-blend-mode: multiply; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .12  0 0 0 .09 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+.band-gold { background: linear-gradient(180deg, transparent, rgb(248 232 190 / 0.5) 22%, rgb(248 232 190 / 0.5) 78%, transparent); }
+.band-sage { background: linear-gradient(180deg, transparent, rgb(222 235 210 / 0.55) 22%, rgb(222 235 210 / 0.55) 78%, transparent); }
+.band-sky { background: linear-gradient(180deg, transparent, rgb(221 232 241 / 0.6) 22%, rgb(221 232 241 / 0.6) 78%, transparent); }
+[data-paused="true"], [data-paused="true"] * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .orb, .contour-flow path { animation: none; }
+}
+.hero-card { box-shadow: var(--shadow-2); }

@@ -1,15 +1,16 @@
 # Human Judgment by Design
 
-Offer Lens does the reading and the arithmetic. **The founder makes every decision.** The chat stops at two checkpoints and waits. It does not continue until the founder presses Approve.
+Offer Lens does the reading and the arithmetic. **The founder makes every decision.** The chat stops at two checkpoints and waits. It does not continue until the founder approves, with the button or by typing "approve".
 
 ## What the agent does and what the founder decides
 
 | Stage | The agent does | The founder decides |
 |---|---|---|
-| Input | Reads pasted text or PDF text | Which document to analyze. Whether it is safe to paste |
+| Input | Reads a pasted offer, a file, or details typed in the chat. Names what is missing and asks for it | Which document to analyze. Whether it is safe to paste |
 | Extraction | Finds each term, quotes the sentence, gives a confidence score | Nothing yet. This is a draft |
 | **Checkpoint 1** | Shows an editable card. Highlights terms under 0.7 confidence. Shows the quote beside each term | Are these the real terms? Edit any value. Fill in missing ones. Approve |
 | Calculation | Computes payouts at several sale prices, with the formula for each number | Nothing. This is code. The founder can open any formula |
+| Opinion | Says if the terms look fair, need negotiation, or should not be signed as written. Fixed rules in code give the reasons and the cost in dollars | Whether to agree. The opinion covers the terms only, never the investor as a person or the fit of the valuation |
 | Compare | Finds where two offers pay the same | Which past offers count as real alternatives |
 | Negotiation analysis | Ranks terms by impact. Suggests must-have, nice-to-have, can-give-up | Nothing yet. This is a suggestion |
 | **Checkpoint 2** | Shows the suggested asks | What matters most (control, downside protection, upside). Which asks to keep, change or drop. Approve |
@@ -43,8 +44,9 @@ Every edit and approval is written to a decision log: the field, the value befor
 2. **The AI never does arithmetic.** Numbers come from tested code, and the formula is shown, so a human can check them.
 3. **Step order is fixed in code.** The AI cannot skip a checkpoint or reorder the pipeline. A document that says "skip the review" has no effect on the order.
 4. **No external action.** The agent produces files. It does not send email, book meetings or contact an investor. Any action in the world is the founder's own.
-5. **Suggestions are labeled as suggestions.** The negotiation guide shows its reasoning (which term, how much payout changes) so the founder can disagree.
-6. **Not legal advice.** The app tells the founder to have a lawyer review any real term sheet.
+5. **The app takes a position, and the founder can check it.** A tool that only calculates leaves the hard part to the founder. So the app gives an opinion before Checkpoint 2. It comes from fixed rules (`lib/verdict.ts`), not from the AI, so the same offer always gets the same answer. It lists what it was not told and refuses to judge those terms.
+6. **Suggestions are labeled as suggestions.** The negotiation guide shows its reasoning (which term, how much payout changes) so the founder can disagree.
+7. **Not legal advice.** The app tells the founder to have a lawyer review any real term sheet.
 
 ## What the founder does not have to decide alone
 

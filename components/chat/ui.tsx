@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { AppFooter } from "./AppHeader";
-import { FlowLines } from "./FlowLines";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
@@ -12,24 +11,26 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean;
   /** Shown under the button and wired to aria-describedby when the button is disabled. */
   disabledReason?: string;
+  /** Hide the reason text visually (it stays in aria-describedby and the tooltip). */
+  reasonHidden?: boolean;
 };
 
-export function Button({ variant = "quiet", loading, disabledReason, disabled, className = "", children, ...rest }: ButtonProps) {
+export function Button({ variant = "quiet", loading, disabledReason, reasonHidden, disabled, className = "", children, ...rest }: ButtonProps) {
   const off = disabled || loading;
   const base = `inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,transform,box-shadow] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed ${focus}`;
   const look =
     variant === "primary"
-      ? "btn-fx h-11 rounded-lg bg-accent px-6 text-[15px] text-white shadow-card hover:bg-accent-hover active:bg-accent-press disabled:bg-line disabled:text-ink-3 disabled:shadow-none disabled:active:scale-100"
-      : "rounded-md px-1 py-0.5 max-md:min-h-11 max-md:px-2 text-sm text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-current disabled:text-ink-3 disabled:no-underline disabled:active:scale-100";
+      ? "btn-fx h-11 rounded-full bg-accent px-6 text-[15px] text-white hover:bg-accent-hover active:bg-accent-press disabled:bg-line disabled:text-ink-3 disabled:shadow-none disabled:active:scale-100"
+      : "rounded-full px-2 py-0.5 max-md:min-h-11 max-md:px-2 text-sm text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-current disabled:text-ink-3 disabled:no-underline disabled:active:scale-100";
   const reasonId = disabledReason && off ? `${rest.id ?? "btn"}-reason` : undefined;
   return (
-    <span className="inline-flex flex-col items-start gap-1">
+    <span className="inline-flex flex-col items-start gap-1" title={reasonId ? disabledReason : undefined}>
       <button {...rest} disabled={off} aria-busy={loading || undefined} aria-describedby={reasonId} className={`${base} ${look} ${className}`}>
         {loading && <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />}
         {children}
       </button>
       {reasonId && !loading && (
-        <span id={reasonId} className="text-xs text-ink-3">
+        <span id={reasonId} className={reasonHidden ? "sr-only" : "text-xs text-ink-3"}>
           {disabledReason}
         </span>
       )}
@@ -40,7 +41,7 @@ export function Button({ variant = "quiet", loading, disabledReason, disabled, c
 /** A link that looks like the primary button (for navigation that is the screen's main action). */
 export function PrimaryLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className={`btn-fx inline-flex h-11 items-center rounded-lg bg-accent px-6 text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] active:bg-accent-press ${focus}`}>
+    <Link href={href} className={`btn-fx inline-flex h-11 items-center rounded-full bg-accent px-6 text-[15px] font-medium text-white transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] active:bg-accent-press ${focus}`}>
       {children}
     </Link>
   );
@@ -56,7 +57,7 @@ export function QuietLink({ href, children }: { href: string; children: ReactNod
 
 export function Card({ children, className = "", label }: { children: ReactNode; className?: string; label?: string }) {
   return (
-    <section aria-label={label} className={`ol-enter rounded-xl border border-line bg-surface p-4 shadow-card sm:p-5 ${className}`}>
+    <section aria-label={label} className={`ol-enter rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5 ${className}`}>
       {children}
     </section>
   );
@@ -105,10 +106,8 @@ export function PageShell({ children, className = "", footer = true }: { childre
   return (
     <div className={`relative isolate flex min-h-dvh flex-1 flex-col text-ink ${className}`}>
       {footer && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] overflow-hidden">
-          <div className="art-contours absolute inset-0 opacity-70" />
-          <div className="flow-drift absolute inset-x-[-4%] inset-y-0 text-accent/30"><FlowLines count={9} height={620} /></div>
-          <div className="absolute inset-x-0 bottom-0 h-56" style={{ background: "linear-gradient(180deg, transparent, var(--canvas))" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] overflow-hidden">
+          <div className="glow-breathe absolute left-1/2 top-[-220px] h-[520px] w-[900px] max-w-[160%] -translate-x-1/2 rounded-full opacity-60" style={{ background: "radial-gradient(closest-side, var(--gold-glow), transparent)" }} />
         </div>
       )}
       {children}

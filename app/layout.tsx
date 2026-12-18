@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk, Instrument_Serif, Geist_Mono } from "next/font/google";
+import { Inter, Newsreader, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { SignInDialogProvider } from "@/components/auth/SignInDialog";
@@ -7,13 +7,13 @@ import { ScrollTint } from "@/components/chat/ScrollTint";
 import { StorageBridge } from "@/components/auth/StorageBridge";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 
-const sans = Schibsted_Grotesk({ variable: "--font-sans-ui", subsets: ["latin"] });
-const serif = Instrument_Serif({ variable: "--font-serif-accent", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
+const sans = Inter({ variable: "--font-sans-ui", subsets: ["latin"] });
+const serif = Newsreader({ variable: "--font-serif-accent", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
 const mono = Geist_Mono({ variable: "--font-mono-num", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Offer Lens",
-  description: "Check an investor term sheet before you sign it.",
+  description: "Read an investor term sheet, approve every term, and see what you would really take home. Free for founders.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

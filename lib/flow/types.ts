@@ -35,7 +35,18 @@ export type Ask = {
 /** A file the founder attached to a question. Only the text is kept (clipped), never the file. */
 export type FileAttachment = { name: string; kind: string; size: number; text: string; truncated?: boolean; pages?: number };
 
-export type MessageCard = "terms" | "priorities" | "exports";
+/** What the founder has told us so far in conversation, before Checkpoint 1. */
+export type GatherState = {
+  fields: Partial<Record<FieldKey, { value: unknown; quote: string | null; confidence: number; note?: string }>>;
+  /** Details the founder does not know. */
+  skipped: FieldKey[];
+  /** Post-money or ownership share, kept until the investment is known. */
+  hints: { postMoney?: number; ownership?: number; quote?: string };
+  /** The detail asked for last, so a short answer like "2x" is understood. */
+  asked?: FieldKey;
+};
+
+export type MessageCard = "terms" | "priorities" | "exports" | "payout" | "verdict";
 export type Message = {
   id: string;
   role: "user" | "assistant";
@@ -46,12 +57,16 @@ export type Message = {
   card?: MessageCard;
   /** Free Q&A with the assistant (not a flow step). Saved with the offer. */
   chat?: boolean;
+  /** Reply written by code in the conversation (it is typed out, unlike an AI answer that already streamed). */
+  byCode?: boolean;
+  /** Quick answers shown as buttons under the newest message. */
+  replies?: string[];
   /** File attached to this question. It adds context only; it never changes the flow. */
   attachment?: FileAttachment;
   at: string;
 };
 
-export type InputKind = "paste" | "sample" | "pdf";
+export type InputKind = "paste" | "sample" | "pdf" | "chat";
 
 export type FlowState = {
   version: 1;
@@ -65,6 +80,7 @@ export type FlowState = {
   rawText: string;
   inputKind: InputKind;
   extraction?: ExtractionResult;
+  gather?: GatherState;
   draft: Partial<Record<FieldKey, unknown>>;
   terms?: Terms;
   payout?: PayoutResult;

@@ -1,3 +1,4 @@
+import { assessOffer, INVESTOR_CHECKS, knownTerms } from "@/lib/verdict";
 import { decisionLog } from "./machine";
 import { FIELD_LABEL, FIELD_META, formatField, formatMoney } from "./fields";
 import type { FlowState } from "./types";
@@ -10,6 +11,15 @@ function show(v: unknown): string {
 /** Markdown brief. Includes the decision log. The exports session can extend or replace this. */
 export function buildBrief(s: FlowState): string {
   const L: string[] = [`# Offer brief: ${s.title}`, "", "_Decision support, not legal advice._", ""];
+  if (s.terms) {
+    const v = assessOffer(s.terms, knownTerms(s.draft));
+    L.push("## Opinion on this offer", "", `**${v.headline}** ${v.summary}`, "");
+    for (const c of v.concerns) L.push(`- ${c.text} ${c.ask}`);
+    for (const g of v.good) L.push(`- Fine: ${g}`);
+    L.push("", v.next, "");
+    if (v.unknown.length) L.push(`Not stated, so not judged: ${v.unknown.join(", ")}.`, "");
+    L.push("Check the investor yourself:", ...INVESTOR_CHECKS.map((c) => `- ${c}`), "", "_A suggestion from fixed rules. You decide._", "");
+  }
   L.push("## Approved terms", "");
   for (const m of FIELD_META) {
     const v = s.terms ? (s.terms as Record<string, unknown>)[m.key] : s.draft[m.key];

@@ -21,6 +21,22 @@ function StreamText({ text, stream }: { text: string; stream: boolean }) {
   return <RichText text={words.slice(0, n).join("")} />;
 }
 
+/** Three dots while an answer is on its way. */
+export function TypingBubble({ label }: { label: string }) {
+  return (
+    <div className="ol-enter flex justify-start">
+      <div role="status" className="ol-bubble-ai inline-flex items-center gap-2 text-sm text-ink-3">
+        <span aria-hidden className="inline-flex gap-1">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="ol-dot size-1.5 rounded-full bg-[var(--ol-gold,#C9A24A)]" />
+          ))}
+        </span>
+        {label}
+      </div>
+    </div>
+  );
+}
+
 type Props = { message: Message; stream: boolean; startOpen: boolean; children?: ReactNode };
 
 export function MessageBubble({ message, stream, startOpen, children }: Props) {
@@ -32,7 +48,7 @@ export function MessageBubble({ message, stream, startOpen, children }: Props) {
 
   return (
     <div className={`ol-enter flex ${mine ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[92%] space-y-2 ${mine ? "rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-sm text-white" : "w-full text-sm text-ink-2"}`}>
+      <div className={`min-w-0 space-y-2 text-sm ${mine ? "ol-bubble-me max-w-[88%]" : "ol-bubble-ai w-full max-w-[96%] text-ink-2"}`}>
         {message.attachment && <FileChip file={message.attachment} tone="dark" />}
         <div>
           <StreamText text={message.text} stream={stream} />
@@ -57,21 +73,21 @@ export function MessageBubble({ message, stream, startOpen, children }: Props) {
           </div>
         )}
         {more && message.more && (
-          <div id={`${uid}-more`} className="ol-enter rounded-lg border border-line bg-soft/70 p-3 text-ink-2">
+          <div id={`${uid}-more`} className="ol-enter rounded-2xl border border-line bg-soft/70 p-3.5 text-ink-2">
             <RichText text={message.more} />
           </div>
         )}
         {sources && message.sources && (
-          <ul id={`${uid}-src`} className="ol-enter space-y-1 rounded-md bg-soft p-3 text-xs text-ink-2">
+          <ul id={`${uid}-src`} className="ol-enter space-y-1.5 rounded-2xl bg-soft p-3.5 text-xs text-ink-2">
             {message.sources.map((s) => (
-              <li key={s.label}>
-                <span className="font-medium">{s.label}:</span> <q>{s.quote}</q>
+              <li key={s.label} className="ol-quote">
+                <span className="font-medium not-italic">{s.label}:</span> <q>{s.quote}</q>
               </li>
             ))}
           </ul>
         )}
         {formula && message.formula && (
-          <code id={`${uid}-f`} className="ol-enter block rounded-md bg-soft p-3 font-mono text-xs text-ink-2">
+          <code id={`${uid}-f`} className="ol-enter block rounded-2xl bg-soft p-3.5 font-mono text-xs text-ink-2">
             {message.formula}
           </code>
         )}

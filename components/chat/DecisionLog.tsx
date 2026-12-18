@@ -14,9 +14,9 @@ export function DecisionLog({ state }: { state: FlowState }) {
   const log = decisionLog(state);
   if (!log.length) return <p className="text-sm text-ink-3">Nothing yet. Every edit and approval you make will be recorded here.</p>;
   return (
-    <ol className="space-y-3">
+    <ol className="space-y-2.5">
       {log.map((e, i) => (
-        <li key={i} className="ol-enter border-l-2 border-line pl-3 text-sm">
+        <li key={i} className="ol-enter ol-card !rounded-2xl px-4 py-3 text-sm">
           <p className="font-medium text-ink">{FIELD_LABEL[e.field] ?? e.field}</p>
           <p className="text-ink-2">
             {show(e.field, e.from)} to {show(e.field, e.to)}

@@ -6,7 +6,9 @@ import type { FieldKey, FlowState } from "@/lib/flow/types";
 import type { FlowAction } from "./useFlow";
 import { CheckpointCard } from "@/components/ui/checkpoint-card";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Button, Tag, inputClass } from "./ui";
+import { Button, Tag, inputClass as baseInput } from "./ui";
+
+const inputClass = `${baseInput} ol-field`;
 
 const LOW = 0.7;
 
@@ -34,22 +36,41 @@ function FieldEditor({ meta, value, disabled, onCommit, onCancel }: { meta: Fiel
       </div>
     );
   if (meta.kind === "board") {
-    const parts = shown.split("/").map((x) => x.trim());
-    const set = (i: number, v: string) => {
-      const next = [parts[0] ?? "", parts[1] ?? "", parts[2] ?? ""];
-      next[i] = v.replace(/\D/g, "").slice(0, 2);
-      setText(next.join(" / "));
-      if (next.every((x) => x !== "")) commit(next.join(" / "));
-    };
     const cur = text.split("/").map((x) => x.trim());
     const names = ["Founders", "Investors", "Independent"];
+    const set = (i: number, v: string) => {
+      const next = [cur[0] ?? "", cur[1] ?? "", cur[2] ?? ""];
+      next[i] = v.replace(/\D/g, "").slice(0, 2);
+      setText(next.join(" / "));
+    };
+    // Saved when you leave the three boxes or press Enter, so you can fill them in any order. A box left empty counts as 0.
+    const save = () => {
+      if (cur.some((x) => x)) commit([0, 1, 2].map((i) => cur[i] || "0").join(" / "));
+      else if (shown) commit("");
+    };
     return (
       <div>
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label={meta.label}>
+        <div
+          className="grid grid-cols-3 gap-2"
+          role="group"
+          aria-label={meta.label}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) save();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              save();
+            } else if (e.key === "Escape" && onCancel) {
+              e.stopPropagation();
+              onCancel();
+            }
+          }}
+        >
           {names.map((n, i) => (
             <label key={n} className="block text-[11px] font-medium text-ink-3">
               {n}
-              <input id={i === 0 ? id : undefined} inputMode="numeric" disabled={disabled} value={cur[i] ?? ""} onChange={(e) => set(i, e.target.value)} placeholder="0" className={`${inputClass} mt-0.5 text-center`} />
+              <input id={i === 0 ? id : undefined} inputMode="numeric" autoComplete="off" disabled={disabled} value={cur[i] ?? ""} onChange={(e) => set(i, e.target.value)} placeholder="0" className={`${inputClass} mt-0.5 text-center`} />
             </label>
           ))}
         </div>
@@ -130,11 +151,11 @@ function FieldInput(props: { meta: FieldMeta; value: unknown; disabled: boolean;
           setEditing(true);
           setTimeout(() => document.getElementById(id)?.focus(), 0);
         }}
-        className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-transparent bg-soft/70 px-2.5 py-1.5 text-left transition-[background-color,border-color] hover:border-line-strong hover:bg-soft disabled:cursor-default disabled:hover:border-transparent focus-visible:outline-2 focus-visible:outline-accent"
+        className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl border border-transparent bg-soft/70 px-3 py-1.5 text-left transition-[background-color,border-color] duration-150 hover:border-line-strong hover:bg-soft disabled:cursor-default disabled:hover:border-transparent focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]"
       >
         <span className="truncate text-sm font-semibold text-ink">{shown || "not set"}</span>
         {!props.disabled && (
-          <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-3 transition-colors group-hover:text-accent-ink"><path d="M11 2.5 13.5 5 5.5 13l-3 .5.5-3z" /></svg>
+          <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-3 transition-colors group-hover:text-ink"><path d="M11 2.5 13.5 5 5.5 13l-3 .5.5-3z" /></svg>
         )}
       </button>
     );
@@ -176,6 +197,7 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
             </Button>
             {!check.ok && firstBad && (
               <Button
+                className="ol-ghost"
                 onClick={() => {
                   const el = document.getElementById(`f-${firstBad.key}`);
                   el?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -194,25 +216,25 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
         <div className="mb-2"><Tag tone="info">Saved result, not a live AI call</Tag></div>
       )}
       <ul className="divide-y divide-line">
-        {FIELD_META.map((meta) => {
+        {FIELD_META.filter((m) => m.key !== "capMultiple" || state.draft.participation === "capped" || (state.draft.capMultiple ?? null) !== null).map((meta) => {
           const f = ex.fields[meta.key as FieldKey];
           const value = state.draft[meta.key as FieldKey] ?? null;
           const unsure = f.value === null || f.confidence < LOW;
           const edited = JSON.stringify(value) !== JSON.stringify(f.value);
           return (
-            <li key={meta.key} className={`grid grid-cols-[minmax(0,1fr)] gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "-mx-2 rounded-md bg-warn-soft px-2" : ""}`}>
+            <li key={meta.key} className={`grid grid-cols-[minmax(0,1fr)] gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "ol-row-low -mx-3 px-3" : ""}`}>
               <div className="space-y-1">
                 <label htmlFor={`f-${meta.key}`} className="text-xs font-medium text-ink-2">
                   {meta.label}
                 </label>
                 <FieldInput key={formatField(meta.kind, value)} meta={meta} value={value} disabled={!waiting} onCommit={(v) => dispatch({ type: "EDIT_FIELD", key: meta.key, to: v })} />
                 <div className="flex flex-wrap items-center gap-2">
-                  {unsure && <Tag tone="warn">{f.value === null ? "Not found" : `Check this (${Math.round(f.confidence * 100)}% sure)`}</Tag>}
+                  {unsure && <Tag tone="warn">{f.value === null ? (state.inputKind === "chat" ? "Not given" : "Not found") : `Check this (${Math.round(f.confidence * 100)}% sure)`}</Tag>}
                   {edited && <Tag tone="info">Edited (was {formatField(meta.kind, f.value) || "not found"})</Tag>}
                 </div>
                 {unsure && f.note && <p className="text-xs text-warn">{f.note}</p>}
               </div>
-              <blockquote className="border-l-2 border-line-strong pl-3 text-[13px] italic leading-5 text-ink-3">{f.quote ? <>&ldquo;{f.quote}&rdquo;</> : <span>No sentence found in the document.</span>}</blockquote>
+              <blockquote className="ol-quote text-[13px] leading-5 !text-ink-3">{f.quote ? <>&ldquo;{f.quote}&rdquo;</> : <span>{state.inputKind === "chat" ? "You did not mention this." : "No sentence found in the document."}</span>}</blockquote>
             </li>
           );
         })}

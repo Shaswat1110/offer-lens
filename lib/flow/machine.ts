@@ -1,6 +1,8 @@
 import { Terms } from "@/lib/types";
 import type { Compare, ExtractionResult, Lever, PayoutResult } from "@/lib/types";
 import { FIELD_LABEL } from "./fields";
+import { describeValue, EMPTY_GATHER, fieldLabel, hasRequired, isReady, mergeDetails, missing, nextReply, skipAsked, toExtraction, type Parsed } from "@/lib/chat/gather";
+import { assessOffer, knownTerms } from "@/lib/verdict";
 import { msg } from "./messages";
 import {
   DEFAULT_PRIORITIES,
@@ -20,16 +22,20 @@ export type FlowEvent =
   | { type: "EXTRACTED"; result: ExtractionResult; at: string }
   | { type: "EXTRACT_FAILED"; message: string; at: string }
   | { type: "EDIT_FIELD"; key: FieldKey; to: unknown; at: string }
-  | { type: "APPROVE_TERMS"; at: string }
+  /** The founder gave details in conversation. `details` holds only what they said. The reducer decides what is still missing. */
+  | { type: "GATHER"; text: string; details: Parsed; intent: "details" | "skip" | "finish" | "start" | "resume"; answer?: string; at: string }
+  /** The founder corrected a term at Checkpoint 1 by typing it. */
+  | { type: "CHAT_EDIT"; text: string; details: Parsed; at: string }
+  | { type: "APPROVE_TERMS"; said?: string; at: string }
   | { type: "PAYOUT_DONE"; payout: PayoutResult; at: string }
   | { type: "COMPARE_DONE"; compare: Compare; at: string }
   | { type: "NEGOTIATION_DONE"; levers: Lever[]; at: string }
   | { type: "SET_PRIORITIES"; order: PriorityKey[]; at: string }
   | { type: "EDIT_ASK"; id: string; text: string; at: string }
   | { type: "SET_ASK_STATUS"; id: string; status: AskStatus; at: string }
-  | { type: "APPROVE_PRIORITIES"; at: string }
+  | { type: "APPROVE_PRIORITIES"; said?: string; at: string }
   | { type: "EXPORTS_DONE"; at: string }
-  | { type: "CHAT_TURN"; question: string; answer: string; attachment?: FileAttachment; at: string };
+  | { type: "CHAT_TURN"; question: string; answer: string; byCode?: boolean; attachment?: FileAttachment; at: string };
 
 export function createState(id: string, at: string): FlowState {
   return {
@@ -121,6 +127,8 @@ function step(s: FlowState, e: FlowEvent): FlowState {
         ],
       };
     }
+    case "GATHER":
+      return gather(s, e);
     case "EXTRACT_FAILED":
       if (s.step !== "extracting") return s;
       return { ...s, step: "input", error: e.message, messages: say(s, { role: "assistant", ...msg.extractFailed(e.message), at: e.at }) };
@@ -128,14 +136,28 @@ function step(s: FlowState, e: FlowEvent): FlowState {
       if (s.step !== "extracting") return s;
       const draft: FlowState["draft"] = {};
       for (const [k, f] of Object.entries(e.result.fields)) draft[k as FieldKey] = f.value;
-      const low = Object.values(e.result.fields).filter((f) => f.value === null || f.confidence < 0.7).length;
+      // A cap only matters when participation is capped, so a missing cap is not counted otherwise.
+      const low = Object.entries(e.result.fields).filter(([k, f]) => (f.value === null || f.confidence < 0.7) && !(k === "capMultiple" && f.value === null && draft.participation !== "capped")).length;
       return {
         ...s,
         step: "checkpoint1",
         extraction: e.result,
         draft,
-        messages: say(s, { role: "assistant", ...msg.checkpoint1(low, e.result.source), card: "terms", at: e.at }),
+        messages: say(s, { role: "assistant", ...msg.checkpoint1(low, e.result.source, requiredGaps(draft)), card: "terms", at: e.at }),
       };
+    }
+    case "CHAT_EDIT": {
+      if (s.step !== "checkpoint1" || s.checkpoints.terms.status !== "waiting") return s;
+      const before = { fields: Object.fromEntries(Object.entries(s.draft).map(([k, value]) => [k, { value, quote: null, confidence: 1 }])), skipped: [], hints: {} };
+      const after = mergeDetails(before, e.details);
+      const changed = (Object.keys(after.fields) as FieldKey[]).filter((k) => !same(s.draft[k] ?? null, after.fields[k]?.value ?? null));
+      if (!changed.length) return s;
+      const next = changed.reduce((x, key) => step(x, { type: "EDIT_FIELD", key, to: after.fields[key]!.value, at: e.at }), s);
+      const was = (k: FieldKey) => ((s.draft[k] ?? null) === null ? "not set" : describeValue(k, s.draft[k]));
+      const lines = changed.map((k) => `- ${fieldLabel(k)}: ${was(k)} -> **${describeValue(k, after.fields[k]!.value)}**`);
+      const problems = validateDraft(next.draft);
+      const tail = problems.ok ? "It is in the decision log. Type \"approve\" or press the button when the terms look right." : problems.problems.join(" ");
+      return { ...next, messages: talk(next, e.text, [`Updated:\n\n${lines.join("\n")}\n\n${tail}`], e.at) };
     }
     case "EDIT_FIELD": {
       if (s.step !== "checkpoint1" || s.checkpoints.terms.status !== "waiting") return s;
@@ -156,12 +178,15 @@ function step(s: FlowState, e: FlowEvent): FlowState {
         step: "payout",
         terms: v.terms,
         checkpoints: approve(s, "terms", e.at),
-        messages: say(s, { role: "assistant", ...msg.termsApproved(), at: e.at }),
+        messages: say(e.said ? { ...s, messages: say(s, { role: "user", text: e.said, chat: true, at: e.at }) } : s, { role: "assistant", ...msg.termsApproved(), at: e.at }),
       };
     }
-    case "PAYOUT_DONE":
+    case "PAYOUT_DONE": {
       if (s.step !== "payout") return s;
-      return { ...s, step: "compare", payout: e.payout, messages: say(s, { role: "assistant", ...msg.payout(e.payout), at: e.at }) };
+      // The opinion comes first, then the numbers behind it.
+      const told = s.terms ? { ...s, messages: say(s, { role: "assistant", ...msg.verdict(assessOffer(s.terms, knownTerms(s.draft))), card: "verdict", at: e.at }) } : s;
+      return { ...s, step: "compare", payout: e.payout, messages: say(told, { role: "assistant", ...msg.payout(e.payout), card: "payout", at: e.at }) };
+    }
     case "COMPARE_DONE":
       if (s.step !== "compare") return s;
       return { ...s, step: "negotiation", compare: e.compare, messages: say(s, { role: "assistant", ...msg.compare(e.compare), at: e.at }) };
@@ -216,7 +241,7 @@ function step(s: FlowState, e: FlowEvent): FlowState {
         ...s,
         step: "exports",
         checkpoints: approve(s, "priorities", e.at),
-        messages: say(s, { role: "assistant", ...msg.prioritiesApproved(), at: e.at }),
+        messages: say(e.said ? { ...s, messages: say(s, { role: "user", text: e.said, chat: true, at: e.at }) } : s, { role: "assistant", ...msg.prioritiesApproved(), at: e.at }),
       };
     }
     case "CHAT_TURN": {
@@ -229,7 +254,7 @@ function step(s: FlowState, e: FlowEvent): FlowState {
         messages: [
           ...keepRecentAttachments(s.messages),
           { id: `m${s.messages.length + 1}`, role: "user", text: q, chat: true, ...(e.attachment ? { attachment: e.attachment } : {}), at: e.at },
-          { id: `m${s.messages.length + 2}`, role: "assistant", text: a, chat: true, at: e.at },
+          { id: `m${s.messages.length + 2}`, role: "assistant", text: a, chat: true, ...(e.byCode ? { byCode: true } : {}), at: e.at },
         ],
       };
     }
@@ -237,6 +262,60 @@ function step(s: FlowState, e: FlowEvent): FlowState {
       if (s.step !== "exports" || s.done) return s;
       return { ...s, done: true, messages: say(s, { role: "assistant", ...msg.exports(), card: "exports", at: e.at }) };
   }
+}
+
+function requiredGaps(draft: FlowState["draft"]): string[] {
+  return (["investment", "preMoneyValuation"] as const).filter((k) => (draft[k] ?? null) === null).map((k) => FIELD_LABEL[k]);
+}
+
+/** Adds one founder message and the replies to it. */
+function talk(s: FlowState, text: string, replies: (string | (Partial<Message> & { text: string }))[], at: string): Message[] {
+  const base = s.messages.length;
+  return [
+    ...s.messages,
+    { id: `m${base + 1}`, role: "user", text: text.trim(), chat: true, at },
+    ...replies.map((r, i) => ({ id: `m${base + 2 + i}`, role: "assistant" as const, chat: true, byCode: true, at, ...(typeof r === "string" ? { text: r } : r) })),
+  ];
+}
+
+/** One turn of collecting details. Moves to Checkpoint 1 only when the investment and valuation are known. */
+function gather(s: FlowState, e: Extract<FlowEvent, { type: "GATHER" }>): FlowState {
+  if (s.step !== "input" || !e.text.trim()) return s;
+  let g = s.gather ?? EMPTY_GATHER;
+  const old = g;
+  let blocked = false;
+  if (e.intent === "skip") {
+    g = skipAsked(g);
+    blocked = !!g.asked && !g.skipped.includes(g.asked);
+  } else if (e.intent === "finish") {
+    if (hasRequired(g)) g = { ...g, skipped: [...new Set([...g.skipped, ...missing(g)])] };
+    else blocked = true;
+  } else g = mergeDetails(g, e.details);
+  const changed = (Object.keys(g.fields) as FieldKey[]).filter((k) => !same(old.fields[k]?.value ?? null, g.fields[k]?.value ?? null));
+  const answer = e.answer?.trim() ? [{ text: e.answer.trim(), byCode: false }] : [];
+  const rawText = [s.rawText, e.text.trim()].filter(Boolean).join("\n").slice(-8000);
+  const r = nextReply(g, changed, { skipped: e.intent === "skip", resume: !!answer.length, unclear: e.details.unclear, blocked, start: e.intent === "start" });
+  const name = g.fields.investorName?.value;
+  const amount = g.fields.investment?.value;
+  const title = typeof name === "string" && name ? `Offer from ${name}` : typeof amount === "number" ? `Offer of ${describeValue("investment", amount)}` : "Offer by chat";
+  if (!isReady(g)) return { ...s, error: undefined, inputKind: "chat", title, rawText, gather: { ...g, asked: r.asked }, messages: talk(s, e.text, [...answer, { text: r.text, replies: r.replies }], e.at) };
+
+  const extraction = toExtraction(g);
+  const draft: FlowState["draft"] = {};
+  for (const [k, f] of Object.entries(extraction.fields)) draft[k as FieldKey] = f.value;
+  const gaps = (Object.keys(extraction.fields) as FieldKey[]).filter((k) => extraction.fields[k].value === null && k !== "capMultiple" && k !== "optionPoolInPreMoney");
+  return {
+    ...s,
+    error: undefined,
+    step: "checkpoint1",
+    inputKind: "chat",
+    title,
+    rawText,
+    gather: { ...g, asked: undefined },
+    extraction,
+    draft,
+    messages: talk(s, e.text, [...answer, ...(r.text ? [r.text] : []), { ...msg.checkpoint1Typed(gaps.map(fieldLabel)), card: "terms" }], e.at),
+  };
 }
 
 const KEEP_ATTACHMENT_TEXT = 3;

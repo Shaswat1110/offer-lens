@@ -35,9 +35,9 @@ export function ExportsCard({ state, onView }: { state: FlowState; onView?: () =
   const calendar = () => run("calendar", () => downloadText("offer-reminders.ics", "text/calendar", buildCalendarFile(state) ?? ""));
 
   return (
-    <Card label="Brief ready" className="flex flex-wrap items-center justify-between gap-3 shadow-float">
+    <Card label="Brief ready" className="ol-card flex flex-wrap items-center justify-between gap-4 !p-5">
       <div className="flex items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-lg bg-sage-soft text-sage-ink" aria-hidden>
+        <span className="grid size-9 place-items-center rounded-full bg-sage-soft text-sage-ink" aria-hidden>
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 2.5h7l3 3v12H5z" /><path d="M12 2.5v3h3M7.5 10h5M7.5 13h5" /></svg>
         </span>
         <div>
@@ -47,11 +47,12 @@ export function ExportsCard({ state, onView }: { state: FlowState; onView?: () =
       </div>
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
         <QuietLink href="/">Start a new offer</QuietLink>
-        <Button id="dl-lawyer" onClick={lawyer} loading={busy === "lawyer"} disabled={!hasLawyer || (!!busy && busy !== "lawyer")} disabledReason="Confirm your terms first.">
+        <Button id="dl-lawyer" className="ol-ghost" onClick={lawyer} loading={busy === "lawyer"} disabled={!hasLawyer || (!!busy && busy !== "lawyer")} disabledReason="Confirm your terms first.">
           Lawyer questions .md
         </Button>
         <Button
           id="dl-calendar"
+          className="ol-ghost"
           onClick={calendar}
           loading={busy === "calendar"}
           disabled={!hasCalendar || (!!busy && busy !== "calendar")}
@@ -59,7 +60,7 @@ export function ExportsCard({ state, onView }: { state: FlowState; onView?: () =
         >
           Reminders .ics
         </Button>
-        <Button onClick={onView} className="md:hidden">View brief</Button>
+        <Button onClick={onView} className="ol-ghost md:hidden">View brief</Button>
         <Button id="dl-brief" variant="primary" onClick={() => run("brief", () => downloadBrief(state))} loading={busy === "brief"} disabled={!!busy && busy !== "brief"}>
           Download brief .md
         </Button>

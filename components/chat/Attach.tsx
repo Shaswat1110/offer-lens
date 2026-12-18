@@ -44,7 +44,7 @@ export function AttachButton({ onFile, disabled, busy }: { onFile: (f: File | un
         aria-label="Attach a file"
         title="Attach a file (PDF, Word, Excel, CSV, text)"
         onClick={() => input.current?.click()}
-        className="grid size-9 shrink-0 place-items-center rounded-md text-ink-2 transition-colors hover:bg-soft hover:text-ink disabled:cursor-not-allowed disabled:text-ink-3 max-md:size-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-ink/5 hover:text-ink active:scale-95 disabled:cursor-not-allowed disabled:text-ink-3 max-md:size-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]"
       >
         {busy ? (
           <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />
@@ -74,7 +74,7 @@ export function AttachButton({ onFile, disabled, busy }: { onFile: (f: File | un
 export function FileChip({ file, onRemove, tone = "light" }: { file: Pick<FileAttachment, "name" | "kind" | "size" | "truncated">; onRemove?: () => void; tone?: "light" | "dark" }) {
   const label = KIND_LABEL[file.kind as FileKind] ?? file.kind;
   return (
-    <span className={`inline-flex max-w-full items-center gap-2 rounded-md border px-2 py-1 text-xs ${tone === "dark" ? "border-white/25 bg-white/10 text-white" : "border-line-strong bg-soft text-ink-2"}`}>
+    <span className={`inline-flex max-w-full items-center gap-2 rounded-full border py-1 pl-3 pr-2 text-xs ${tone === "dark" ? "border-white/25 bg-white/10 text-white" : "border-line-strong bg-soft text-ink-2"}`}>
       <svg aria-hidden viewBox="0 0 24 24" className="size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         <path d="M7 3h7l4 4v14H7zM14 3v4h4" />
       </svg>
@@ -84,7 +84,7 @@ export function FileChip({ file, onRemove, tone = "light" }: { file: Pick<FileAt
         {file.truncated ? " · first part" : ""}
       </span>
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label={`Remove ${file.name}`} className="-mr-1 grid size-6 shrink-0 place-items-center rounded hover:bg-line/60 max-md:size-8 focus-visible:outline-2 focus-visible:outline-accent">
+        <button type="button" onClick={onRemove} aria-label={`Remove ${file.name}`} className="grid size-6 shrink-0 place-items-center rounded-full hover:bg-ink/10 max-md:size-8 focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]">
           <svg aria-hidden viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
