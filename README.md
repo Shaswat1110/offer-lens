@@ -54,17 +54,16 @@ Then click **Try a sample: fair offer** and see how the answer changes. To test 
 
 **The AI reads. Code calculates. The founder decides.** The order of the steps is fixed in code, so the AI cannot skip a checkpoint.
 
-```mermaid
-flowchart LR
-  classDef ai fill:#f6ecd0,stroke:#a86c08,color:#0f1e2e
-  classDef code fill:#dde8f1,stroke:#23425c,color:#0f1e2e
-  classDef human fill:#e2eadb,stroke:#3d5632,stroke-width:3px,color:#0f1e2e
-  A["Read the offer<br/>(AI + code)"]:::ai --> B{{"Checkpoint 1<br/>founder confirms"}}:::human
-  B --> C["Opinion<br/>(fixed rules)"]:::code --> D["Payout and<br/>comparison (code)"]:::code
-  D --> E{{"Checkpoint 2<br/>founder chooses"}}:::human --> F["Brief and<br/>questions (code)"]:::code
-```
+| Step | Who does it |
+|---|---|
+| 1. Read the offer | 🟡 AI for documents, 🔵 code for clearly typed offers |
+| 2. **Checkpoint 1:** confirm the terms | 🟢 **The founder** |
+| 3. Opinion | 🔵 Code, with fixed rules |
+| 4. Payout and comparison | 🔵 Code, with the formula shown |
+| 5. **Checkpoint 2:** choose priorities and asks | 🟢 **The founder** |
+| 6. Brief, lawyer questions, reminder | 🔵 Code |
 
-Gold is AI, blue is plain code, green is the founder. Full diagram: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The founder can also ask the AI questions at any step. Its answers never change a term or skip a step. Full diagram: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## How it meets the judging criteria
 
