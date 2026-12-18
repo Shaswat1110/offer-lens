@@ -12,7 +12,7 @@ import { computePayout } from "@/lib/payout/waterfall";
 import { compareOffers } from "@/lib/payout/compare";
 import { sensitivity } from "@/lib/payout/solver";
 import { extractPdfText } from "@/lib/pdf";
-import { getOfferStore } from "@/lib/storage";
+import { getOfferStore } from "@/lib/offer-store";
 
 export type Adapters = {
   extract(text: string): Promise<ExtractionResult>;

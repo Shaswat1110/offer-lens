@@ -9,7 +9,7 @@ import { queueFirst } from "@/lib/chat/queue";
 import { SAMPLE_TERM_SHEET } from "@/lib/flow/sample";
 import type { InputKind } from "@/lib/flow/types";
 import { ACCEPT } from "@/lib/files/readFile";
-import { getOfferStore } from "@/lib/storage";
+import { getOfferStore } from "@/lib/offer-store";
 import { AppFooter } from "./AppHeader";
 import { PreferenceChips } from "./PreferenceChips";
 import { FileChip, useFileDrop, useFileReader, type Picked } from "./Attach";

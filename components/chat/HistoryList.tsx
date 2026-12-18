@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { isPaused } from "@/lib/flow/machine";
 import type { FlowState } from "@/lib/flow/types";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { getOfferStore, OFFERS_CHANGED } from "@/lib/storage";
+import { getOfferStore } from "@/lib/offer-store";
+import { OFFERS_CHANGED } from "@/lib/storage";
 import { Button, PrimaryLink, Tag } from "./ui";
 
 function status(s: FlowState) {

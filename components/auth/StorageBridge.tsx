@@ -3,16 +3,14 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { FlowState } from "@/lib/flow/types";
-import { localOfferStore, OFFERS_CHANGED, setOfferStore, type OfferStore } from "@/lib/storage";
+import { setSignedIn } from "@/lib/offer-store";
+import { localOfferStore, OFFERS_CHANGED } from "@/lib/storage";
 import { createSupabaseOfferStore, importLocalOffers } from "@/lib/storage-supabase";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { useAuth } from "./AuthProvider";
 
-// Chooses where offers are stored: this browser (guests) or the account (signed in).
-// Guest mode never loads Supabase: when it is not configured this file changes nothing.
+// Tells the offer store when someone signs in or out, and offers to add this browser's offers to the account.
 
-/** The sign-in cookie is there before the sign-in check ends, so the right store is known at once, even on a slow connection. */
-const hasSession = () => /(?:^|;\s*)sb-[^=;]+-auth-token(?:\.0)?=/.test(document.cookie);
 /** Offers the founder chose not to add. Only those are never offered again. */
 const declinedKey = (userId: string) => `offerlens.declined.${userId}`;
 function declined(userId: string): Set<string> {
@@ -21,43 +19,6 @@ function declined(userId: string): Set<string> {
   } catch {
     return new Set();
   }
-}
-
-let active: OfferStore = localOfferStore;
-
-if (typeof window !== "undefined" && getBrowserSupabase()) {
-  if (hasSession()) active = createSupabaseOfferStore(getBrowserSupabase()!);
-  const run = async <T,>(cloud: (s: OfferStore) => Promise<T>): Promise<T> => {
-    const store = active;
-    if (store === localOfferStore) return cloud(localOfferStore);
-    try {
-      return await cloud(store);
-    } catch {
-      return cloud(localOfferStore); // cloud problem: the chat keeps working from this browser
-    }
-  };
-  setOfferStore({
-    list: () => run((s) => s.list()),
-    get: async (id) => {
-      const store = active;
-      if (store === localOfferStore) return localOfferStore.get(id);
-      let hit: FlowState | null = null;
-      let failed: unknown = null;
-      try {
-        hit = await store.get(id);
-      } catch (e) {
-        failed = e;
-      }
-      // A save that could not reach the cloud is kept in this browser, so take the newer copy.
-      const mine = await localOfferStore.get(id);
-      return hit && mine ? (mine.updatedAt > hit.updatedAt ? mine : hit) : (hit ?? mine ?? (failed ? Promise.reject(failed) : null));
-    },
-    save: (state) => run((s) => s.save(state)),
-    remove: async (id) => {
-      await run((s) => s.remove(id));
-      await localOfferStore.remove(id); // also the copy in this browser, or it would come back
-    },
-  });
 }
 
 export function StorageBridge() {
@@ -71,12 +32,12 @@ export function StorageBridge() {
   useEffect(() => {
     if (!configured || loading) return;
     const sb = getBrowserSupabase();
-    if (!userId || !sb) active = localOfferStore;
-    else if (active === localOfferStore) active = createSupabaseOfferStore(sb);
+    setSignedIn(!!userId);
+    window.dispatchEvent(new Event(OFFERS_CHANGED));
     let live = true;
     if (userId && sb) {
       const no = declined(userId);
-      void Promise.all([localOfferStore.list(), active.list()])
+      void Promise.all([localOfferStore.list(), createSupabaseOfferStore(sb).list()])
         .then(([mine, cloud]) => {
           const there = new Set(cloud.map((o) => o.id));
           if (live) setPending(mine.filter((o) => !there.has(o.id) && !no.has(o.id) && o.messages.length > 0));

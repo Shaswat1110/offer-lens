@@ -3,7 +3,7 @@
  * (localStorage by default, Supabase after sign-in). Only offers with confirmed terms and a payout are listed.
  */
 import { offerLabel } from "@/lib/flow/fields";
-import { getOfferStore } from "@/lib/storage";
+import { getOfferStore } from "@/lib/offer-store";
 import type { SavedOffer } from "./fixtures";
 
 export interface OfferStore {

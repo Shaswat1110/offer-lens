@@ -4,7 +4,7 @@
  */
 import type { Checkpoint, Lever } from "@/lib/types";
 import { offerLabel } from "@/lib/flow/fields";
-import { getOfferStore } from "@/lib/storage";
+import { getOfferStore } from "@/lib/offer-store";
 import { sensitivity, walkAway as solveWalkAway } from "@/lib/payout/solver";
 import type { SavedOffer } from "./fixtures";
 

@@ -4,7 +4,7 @@ import { adapters } from "@/lib/flow/adapters";
 import { reduce, type FlowEvent } from "@/lib/flow/machine";
 import { runStep } from "@/lib/flow/runner";
 import type { FlowState } from "@/lib/flow/types";
-import { getOfferStore } from "@/lib/storage";
+import { getOfferStore } from "@/lib/offer-store";
 
 type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never;
 export type FlowAction = DistributiveOmit<FlowEvent, "at">;

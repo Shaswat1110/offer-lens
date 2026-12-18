@@ -1,8 +1,8 @@
 import { DEFAULT_PREFS, type FlowState, type Preferences } from "@/lib/flow/types";
 
 /**
- * Storage interface for saved offers. The default is localStorage.
- * The auth session can call setOfferStore() with a Supabase-backed version that has the same shape.
+ * Storage interface for saved offers, and the version that keeps them in this browser.
+ * Pages use getOfferStore from lib/offer-store.ts, which picks the browser or the account.
  */
 export interface OfferStore {
   list(): Promise<FlowState[]>;
@@ -70,12 +70,6 @@ export function clearLocalOffers(): void {
 
 /** Tells open pages that the list of saved offers changed. */
 export const OFFERS_CHANGED = "offerlens:changed";
-
-let current: OfferStore = localOfferStore;
-export const getOfferStore = (): OfferStore => current;
-export const setOfferStore = (s: OfferStore) => {
-  current = s;
-};
 
 export function loadPrefs(): Preferences {
   try {
