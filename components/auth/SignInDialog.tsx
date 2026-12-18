@@ -72,7 +72,7 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
         if (e.target === dialogRef.current) close();
       }}
     >
-      <div className="sheet-card relative overflow-hidden rounded-[28px] border border-line bg-surface px-7 pb-7 pt-9 text-center shadow-[0_2px_4px_rgb(15_30_46/0.05),0_10px_24px_rgb(15_30_46/0.08),0_28px_56px_-16px_rgb(15_30_46/0.2)]">
+      <div className="sheet-card relative overflow-hidden rounded-[28px] border border-white/60 bg-surface/90 shadow-[inset_0_1px_0_rgb(255_255_255/0.7)] backdrop-blur-xl px-7 pb-7 pt-9 text-center shadow-[0_2px_4px_rgb(15_30_46/0.05),0_10px_24px_rgb(15_30_46/0.08),0_28px_56px_-16px_rgb(15_30_46/0.2)]">
         <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-40 rounded-full opacity-60" style={{ background: "radial-gradient(closest-side, var(--ol-gold-soft, #F6ECD0), transparent)" }} />
         <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 grid size-9 place-items-center rounded-full text-ink-3 transition-colors hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
