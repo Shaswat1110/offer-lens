@@ -77,7 +77,7 @@ Free Supabase projects pause after about 7 days with no activity. The repo alrea
 
 ## Check list before you submit
 - [ ] `scripts/test-rls.sql` prints only PASS lines.
-- [ ] Sign in with Google and with an email link both work on the live URL.
+- [ ] Sign in with Google and with an email code both work on the live URL.
 - [ ] A private window with **no** sign-in still completes a full run (guest mode).
 - [ ] "Delete my data" removes your saved offers (check **Table Editor**).
 - [ ] `npm run scan:secrets` says `clean`.

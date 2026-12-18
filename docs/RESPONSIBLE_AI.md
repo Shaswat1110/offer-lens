@@ -20,7 +20,7 @@ The project uses no real third-party personal data. The demo uses invented offer
 - **Free AI tiers may use inputs.** Free API tiers from the model providers may use submitted text to improve their products. This is the cost of free access. The app says so in the interface, and tells users not to paste real confidential documents.
 - **Sign-in is optional.** If a user signs in, their offers are stored in Supabase with row-level security, so a user can read and write only their own rows.
 - **API keys stay on the server.** They are never sent to the browser.
-- **Delete my data.** A button removes the user's saved data (browser data for guests, database rows for signed-in users).
+- **Delete my data.** Signed-in users can delete all their data, or their account, with one button. Guests delete offers in History.
 - **No tracking added by us.** Hosting providers may keep standard server logs.
 
 ## Limitations

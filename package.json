@@ -1,6 +1,14 @@
 {
   "name": "offer-lens",
   "version": "0.1.0",
+  "description": "AI agent that helps founders understand an investor's offer before signing",
+  "author": "Team Pravak",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shaswat1110/offer-lens.git"
+  },
+  "homepage": "https://offer-lens-one.vercel.app",
   "private": true,
   "scripts": {
     "dev": "next dev",

@@ -1,38 +1,30 @@
-flowchart LR
-  classDef ai fill:#fde7c8,stroke:#b9770e,color:#1a1a1a
-  classDef code fill:#d6e9f8,stroke:#1f618d,color:#1a1a1a
-  classDef human fill:#d5f0d9,stroke:#1e8449,stroke-width:3px,color:#1a1a1a
-  classDef store fill:#eeeeee,stroke:#666,color:#1a1a1a
+flowchart TB
+  classDef ai fill:#f6ecd0,stroke:#a86c08,color:#0f1e2e
+  classDef code fill:#dde8f1,stroke:#23425c,color:#0f1e2e
+  classDef human fill:#e2eadb,stroke:#3d5632,stroke-width:4px,color:#0f1e2e
+  classDef store fill:#eeeeee,stroke:#666,color:#0f1e2e
 
-  IN["Input<br/>paste, sample button, or PDF"]:::code
-  PDF["PDF text read in the browser<br/>(free, file never uploaded)"]:::code
-  CLEAN["Strip names and emails<br/>size and rate limits<br/>injection filter"]:::code
-  EXT["Extraction (AI)<br/>terms as JSON with quote and confidence<br/>Gemini free, Groq free as backup"]:::ai
-  VAL["Schema check (zod)<br/>reject bad shapes, retry once"]:::code
-  CP1{{"CHECKPOINT 1 (human)<br/>founder confirms or edits terms<br/>low confidence shown in amber"}}:::human
-  MATH["Payout math (code)<br/>waterfall at each exit value<br/>formula for every number"]:::code
-  CMP["Compare offers (code)<br/>crossover exit vs saved offers"]:::code
-  NEG["Negotiation solver (code)<br/>sensitivity ranking, walk-away line<br/>must-have, nice-to-have, can-give-up"]:::code
-  EXPL["Plain-language explanation (AI)<br/>short by default, cannot change numbers"]:::ai
-  CP2{{"CHECKPOINT 2 (human)<br/>founder sets priorities<br/>accepts or edits the asks"}}:::human
-  EXP["Exports (AI drafts text, code builds files)<br/>negotiation brief, lawyer questions, .ics reminder"]:::ai
-  OUT["Files the founder downloads<br/>nothing is sent to anyone"]:::code
+  CHAT["Type the details in the chat<br/>code reads them, names what is missing"]:::code
+  FILE["Paste, sample or file<br/>files are read in the browser"]:::code
+  CLEAN["Remove emails, phones, names<br/>size and rate limits"]:::code
+  EXT["Extract terms (AI)<br/>value + exact quote + confidence<br/>Gemini free, Groq free as backup"]:::ai
+  VAL["Check the answer (code)<br/>no real quote: the value is removed"]:::code
+  CP1{{"CHECKPOINT 1 (human)<br/>confirm or correct every term"}}:::human
+  OPI["Opinion (fixed rules)<br/>fair, negotiate, or not as written"]:::code
+  MATH["Payout math (code)<br/>a formula for every number"]:::code
+  CMP["Compare offers (code)<br/>exact crossover price"]:::code
+  NEG["Rank the asks (code)<br/>by gain for the founder"]:::code
+  CP2{{"CHECKPOINT 2 (human)<br/>set priorities, accept, edit or drop asks"}}:::human
+  OUT["Brief, lawyer questions, .ics (code)<br/>files only, nothing is sent"]:::code
+  QA["Founder questions (AI)<br/>at any step, changes nothing"]:::ai
+  DB[("Browser storage for guests<br/>Supabase if signed in<br/>offers and decision log")]:::store
+  SAVED[("Saved result for samples<br/>if the free quota is gone, labeled")]:::store
 
-  LOG[("Decision log<br/>every edit and approval")]:::store
-  LS[("Browser localStorage<br/>guest data stays here")]:::store
-  SB[("Supabase free tier<br/>optional sign-in, row-level security")]:::store
-  SAVED[("Saved result<br/>shown if free quota is gone<br/>labeled in the UI")]:::store
-
-  IN --> PDF --> CLEAN
-  IN --> CLEAN
-  CLEAN --> EXT
-  EXT --> VAL --> CP1
+  FILE --> CLEAN --> EXT --> VAL --> CP1
+  CHAT --> CP1
+  CHAT -. "unclear sentence" .-> CLEAN
   EXT -. "quota gone" .-> SAVED -.-> CP1
-  CP1 --> MATH --> CMP --> NEG --> EXPL --> CP2 --> EXP --> OUT
-
-  CP1 --> LOG
-  CP2 --> LOG
-  LOG --> LS
-  LOG -. "if signed in" .-> SB
-  CMP <--> LS
-  CMP <-. "if signed in" .-> SB
+  CP1 --> OPI --> MATH --> CMP --> NEG --> CP2 --> OUT
+  QA -. "context only" .- CP1
+  CP1 --> DB
+  CP2 --> DB

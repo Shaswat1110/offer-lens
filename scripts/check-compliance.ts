@@ -6,7 +6,7 @@
  *
  * It checks files only. It cannot check things that happen on Devpost
  * (video link, teammate joined, "Submitted" status). Those are in
- * docs/SUBMISSION_CHECKLIST.md.
+ * the challenge rules.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve, dirname } from "node:path";
@@ -35,9 +35,6 @@ const requiredDocs: [string, string][] = [
   ["docs/TIME_SAVED.md", "Time-Saved Report"],
   ["docs/HUMAN_JUDGMENT.md", "Human Judgment section"],
   ["docs/RESPONSIBLE_AI.md", "Responsible AI section"],
-  ["docs/DEVPOST.md", "Project page text"],
-  ["docs/VIDEO_SCRIPT.md", "3-minute video script"],
-  ["docs/SUBMISSION_CHECKLIST.md", "Submission checklist"],
 ];
 for (const [file, what] of requiredDocs) {
   const path = join(root, file);

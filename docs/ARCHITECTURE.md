@@ -1,53 +1,45 @@
 # Architecture
 
-Offer Lens runs one fixed pipeline. **The order of steps is set in code, not by the AI.** The AI reads text, explains results and drafts documents. Code does all arithmetic. The founder decides at two checkpoints.
+Offer Lens runs one fixed pipeline. **The order of steps is set in code, not by the AI.** The AI reads documents and answers questions. Code does all arithmetic, gives the opinion and builds the files. The founder decides at two checkpoints.
 
 ![Architecture diagram](architecture.png)
 
 The same diagram as Mermaid (this renders on GitHub). The source file is [`architecture.mmd`](architecture.mmd).
 
 ```mermaid
-flowchart LR
-  classDef ai fill:#fde7c8,stroke:#b9770e,color:#1a1a1a
-  classDef code fill:#d6e9f8,stroke:#1f618d,color:#1a1a1a
-  classDef human fill:#d5f0d9,stroke:#1e8449,stroke-width:3px,color:#1a1a1a
-  classDef store fill:#eeeeee,stroke:#666,color:#1a1a1a
+flowchart TB
+  classDef ai fill:#f6ecd0,stroke:#a86c08,color:#0f1e2e
+  classDef code fill:#dde8f1,stroke:#23425c,color:#0f1e2e
+  classDef human fill:#e2eadb,stroke:#3d5632,stroke-width:4px,color:#0f1e2e
+  classDef store fill:#eeeeee,stroke:#666,color:#0f1e2e
 
-  IN["Input<br/>paste, sample button, or PDF"]:::code
-  PDF["PDF text read in the browser<br/>(free, file never uploaded)"]:::code
-  CLEAN["Strip names and emails<br/>size and rate limits<br/>injection filter"]:::code
-  EXT["Extraction (AI)<br/>terms as JSON with quote and confidence<br/>Gemini free, Groq free as backup"]:::ai
-  VAL["Schema check (zod)<br/>reject bad shapes, retry once"]:::code
-  CP1{{"CHECKPOINT 1 (human)<br/>founder confirms or edits terms<br/>low confidence shown in amber"}}:::human
-  MATH["Payout math (code)<br/>waterfall at each exit value<br/>formula for every number"]:::code
-  CMP["Compare offers (code)<br/>crossover exit vs saved offers"]:::code
-  NEG["Negotiation solver (code)<br/>sensitivity ranking, walk-away line<br/>must-have, nice-to-have, can-give-up"]:::code
-  EXPL["Plain-language explanation (AI)<br/>short by default, cannot change numbers"]:::ai
-  CP2{{"CHECKPOINT 2 (human)<br/>founder sets priorities<br/>accepts or edits the asks"}}:::human
-  EXP["Exports (AI drafts text, code builds files)<br/>negotiation brief, lawyer questions, .ics reminder"]:::ai
-  OUT["Files the founder downloads<br/>nothing is sent to anyone"]:::code
+  CHAT["Type the details in the chat<br/>code reads them, names what is missing"]:::code
+  FILE["Paste, sample or file<br/>files are read in the browser"]:::code
+  CLEAN["Remove emails, phones, names<br/>size and rate limits"]:::code
+  EXT["Extract terms (AI)<br/>value + exact quote + confidence<br/>Gemini free, Groq free as backup"]:::ai
+  VAL["Check the answer (code)<br/>no real quote: the value is removed"]:::code
+  CP1{{"CHECKPOINT 1 (human)<br/>confirm or correct every term"}}:::human
+  OPI["Opinion (fixed rules)<br/>fair, negotiate, or not as written"]:::code
+  MATH["Payout math (code)<br/>a formula for every number"]:::code
+  CMP["Compare offers (code)<br/>exact crossover price"]:::code
+  NEG["Rank the asks (code)<br/>by gain for the founder"]:::code
+  CP2{{"CHECKPOINT 2 (human)<br/>set priorities, accept, edit or drop asks"}}:::human
+  OUT["Brief, lawyer questions, .ics (code)<br/>files only, nothing is sent"]:::code
+  QA["Founder questions (AI)<br/>at any step, changes nothing"]:::ai
+  DB[("Browser storage for guests<br/>Supabase if signed in<br/>offers and decision log")]:::store
+  SAVED[("Saved result for samples<br/>if the free quota is gone, labeled")]:::store
 
-  LOG[("Decision log<br/>every edit and approval")]:::store
-  LS[("Browser localStorage<br/>guest data stays here")]:::store
-  SB[("Supabase free tier<br/>optional sign-in, row-level security")]:::store
-  SAVED[("Saved result<br/>shown if free quota is gone<br/>labeled in the UI")]:::store
-
-  IN --> PDF --> CLEAN
-  IN --> CLEAN
-  CLEAN --> EXT
-  EXT --> VAL --> CP1
+  FILE --> CLEAN --> EXT --> VAL --> CP1
+  CHAT --> CP1
+  CHAT -. "unclear sentence" .-> CLEAN
   EXT -. "quota gone" .-> SAVED -.-> CP1
-  CP1 --> MATH --> CMP --> NEG --> EXPL --> CP2 --> EXP --> OUT
-
-  CP1 --> LOG
-  CP2 --> LOG
-  LOG --> LS
-  LOG -. "if signed in" .-> SB
-  CMP <--> LS
-  CMP <-. "if signed in" .-> SB
+  CP1 --> OPI --> MATH --> CMP --> NEG --> CP2 --> OUT
+  QA -. "context only" .- CP1
+  CP1 --> DB
+  CP2 --> DB
 ```
 
-Colour key: orange = AI step, blue = plain code, green = human checkpoint, grey = storage.
+Colour key: gold = AI step, blue = plain code, green = human checkpoint, grey = storage.
 
 ## Which steps are AI and which are code
 
@@ -61,9 +53,10 @@ Colour key: orange = AI step, blue = plain code, green = human checkpoint, grey 
 | Payout waterfall | Code | Arithmetic must be exact and testable. The AI never does arithmetic. |
 | Compare with past offers | Code | Finds the crossover exit where two offers pay the founder the same. |
 | Negotiation solver | Code | Ranks terms by how much founder payout they change. Sorts them into must-have, nice-to-have and can-give-up. |
-| Plain-language explanation | **AI** | Only rewrites results that code already computed. It receives the numbers and cannot change them. |
+| Opinion on the offer | Code (`lib/verdict.ts`) | Fixed rules, so the same offer always gets the same answer. It names the terms it was not told. |
+| Founder questions | **AI** | Answers in plain language at any step. It gets the opinion as context and cannot change a term or a step. |
 | Checkpoint 2 | **Human** | The founder sets priorities and accepts or edits the asks. |
-| Brief, lawyer questions | **AI** drafts the text | Starts from the confirmed terms and the founder's priorities. |
+| Brief, lawyer questions | Code | Built from the confirmed terms and the approved asks. |
 | `.ics` reminder file | Code | A fixed file format. No AI needed. |
 
 ## Attached files
@@ -87,13 +80,13 @@ How an attachment is used:
 
 ## Data flow
 
-1. **Input.** The founder pastes text, clicks "Try a sample", or uploads a PDF. PDF text is read in the browser.
+1. **Input.** The founder types details in the chat, pastes text, clicks "Try a sample", or attaches a file. Typed details are read by code (`lib/chat/gather.ts`), which names what is missing. The AI gives a second reading only when a sentence is unclear. Files are read in the browser.
 2. **Clean.** The server route checks size and rate limits, strips names and emails, and screens for obvious injection text.
 3. **Extract.** `POST /api/extract` sends the cleaned text to the model wrapper. The wrapper tries Gemini, then Groq. If both are out of free quota, it returns a saved result for the sample term sheets, and the UI says "saved result".
 4. **Validate.** The reply must match the `ExtractionResult` shape in `lib/types.ts`. Each field has `value`, an exact `quote`, and a `confidence`. A missing term is `null`, never a guess.
 5. **Checkpoint 1.** The chat stops and shows a card. Fields below 0.7 confidence are highlighted. The founder edits or approves. Each edit is written to the decision log.
 6. **Compute.** Code builds the payout table, the formulas, the comparison and the negotiation levers from the confirmed `Terms`.
-7. **Explain.** The AI writes a short explanation from those results.
+7. **Opinion.** Fixed rules say if the terms look fair, need negotiation, or should not be signed as written.
 8. **Checkpoint 2.** The chat stops again. The founder sets priorities and approves or edits the asks.
 9. **Export.** The brief, the lawyer questions and the `.ics` file are built for download. The app sends nothing to anyone.
 
@@ -105,7 +98,7 @@ How an attachment is used:
 | Checkpoint state (so a refresh keeps the pause) | Browser `localStorage` | Supabase |
 | Decision log | Browser `localStorage` | Supabase |
 | Access control | Not needed. Data never leaves the browser. | Row-level security: a user reads and writes only their own rows |
-| Delete | "Delete my data" clears the browser store | "Delete my data" removes the user's rows |
+| Delete | Delete each offer in History, or clear the browser's site data | "Delete my data" removes the user's rows |
 
 The text of the term sheet is sent to a model provider for extraction. It is cleaned first, but it does leave the browser at that step. See [RESPONSIBLE_AI.md](RESPONSIBLE_AI.md).
 
@@ -118,8 +111,8 @@ The text of the term sheet is sent to a model provider for extraction. It is cle
 
 | Failure | What happens |
 |---|---|
-| Gemini rate-limited or down | Groq is used. The UI shows which model answered. |
-| Both models unavailable | A saved result is shown for sample term sheets, clearly labeled. Other input shows a plain error. |
-| Model returns a bad shape | One retry, then an error. The founder can still type the terms in by hand at Checkpoint 1. |
+| Gemini rate-limited or down | Groq is used. |
+| Both models unavailable | A saved result is shown for sample term sheets, clearly labeled. Other documents show a plain error. Typing the details still works, because it needs no AI. |
+| Model returns a bad shape | One unreadable field is left empty for the founder. If the whole answer is unusable, the other model is tried. |
 | Field not found in the document | Value is `null`. Checkpoint 1 asks the founder to fill it in. |
 | Page refresh at a checkpoint | The checkpoint state is stored, so the pause stays. |

@@ -1,20 +1,21 @@
 # Offer Lens
 
-**Offer Lens helps a startup founder understand an investor's term sheet before signing it.**
+**An AI agent that helps a startup founder understand an investor's offer, and decide what to do about it, before signing.**
 
-Paste or upload the offer. Offer Lens pulls out the key terms and the exact sentence each one came from. It then shows how much money the founder really receives at different sale prices, with the formula for every number. It compares the offer with earlier offers, ranks what is worth negotiating, and writes a brief, a list of questions for a lawyer, and a calendar reminder. The founder approves the terms and the asks. The app sends nothing to anyone.
+Type what you know, paste the term sheet, or attach a file. Offer Lens finds the key terms, shows the words each one came from, gives a clear opinion, and calculates what the founder really receives at different sale prices. The founder approves the terms and the asks at two checkpoints. The app sends nothing to anyone.
 
-Built for the HETIC *AI Agents for Founders Challenge* (Devpost). The task it automates: **"Evaluate an investor term sheet and decide how to respond."**
+Built by **Team Pravak** for the HETIC *AI Agents for Founders Challenge* 2026. The task it speeds up: **"Evaluate an investor term sheet and decide how to respond."**
 
-> Decision support, not legal advice. Use made-up or non-confidential documents. Free AI tiers may use submitted text to improve their products.
+![Offer Lens explains why a $10M offer should not be signed as written](docs/screenshot.png)
 
 - **Live app (no sign-in needed):** https://offer-lens-one.vercel.app
-- **Demo video:** `TODO: add YouTube or Vimeo link`
-- **Devpost project:** `TODO: add link`
+- **Demo video:** link coming with the Devpost submission
+
+> Decision support, not legal or financial advice. Use made-up or non-confidential documents. Free AI tiers may use submitted text to improve their products.
 
 ## Why a bigger valuation can be a worse deal
 
-A $10M valuation with a 2x participating preference can pay the founder less than an $8M valuation with a plain 1x preference, at many sale prices. Most founders read the headline number and miss the clauses. Offer Lens makes that difference visible in minutes.
+Two investors each offer $2M. One values the company at $10M, with a 2x participating preference. The other values it at $8M, with a plain 1x preference. With a 10% option pool, the $8M offer pays the founder **more in every sale below $88M**. Most founders read the headline number and miss the clause. Offer Lens makes the difference visible in minutes.
 
 ## Features
 
@@ -34,12 +35,15 @@ A $10M valuation with a 2x participating preference can pay the founder less tha
 
 ## How judges can test it (no sign-in)
 
-1. Open the live link above in a normal or private window. Do not sign in.
-2. Click **Try a sample** (or paste your own made-up term sheet, or upload a text PDF or Word file).
-3. At **Checkpoint 1**, check the terms and the quoted clauses. Edit one value if you like, then approve.
-4. Read the payout chart. Click **Show formula** on any number.
-5. Review the negotiation guide. At **Checkpoint 2**, set priorities and approve.
-6. Download the brief, the lawyer questions and the calendar file.
+1. Open the [live app](https://offer-lens-one.vercel.app). Do not sign in.
+2. Type `Kestrel Ventures offers $2M at $10M pre-money, 2x participating with no cap, 10% option pool`. Or click **Try a sample**, or attach a file from [test-files/](test-files/).
+3. **Checkpoint 1:** check each term against its quote. Edit one if you like, then approve.
+4. Read the opinion and the payout chart. Click **Show formula**.
+5. Ask `Should I take this investor?`
+6. **Checkpoint 2:** rank your priorities, accept or drop each ask, then approve.
+7. Read the brief and download the files. The calendar file needs an expiry date, which the sample has.
+
+[test-files/ANSWER-KEY.md](test-files/ANSWER-KEY.md) lists the right answer for every test file.
 
 If the free AI quota is used up, the sample button shows a clearly labeled **saved result** instead. The checkpoints and the math still run for real.
 
@@ -48,7 +52,7 @@ If the free AI quota is used up, the sample button shows a clearly labeled **sav
 Requirements: Node.js 22 or newer (Node 24 is fine) and npm.
 
 ```bash
-git clone <this repo>
+git clone https://github.com/Shaswat1110/offer-lens.git
 cd offer-lens
 npm install
 cp .env.example .env.local     # on Windows PowerShell: Copy-Item .env.example .env.local
@@ -68,7 +72,8 @@ All keys are free-tier keys. **Do not turn on billing for any of them.** Never c
 | `GROQ_API_KEY` | Groq console (free tier) | Backup model |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project settings | Optional sign-in and saved offers |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project settings | Optional sign-in and saved offers |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase project settings | Server only. Never exposed to the browser |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase project settings | Server only. Used to delete an account. Never sent to the browser |
+| `CRON_SECRET` | Any long random text you make up | Optional. Protects the daily keep-alive request |
 
 Without the Supabase variables the app still works in guest mode. See [docs/SETUP_SUPABASE.md](docs/SETUP_SUPABASE.md) for the database setup.
 
@@ -81,37 +86,33 @@ npx tsc --noEmit                           # type check
 npm run test:chat                          # 40 chatbot cases, incl. attacks (needs keys)
 npm run scan:secrets                       # scan files and git history for keys
 npm run test:rls                           # database access rules, two users (needs Supabase keys)
-node scripts/simulate-founder.ts           # synthetic term sheets through /api/extract (app must be running)
+node scripts/simulate-founder.ts           # 5 term sheets through /api/extract (app must be running)
 node scripts/stress-extract.ts --base http://localhost:3000 --delay 11000   # 36 generated term sheets
-node scripts/check-compliance.ts           # check the repo against the Devpost list
+node scripts/check-compliance.ts           # check the repo against the challenge rules
 ```
 
 ## Deploy to Vercel (free)
 
-1. Push the repository to GitHub (public).
-2. In Vercel, choose **Add New Project** and import the repository. Use the Hobby (free) plan.
-3. Add the environment variables from the table above in the project settings.
-4. Deploy. Test the live link in a private window with no sign-in.
-5. Keep the site and the API keys active until January 8, 2027 (judging runs from December 19).
+Import the repository in Vercel on the free Hobby plan, add the environment variables above, and deploy. Step by step: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Project structure
 
 ```
-app/            Next.js routes and pages (chat, API routes such as /api/extract)
-components/     Chat, terms table, charts, checkpoint cards
-lib/types.ts    Shared data shapes (zod schemas)
-lib/payout/     Waterfall, compare, solver, with unit tests
-lib/llm.ts      Gemini plus Groq wrapper with retry and fallback
-lib/extract.ts  Term extraction and schema validation
-lib/norms.ts    Market-norm table with citations
-data/samples/   Invented sample term sheets
-docs/           Architecture, AI disclosure, time saved, human judgment, responsible AI, Devpost text, video script
-scripts/        simulate-founder.ts, check-compliance.ts
-.plans/         Product spec and build plan
+app/             Pages and API routes (/api/extract, /api/chat)
+components/      Chat, checkpoint cards, opinion, charts, landing page
+lib/flow/        The fixed step order. The AI cannot change it
+lib/chat/        Reads typed offers, names what is missing
+lib/payout/      Payout math, comparison, negotiation ranking
+lib/verdict.ts   The rules behind the opinion
+lib/extract.ts   AI extraction, with a quote needed for every value
+lib/llm.ts       Gemini first, Groq as backup
+lib/norms.ts     Market-norm table with sources
+data/            Invented sample offers and their saved results
+supabase/        Database setup with row-level security
+test-files/      Files and an answer key for testing by hand
+tests/, scripts/ Automated tests and measurement scripts
+docs/            Challenge documents
 ```
-
-test-files/     Sample PDFs and an answer key for trying the app by hand
-supabase/       Database migrations (row-level security)
 
 ## Documentation for the challenge
 
@@ -122,14 +123,11 @@ supabase/       Database migrations (row-level security)
 | Time-Saved Report | [docs/TIME_SAVED.md](docs/TIME_SAVED.md) |
 | Human Judgment section | [docs/HUMAN_JUDGMENT.md](docs/HUMAN_JUDGMENT.md) |
 | Responsible AI section | [docs/RESPONSIBLE_AI.md](docs/RESPONSIBLE_AI.md) |
-| Project page text | [docs/DEVPOST.md](docs/DEVPOST.md) |
-| 3-minute video script | [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) |
 | Test results from synthetic term sheets | [docs/SIMULATION_RESULTS.md](docs/SIMULATION_RESULTS.md) |
-| Submission checklist | [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) |
 
 ## Libraries and tools declared
 
-Open-source libraries (see `package.json` for exact versions): Next.js, React, Tailwind CSS, Recharts, Zod, Vitest, TypeScript, ESLint. Other libraries added by later work (for example the Supabase client and a PDF text reader) are listed in [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) and `package.json`.
+Open-source libraries (exact versions in `package.json`): Next.js, React, Tailwind CSS, Recharts, Zod, Supabase client, pdf.js, mammoth, read-excel-file, Vitest, TypeScript and ESLint.
 
 Runtime AI: Gemini free API and Groq free tier only. No paid model is used at runtime. Build tools (Claude Code and others) are declared in the AI Disclosure Statement. The project was started fresh during the challenge period. The sample term sheets are invented. The market-norm table cites public documents (NVCA model documents, YC SAFE).
 
@@ -139,10 +137,14 @@ Runtime AI: Gemini free API and Groq free tier only. No paid model is used at ru
 - **Extraction can be wrong.** That is why Checkpoint 1 exists. Always check the quoted clause.
 - **Scanned PDFs (images) are not read yet.** Text PDFs only.
 - **The AI can misread unusual wording.** The app shows confidence and the quote so the founder can catch it.
-- **Free AI tiers have rate limits.** When they run out, a labeled saved result is shown for the sample.
+- **Free AI tiers have rate limits.** When they run out, a labeled saved result is shown for the sample. Typed offers still work without AI.
 - **Market norms are a small hand-written table.** They are a guide, not a survey.
 - **Not legal or financial advice.** A lawyer must review any real term sheet.
 - **Free tiers may use submitted text to improve their products.** Use made-up or non-confidential documents.
+
+## Team Pravak
+
+- **Shaswat Tiwari** ([@Shaswat1110](https://github.com/Shaswat1110))
 
 ## License
 
