@@ -15,14 +15,15 @@ We wanted a tool that a founder can use on the night an offer arrives. It should
 
 Offer Lens is a chat app for founders.
 
-1. The founder pastes a term sheet, uploads a text PDF, or clicks "Try a sample".
-2. The AI extracts the key terms. Every term comes with the exact quote from the document and a confidence score.
+1. The founder types what they know in normal words ("they offer $2M at $8M pre-money"), pastes a term sheet, attaches a file (PDF, Word, Excel, text), or clicks "Try a sample". No document is needed.
+2. From a document, the AI extracts the key terms, each with the exact quote and a confidence score. In a conversation, the app notes each detail, names what is still missing, and asks for it. "I don't know" is a valid answer.
 3. **Checkpoint 1.** The chat stops. The founder confirms or edits the terms.
 4. Code (not the AI) calculates what the founder and the investor each receive at several sale prices. Every number has a formula the founder can open.
-5. Offer Lens compares the offer with saved offers and finds the sale price where two offers pay the same.
-6. It ranks the terms by how much they change the founder's payout, and sorts them into must-have, nice-to-have and can-give-up.
-7. **Checkpoint 2.** The chat stops again. The founder sets priorities and approves the asks.
-8. It produces a negotiation brief, a list of questions for a lawyer, and a calendar reminder for the offer's expiry date. These are files only. Nothing is sent to anyone.
+5. **It gives a clear opinion:** looks fair, negotiate first, or do not sign as written. Each reason comes with what to ask for and what the terms cost the founder in dollars. The opinion comes from fixed rules in code, so the same offer always gets the same answer. It judges the terms, and says openly that it cannot judge the investor as a person.
+6. Offer Lens compares the offer with saved offers and finds the sale price where two offers pay the same.
+7. It ranks the terms by how much they change the founder's payout, and sorts them into must-have, nice-to-have and can-give-up.
+8. **Checkpoint 2.** The chat stops again. The founder sets priorities and approves the asks.
+9. It produces a negotiation brief, a list of questions for a lawyer, and a calendar reminder for the offer's expiry date. These are files only. Nothing is sent to anyone.
 
 A founder chatbot also answers wider questions (SAFEs, cap tables, runway) and declines unrelated requests. No sign-in is needed. Guest data stays in the browser.
 
@@ -32,7 +33,7 @@ A founder chatbot also answers wider questions (SAFEs, cap tables, runway) and d
 - **AI at runtime, free tiers only:** Gemini (free API) as the main model, Groq (free tier) as backup. A single wrapper handles retries, timeouts and fallback. Output is JSON checked against a zod schema.
 - **Code for the math:** the payout waterfall, the comparison and the negotiation solver are plain TypeScript with unit tests (Vitest). The AI never does arithmetic.
 - **Fixed pipeline:** the order of steps is set in code. The AI reads, explains and drafts inside steps.
-- **Storage:** browser `localStorage` for guests. Optional Google or email-link sign-in with Supabase (free tier) and row-level security.
+- **Storage:** browser `localStorage` for guests. Optional Google or email-code sign-in with Supabase (free tier) and row-level security.
 - **Safety:** names and emails are stripped before text reaches a model. Keys stay on the server. Size limits, rate limits, and a prompt-injection test case.
 - **Built with AI help:** we used Claude Code to build, with parallel agents on separate branches. This is declared in `docs/AI_DISCLOSURE.md`.
 
@@ -45,16 +46,17 @@ Architecture diagram: `docs/architecture.png`.
 - **Staying free.** Free tiers have rate limits. We use short prompts, structured output, a backup model, and a clearly labeled saved result for the sample if the quota runs out.
 - **Prompt injection.** A term sheet is untrusted text. We keep step order and math in code and test a document that tries to change the output.
 - **A real pause in a chat.** The checkpoint state is stored so a page refresh does not skip the human review.
-- **Keeping the site alive for judging.** Free Supabase projects pause when idle, so we added a daily keep-alive request. `TODO: confirm it is running.`
+- **Keeping the site alive for judging.** Free Supabase projects pause when idle, so we added a daily keep-alive request.
 
 ## Accomplishments that we're proud of
 
 - A full run with two human checkpoints that really stop the agent.
 - Every number has a formula and every term has a quote.
-- A "bigger valuation, worse deal" example that the app explains clearly.
+- "Bigger valuation, worse deal" in one sentence: with a 2x participating preference, a $10M valuation can be worth about $4.9M to the founder at a $24M sale.
+- The path from typed details to the opinion and the chart needs no AI at all, so it keeps working when the free quota is used up.
 - Zero paid services at runtime. Judges can test it with no sign-in.
 - Estimated time saved: from roughly 3 to 6 hours of manual work to about 11 to 18 minutes. **These are estimates.** No person has timed a run yet. What we measured: the machine part (extraction) takes 1.6 to 8.9 seconds. See docs/TIME_SAVED.md.
-- Live test on 5 invented term sheets with planted clauses (2026-12-17, free Gemini and Groq models): 51 of 51 fields correct, 8 of 8 planted risky clauses flagged, 0 false flags, injection attempt resisted. This is a small smoke test, not a benchmark. See docs/SIMULATION_RESULTS.md. Chat test: 39 of 40 cases passed on the first run.
+- Live test on 5 invented term sheets with planted clauses (2026-12-17, free Gemini and Groq models): 51 of 51 fields correct, 8 of 8 planted risky clauses flagged, 0 false flags, injection attempt resisted. This is a small smoke test, not a benchmark. See docs/SIMULATION_RESULTS.md. Chat test: 39 of 40 cases passed on the first run, and 40 of 40 on the latest run (2026-12-18). The code that reads typed offers is tested on 640 wordings.
 
 ## What we learned
 
@@ -68,8 +70,7 @@ Architecture diagram: `docs/architecture.png`.
 - Read scanned PDFs (OCR).
 - Model several rounds, multiple preferred series and convertible notes in the waterfall.
 - Future dilution preview for a Series A.
-- What-if sliders for each term.
-- Offer expiry banner.
+- What-if changes after approval, without starting a new chat.
 - Sign in with more providers once a free option exists.
 
 ## Built with
