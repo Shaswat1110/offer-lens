@@ -4,10 +4,11 @@ import { LoopVideo } from "./LoopVideo";
 import { Marquee } from "./Marquee";
 import { Faq, type FaqItem } from "./Faq";
 import { ProofChart } from "./ProofChart";
+import { SectionArt } from "./Art";
 import { ScrollToPrompt } from "./ScrollToPrompt";
 import { ApprovePoster, CtaPoster, PayoutPoster, ReadPoster } from "./Posters";
 
-const h2 = "font-serif text-[40px] font-normal leading-[1.02] tracking-[-0.02em] text-ink sm:text-[56px]";
+const h2 = "font-serif text-[36px] font-normal leading-[1.1] tracking-[-0.01em] text-ink sm:text-[50px]";
 const gold = "gold-text";
 const wrap = "mx-auto w-full max-w-6xl px-4 sm:px-8";
 
@@ -28,7 +29,7 @@ export function TrustStrip() {
   return (
     <section aria-label="What Offer Lens checks" className="py-10 sm:py-14">
       <Reveal>
-        <p className="mb-6 text-center font-serif text-[26px] italic text-ink-2 sm:text-3xl">Checked against the documents lawyers use.</p>
+        <p className="mb-6 text-center font-serif text-[24px] italic text-ink-2 sm:text-[28px]">Checked against the documents lawyers use.</p>
         <Marquee />
       </Reveal>
     </section>
@@ -38,7 +39,8 @@ export function TrustStrip() {
 /** Hero proof: the live payout chart. */
 export function ProofBand() {
   return (
-    <section aria-labelledby="proof-h" className="scroll-mt-16 py-16 sm:py-24">
+    <section aria-labelledby="proof-h" className="scroll-mt-16 py-16 sm:py-24 relative isolate">
+      <SectionArt variant="a" band="band-gold" />
       <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center`}>
         <div>
           <Eyebrow>The proof</Eyebrow>
@@ -67,7 +69,8 @@ const DOES = [
 
 export function WhatItDoes() {
   return (
-    <section aria-labelledby="does-h" className="py-16 sm:py-24">
+    <section aria-labelledby="does-h" className="py-16 sm:py-24 relative isolate">
+      <SectionArt variant="b" />
       <div className={wrap}>
         <RevealWords id="does-h" className={`${h2} max-w-3xl`} parts={["It reads the term sheet", { text: "so you can decide.", className: gold }]} />
         <ul className="mt-12 grid gap-4 md:grid-cols-3">
@@ -96,7 +99,8 @@ const STEPS = [
 
 export function ThreeSteps() {
   return (
-    <section aria-labelledby="steps-h" className="scroll-mt-16 py-16 sm:py-24">
+    <section aria-labelledby="steps-h" className="scroll-mt-16 py-16 sm:py-24 relative isolate">
+      <SectionArt variant="c" band="band-sage" />
       <div className={wrap}>
         <RevealWords id="steps-h" className={`${h2} max-w-3xl`} parts={["Three steps,", { text: "two of them yours.", className: gold }]} />
         <ol className="mt-12 grid gap-5 md:grid-cols-3">
@@ -129,7 +133,8 @@ const WHO = [
 
 export function WhoFor() {
   return (
-    <section aria-labelledby="who-h" className="py-16 sm:py-24">
+    <section aria-labelledby="who-h" className="py-16 sm:py-24 relative isolate">
+      <SectionArt variant="b" />
       <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]`}>
         <RevealWords id="who-h" className={h2} parts={["For founders who", { text: "sign once.", className: gold }]} />
         <ul className="grid gap-4 sm:grid-cols-2">
@@ -160,7 +165,8 @@ const TERMS = [
 
 export function WhatItFinds() {
   return (
-    <section aria-labelledby="finds-h" className="scroll-mt-16 py-16 sm:py-24">
+    <section aria-labelledby="finds-h" className="scroll-mt-16 py-16 sm:py-24 relative isolate">
+      <SectionArt variant="a" band="band-sky" />
       <div className={wrap}>
         <RevealWords id="finds-h" className={`${h2} max-w-3xl`} parts={["The six terms that", { text: "move your money.", className: gold }]} />
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -189,7 +195,8 @@ const GET = [
 
 export function WhatYouGet() {
   return (
-    <section aria-labelledby="get-h" className="scroll-mt-16 py-16 sm:py-24">
+    <section aria-labelledby="get-h" className="scroll-mt-16 py-16 sm:py-24 relative isolate">
+      <SectionArt variant="c" band="band-gold" />
       <div className={wrap}>
         <RevealWords id="get-h" className={`${h2} max-w-3xl`} parts={["What you", { text: "walk away with.", className: gold }]} />
         <ul className="mt-12 grid gap-4 md:grid-cols-3">
@@ -219,7 +226,8 @@ const QUOTES = [
 /** Real clauses from our invented sample term sheets. No people, no reviews. */
 export function SampleClauses() {
   return (
-    <section aria-labelledby="samples-h" className="scroll-mt-16 py-16 sm:py-24">
+    <section aria-labelledby="samples-h" className="relative isolate scroll-mt-16 py-16 sm:py-24">
+      <SectionArt variant="c" band="band-sky" />
       <div className={wrap}>
         <RevealWords id="samples-h" className={`${h2} max-w-3xl`} parts={["The clause that", { text: "costs you.", className: gold }]} />
         <Reveal delay={150}><p className="mt-4 max-w-xl text-base text-ink-2">Three lines from our sample term sheets. Offer Lens finds each one, quotes it, and tells you what it does.</p></Reveal>
@@ -228,7 +236,7 @@ export function SampleClauses() {
             <li key={q.sample}>
               <Reveal delay={i * 100} className="h-full">
                 <figure className="land-card flex h-full flex-col p-7">
-                  <blockquote className="font-serif text-[26px] leading-[1.2] tracking-[-0.01em] text-ink">
+                  <blockquote className="font-serif text-[24px] leading-[1.25] tracking-[-0.005em] text-ink">
                     &ldquo;{q.pre}<span className="underline decoration-gold decoration-[3px] underline-offset-[6px]">{q.risky}</span>{q.post}&rdquo;
                   </blockquote>
                   <p className="mt-4 flex-1 text-[15px] leading-relaxed text-ink-2">{q.note}</p>
@@ -254,7 +262,8 @@ const SAFE = [
 
 export function TrustSafety() {
   return (
-    <section aria-labelledby="safe-h" className="py-16 sm:py-24">
+    <section aria-labelledby="safe-h" className="py-16 sm:py-24 relative isolate">
+      <SectionArt variant="b" band="band-sage" />
       <div className={wrap}>
         <RevealWords id="safe-h" className={`${h2} max-w-3xl`} parts={["You stay in", { text: "charge.", className: gold }]} />
         <ul className="mt-12 grid gap-4 md:grid-cols-3">
@@ -286,7 +295,7 @@ export function FreeCard() {
             <div aria-hidden className="glow-breathe pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full opacity-40" style={{ background: "radial-gradient(closest-side, var(--gold), transparent)" }} />
             <div className="relative grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center">
               <div>
-                <h2 id="free-h" className="font-serif text-[40px] leading-[1.02] tracking-[-0.02em] sm:text-[56px]">
+                <h2 id="free-h" className="font-serif text-[36px] font-normal leading-[1.1] tracking-[-0.01em] sm:text-[50px]">
                   Free for <span className="gold-text-light">founders.</span>
                 </h2>
                 <p className="mt-4 max-w-sm text-base leading-relaxed text-canvas/80">It runs on free AI tiers, so it costs you nothing. It can be slow when many people use it.</p>
@@ -319,7 +328,8 @@ const FAQS: FaqItem[] = [
 
 export function FaqSection() {
   return (
-    <section aria-labelledby="faq-h" className="scroll-mt-16 py-16 sm:py-24">
+    <section aria-labelledby="faq-h" className="scroll-mt-16 py-16 sm:py-24 relative isolate">
+      <SectionArt variant="a" />
       <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]`}>
         <RevealWords id="faq-h" className={h2} parts={["Questions before you", { text: "start.", className: gold }]} />
         <Reveal><Faq items={FAQS} /></Reveal>
@@ -336,7 +346,7 @@ export function FinalCta() {
         <div className="gold-card relative mx-auto max-w-6xl overflow-hidden rounded-[32px] px-6 py-16 text-center sm:py-24">
           <LoopVideo name="cta-loop" poster={<CtaPoster />} className="!absolute inset-0" />
           <div className="relative">
-            <h2 id="cta-h" className="mx-auto max-w-2xl font-serif text-[40px] leading-[1.02] tracking-[-0.02em] text-ink sm:text-[60px]">
+            <h2 id="cta-h" className="mx-auto max-w-2xl font-serif text-[36px] font-normal leading-[1.1] tracking-[-0.01em] text-ink sm:text-[54px]">
               Bring your term sheet. <span className="block">See the real deal.</span>
             </h2>
             <p className="mx-auto mt-4 max-w-md text-base text-ink/80">Free. No sign-in. You approve every step.</p>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Instrument_Serif, Geist_Mono } from "next/font/google";
+import { Inter, Newsreader, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { SignInDialogProvider } from "@/components/auth/SignInDialog";
@@ -8,7 +8,7 @@ import { StorageBridge } from "@/components/auth/StorageBridge";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 
 const sans = Inter({ variable: "--font-sans-ui", subsets: ["latin"] });
-const serif = Instrument_Serif({ variable: "--font-serif-accent", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
+const serif = Newsreader({ variable: "--font-serif-accent", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
 const mono = Geist_Mono({ variable: "--font-mono-num", subsets: ["latin"] });
 
 export const metadata: Metadata = {
