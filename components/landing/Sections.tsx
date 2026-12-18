@@ -38,7 +38,7 @@ export function TrustStrip() {
 /** Hero proof: the live payout chart. */
 export function ProofBand() {
   return (
-    <section aria-labelledby="proof-h" className="py-16 sm:py-24">
+    <section aria-labelledby="proof-h" className="scroll-mt-16 py-16 sm:py-24">
       <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center`}>
         <div>
           <Eyebrow>The proof</Eyebrow>
@@ -96,7 +96,7 @@ const STEPS = [
 
 export function ThreeSteps() {
   return (
-    <section aria-labelledby="steps-h" className="py-16 sm:py-24">
+    <section aria-labelledby="steps-h" className="scroll-mt-16 py-16 sm:py-24">
       <div className={wrap}>
         <RevealWords id="steps-h" className={`${h2} max-w-3xl`} parts={["Three steps,", { text: "two of them yours.", className: gold }]} />
         <ol className="mt-12 grid gap-5 md:grid-cols-3">
@@ -160,7 +160,7 @@ const TERMS = [
 
 export function WhatItFinds() {
   return (
-    <section aria-labelledby="finds-h" className="py-16 sm:py-24">
+    <section aria-labelledby="finds-h" className="scroll-mt-16 py-16 sm:py-24">
       <div className={wrap}>
         <RevealWords id="finds-h" className={`${h2} max-w-3xl`} parts={["The six terms that", { text: "move your money.", className: gold }]} />
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -189,7 +189,7 @@ const GET = [
 
 export function WhatYouGet() {
   return (
-    <section aria-labelledby="get-h" className="py-16 sm:py-24">
+    <section aria-labelledby="get-h" className="scroll-mt-16 py-16 sm:py-24">
       <div className={wrap}>
         <RevealWords id="get-h" className={`${h2} max-w-3xl`} parts={["What you", { text: "walk away with.", className: gold }]} />
         <ul className="mt-12 grid gap-4 md:grid-cols-3">
@@ -201,6 +201,42 @@ export function WhatYouGet() {
                   <h3 className="mt-6 text-xl font-semibold tracking-[-0.01em] text-ink">{c.t}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{c.b}</p>
                 </div>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const QUOTES = [
+  { sample: "Northwind term sheet", pre: "…preferred holders participate with common stock on an as-converted basis, ", risky: "with no cap.", post: "", note: "Participation with no cap: the investor is paid twice, with no limit." },
+  { sample: "Ratchet term sheet", pre: "Anti-dilution protection: ", risky: "full ratchet.", post: "", note: "A lower later round resets the investor’s price all the way down. Founders pay for it." },
+  { sample: "Board and vetoes term sheet", pre: "", risky: "Charter changes and any sale of the Company require the Investor’s consent.", post: "", note: "A veto over a sale means the investor can block an exit you want." },
+];
+
+/** Real clauses from our invented sample term sheets. No people, no reviews. */
+export function SampleClauses() {
+  return (
+    <section aria-labelledby="samples-h" className="scroll-mt-16 py-16 sm:py-24">
+      <div className={wrap}>
+        <RevealWords id="samples-h" className={`${h2} max-w-3xl`} parts={["The clause that", { text: "costs you.", className: gold }]} />
+        <Reveal delay={150}><p className="mt-4 max-w-xl text-base text-ink-2">Three lines from our sample term sheets. Offer Lens finds each one, quotes it, and tells you what it does.</p></Reveal>
+        <ul className="mt-12 grid gap-4 md:grid-cols-3">
+          {QUOTES.map((q, i) => (
+            <li key={q.sample}>
+              <Reveal delay={i * 100} className="h-full">
+                <figure className="land-card flex h-full flex-col p-7">
+                  <blockquote className="font-serif text-[26px] leading-[1.2] tracking-[-0.01em] text-ink">
+                    &ldquo;{q.pre}<span className="underline decoration-gold decoration-[3px] underline-offset-[6px]">{q.risky}</span>{q.post}&rdquo;
+                  </blockquote>
+                  <p className="mt-4 flex-1 text-[15px] leading-relaxed text-ink-2">{q.note}</p>
+                  <figcaption className="mt-5 flex items-center gap-2 text-sm text-ink-3">
+                    <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-medium text-warn">Invented sample</span>
+                    {q.sample}
+                  </figcaption>
+                </figure>
               </Reveal>
             </li>
           ))}
@@ -283,7 +319,7 @@ const FAQS: FaqItem[] = [
 
 export function FaqSection() {
   return (
-    <section aria-labelledby="faq-h" className="py-16 sm:py-24">
+    <section aria-labelledby="faq-h" className="scroll-mt-16 py-16 sm:py-24">
       <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]`}>
         <RevealWords id="faq-h" className={h2} parts={["Questions before you", { text: "start.", className: gold }]} />
         <Reveal><Faq items={FAQS} /></Reveal>

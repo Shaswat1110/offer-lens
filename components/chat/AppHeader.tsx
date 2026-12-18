@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AccountMenuLink, pillBtn } from "@/components/auth/AccountMenuLink";
 import { GlassHeader } from "./GlassHeader";
+import { SiteNav } from "@/components/landing/SiteNav";
 
 /** Offer Lens mark: two offers (two circles) and the lens where they overlap, in navy and gold. */
 export function LogoMark({ className = "size-8" }: { className?: string }) {
@@ -30,11 +31,12 @@ export function Logo() {
 export function AppHeader({ children, overlay }: { children?: ReactNode; overlay?: boolean }) {
   return (
     <GlassHeader overlay={overlay}>
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-8">
+      <header className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-8">
         <Logo />
         <nav aria-label="Main" className="flex items-center gap-2 sm:gap-3">
           {children}
-          <Link href="/history" className={`${pillBtn} border-transparent text-ink-2 hover:bg-surface/70 hover:text-ink`}>
+          <SiteNav />
+          <Link href="/history" className={`max-md:hidden ${pillBtn} border-transparent text-ink-2 hover:bg-surface/70 hover:text-ink`}>
             History
           </Link>
           <AccountMenuLink />

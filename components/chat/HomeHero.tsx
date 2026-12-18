@@ -17,7 +17,7 @@ import { Button } from "./ui";
 import { useSmallTalk } from "./useSmallTalk";
 import { LoopVideo, VideoProvider } from "@/components/landing/LoopVideo";
 import { HeroPoster } from "@/components/landing/Posters";
-import { FaqSection, FinalCta, FreeCard, ProofBand, ThreeSteps, TrustSafety, TrustStrip, WhatItDoes, WhatItFinds, WhatYouGet, WhoFor } from "@/components/landing/Sections";
+import { FaqSection, FinalCta, FreeCard, ProofBand, SampleClauses, ThreeSteps, TrustSafety, TrustStrip, WhatItDoes, WhatItFinds, WhatYouGet, WhoFor } from "@/components/landing/Sections";
 import "./motion.css";
 
 const DEFAULT_FILE_QUESTION = "What should I know about this file for my fundraising?";
@@ -213,6 +213,7 @@ export function HomeHero({ videos = [] }: { videos?: readonly string[] }) {
         <WhoFor />
         <WhatItFinds />
         <WhatYouGet />
+        <SampleClauses />
         <TrustSafety />
         <FreeCard />
         <FaqSection />

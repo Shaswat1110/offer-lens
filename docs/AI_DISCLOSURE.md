@@ -8,6 +8,8 @@
 | Claude design skills (frontend-design, design-taste, animate, better-ui, 21st and design-references reading) | Anthropic and community plugins | Build tool: guidance for the look of the site. No image-generation tool was used: all art (contour lines, paper folds, grain) is hand-built SVG and CSS in `public/art` and `components/chat/PaperFolds.tsx`. Nothing runs at runtime | Build time only | n/a |
 | Supabase | Supabase | Optional sign-in and saved offers (no AI) | Free tier | n/a |
 
+Design notes: layout and motion patterns are inspired by lindy.ai. No assets or text were copied. Any AI-generated videos will be declared by the user.
+
 Libraries: Next.js, React, Tailwind CSS, Recharts, Zod, Vitest (all open source).
 The agent uses no paid model at runtime. This file is updated whenever a model or tool is added.
 
