@@ -11,9 +11,11 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean;
   /** Shown under the button and wired to aria-describedby when the button is disabled. */
   disabledReason?: string;
+  /** Hide the reason text visually (it stays in aria-describedby and the tooltip). */
+  reasonHidden?: boolean;
 };
 
-export function Button({ variant = "quiet", loading, disabledReason, disabled, className = "", children, ...rest }: ButtonProps) {
+export function Button({ variant = "quiet", loading, disabledReason, reasonHidden, disabled, className = "", children, ...rest }: ButtonProps) {
   const off = disabled || loading;
   const base = `inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,transform,box-shadow] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed ${focus}`;
   const look =
@@ -22,13 +24,13 @@ export function Button({ variant = "quiet", loading, disabledReason, disabled, c
       : "rounded-full px-2 py-0.5 max-md:min-h-11 max-md:px-2 text-sm text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-current disabled:text-ink-3 disabled:no-underline disabled:active:scale-100";
   const reasonId = disabledReason && off ? `${rest.id ?? "btn"}-reason` : undefined;
   return (
-    <span className="inline-flex flex-col items-start gap-1">
+    <span className="inline-flex flex-col items-start gap-1" title={reasonId ? disabledReason : undefined}>
       <button {...rest} disabled={off} aria-busy={loading || undefined} aria-describedby={reasonId} className={`${base} ${look} ${className}`}>
         {loading && <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />}
         {children}
       </button>
       {reasonId && !loading && (
-        <span id={reasonId} className="text-xs text-ink-3">
+        <span id={reasonId} className={reasonHidden ? "sr-only" : "text-xs text-ink-3"}>
           {disabledReason}
         </span>
       )}
