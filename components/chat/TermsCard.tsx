@@ -6,7 +6,9 @@ import type { FieldKey, FlowState } from "@/lib/flow/types";
 import type { FlowAction } from "./useFlow";
 import { CheckpointCard } from "@/components/ui/checkpoint-card";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Button, Tag, inputClass } from "./ui";
+import { Button, Tag, inputClass as baseInput } from "./ui";
+
+const inputClass = `${baseInput} ol-field`;
 
 const LOW = 0.7;
 
@@ -130,11 +132,11 @@ function FieldInput(props: { meta: FieldMeta; value: unknown; disabled: boolean;
           setEditing(true);
           setTimeout(() => document.getElementById(id)?.focus(), 0);
         }}
-        className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-transparent bg-soft/70 px-2.5 py-1.5 text-left transition-[background-color,border-color] hover:border-line-strong hover:bg-soft disabled:cursor-default disabled:hover:border-transparent focus-visible:outline-2 focus-visible:outline-accent"
+        className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl border border-transparent bg-soft/70 px-3 py-1.5 text-left transition-[background-color,border-color] duration-150 hover:border-line-strong hover:bg-soft disabled:cursor-default disabled:hover:border-transparent focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]"
       >
         <span className="truncate text-sm font-semibold text-ink">{shown || "not set"}</span>
         {!props.disabled && (
-          <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-3 transition-colors group-hover:text-accent-ink"><path d="M11 2.5 13.5 5 5.5 13l-3 .5.5-3z" /></svg>
+          <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-3 transition-colors group-hover:text-ink"><path d="M11 2.5 13.5 5 5.5 13l-3 .5.5-3z" /></svg>
         )}
       </button>
     );
@@ -176,6 +178,7 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
             </Button>
             {!check.ok && firstBad && (
               <Button
+                className="ol-ghost"
                 onClick={() => {
                   const el = document.getElementById(`f-${firstBad.key}`);
                   el?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -200,7 +203,7 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
           const unsure = f.value === null || f.confidence < LOW;
           const edited = JSON.stringify(value) !== JSON.stringify(f.value);
           return (
-            <li key={meta.key} className={`grid grid-cols-[minmax(0,1fr)] gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "-mx-2 rounded-md bg-warn-soft px-2" : ""}`}>
+            <li key={meta.key} className={`grid grid-cols-[minmax(0,1fr)] gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] ${unsure ? "ol-row-low -mx-3 px-3" : ""}`}>
               <div className="space-y-1">
                 <label htmlFor={`f-${meta.key}`} className="text-xs font-medium text-ink-2">
                   {meta.label}
@@ -212,7 +215,7 @@ export function TermsCard({ state, dispatch }: { state: FlowState; dispatch: (a:
                 </div>
                 {unsure && f.note && <p className="text-xs text-warn">{f.note}</p>}
               </div>
-              <blockquote className="border-l-2 border-line-strong pl-3 text-[13px] italic leading-5 text-ink-3">{f.quote ? <>&ldquo;{f.quote}&rdquo;</> : <span>No sentence found in the document.</span>}</blockquote>
+              <blockquote className="ol-quote text-[13px] leading-5 !text-ink-3">{f.quote ? <>&ldquo;{f.quote}&rdquo;</> : <span>No sentence found in the document.</span>}</blockquote>
             </li>
           );
         })}

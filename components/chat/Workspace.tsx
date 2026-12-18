@@ -15,11 +15,12 @@ import { AttachButton, FileChip, useFileDrop, useFileReader, type Picked } from 
 import { MessageBubble } from "./MessageBubble";
 import { PrioritiesCard } from "./PrioritiesCard";
 import { TermsCard } from "./TermsCard";
-import { Button, PageShell, Tag, QuietLink, PrimaryLink, inputClass } from "./ui";
+import { Button, PageShell, Tag, QuietLink, PrimaryLink } from "./ui";
 import { useFlow, type FlowAction } from "./useFlow";
 import { useSmallTalk } from "./useSmallTalk";
 import { usePrefs } from "./usePrefs";
 import "./motion.css";
+import "../../app/app-theme.css";
 
 const WORKING: Partial<Record<FlowStep, string>> = {
   extracting: "Reading the offer",
@@ -36,7 +37,7 @@ function StatusBar({ state }: { state: FlowState }) {
     body = (
       <>
         <span aria-hidden className="inline-flex gap-1">
-          <span className="ol-dot size-1.5 rounded-full bg-accent" />
+          <span className="ol-dot size-1.5 rounded-full bg-[var(--ol-gold,#C9A24A)]" />
           <span className="ol-dot size-1.5 rounded-full bg-accent" />
           <span className="ol-dot size-1.5 rounded-full bg-accent" />
         </span>
@@ -51,7 +52,7 @@ function StatusBar({ state }: { state: FlowState }) {
     body = <>That did not work. <QuietLink href="/">Try another offer</QuietLink></>;
   }
   return (
-    <div role="status" aria-live="polite" className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 text-xs text-ink-2">
+    <div role="status" aria-live="polite" className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 py-1 text-xs text-ink-2">
       {body}
       {state.extraction && <SaveOffersPrompt next={`/chat/${state.id}`} />}
     </div>
@@ -119,7 +120,7 @@ function Composer({ state, dispatch, talk, attachRef }: { state: FlowState; disp
   const canSend = !!text.trim() || !!pending;
   return (
     <form
-      className="border-t border-line px-4 py-3"
+      className="px-4 pb-3 pt-2 sm:px-6"
       onSubmit={(e) => {
         e.preventDefault();
         void send();
@@ -131,7 +132,7 @@ function Composer({ state, dispatch, talk, attachRef }: { state: FlowState; disp
           <FileChip file={pending} onRemove={() => setPending(null)} />
         </div>
       )}
-      <div className="flex items-end gap-2">
+      <div className="ol-composer">
         <AttachButton onFile={(f) => void pick(f)} busy={reader.busy} disabled={talk.busy} />
         <textarea
           id="chat-input"
@@ -145,9 +146,8 @@ function Composer({ state, dispatch, talk, attachRef }: { state: FlowState; disp
             }
           }}
           placeholder={`${pending ? "Ask about this file" : label}...`}
-          className={`${inputClass} resize-none`}
         />
-        <Button type="submit" variant={atInput ? "primary" : "quiet"} loading={talk.busy} disabled={!canSend} className={atInput ? "" : "border border-line-strong px-3"}>
+        <Button type="submit" variant={atInput ? "primary" : "quiet"} loading={talk.busy} disabled={!canSend} className={`ol-send ${atInput ? "" : "ol-ghost"}`}>
           Send
         </Button>
       </div>
@@ -197,7 +197,7 @@ export function Workspace({ id }: { id: string }) {
   const logCount = state.checkpoints.terms.edits.length + state.checkpoints.priorities.edits.length;
 
   return (
-    <PageShell className="h-dvh flex-none overflow-hidden" footer={false}>
+    <PageShell className="ol-app h-dvh flex-none overflow-hidden" footer={false}>
       <AppHeader>
         <button type="button" className={`${pillBtn} max-md:hidden border-transparent text-ink-2 hover:bg-surface/70 hover:text-ink`} onClick={() => showRight("log")}>
           Decision log
@@ -206,9 +206,9 @@ export function Workspace({ id }: { id: string }) {
       </AppHeader>
 
       <div role="tablist" aria-label="View" className="relative flex border-b border-line md:hidden">
-        <span aria-hidden className="absolute bottom-0 left-0 h-0.5 w-1/2 bg-accent transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: side === "results" ? "translateX(100%)" : "none" }} />
+        <span aria-hidden className="absolute bottom-0 left-0 h-0.5 w-1/2 bg-[var(--ol-gold,#C9A24A)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ transform: side === "results" ? "translateX(100%)" : "none" }} />
         {(["chat", "results"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={side === t} onClick={() => setSide(t)} className={`flex-1 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-accent ${side === t ? "text-ink" : "text-ink-3"}`}>
+          <button key={t} role="tab" aria-selected={side === t} onClick={() => setSide(t)} className={`flex-1 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)] ${side === t ? "text-ink" : "text-ink-3"}`}>
             {t === "chat" ? "Chat" : "Results"}
           </button>
         ))}
@@ -216,7 +216,7 @@ export function Workspace({ id }: { id: string }) {
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <section aria-label="Chat" {...drop.props} className={`relative min-h-0 flex-col md:flex md:border-r md:border-line ${side === "chat" ? "flex" : "hidden"}`}>
-          {drop.over && <div aria-hidden className="pointer-events-none absolute inset-2 z-10 grid place-items-center rounded-xl border-2 border-dashed border-accent bg-surface/90 text-sm font-medium text-accent-ink">Drop a file to attach it</div>}
+          {drop.over && <div aria-hidden className="pointer-events-none absolute inset-2 z-10 grid place-items-center rounded-3xl border-2 border-dashed border-[var(--ol-gold,#C9A24A)] bg-surface/90 text-sm font-medium text-ink">Drop a file to attach it</div>}
           <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
             <Disclaimer />
             {state.messages.map((m, i) => (
@@ -234,10 +234,10 @@ export function Workspace({ id }: { id: string }) {
           <StatusBar state={state} />
         </section>
 
-        <section aria-label="Results" className={`min-h-0 flex-col bg-surface md:flex ${side === "results" ? "flex" : "hidden"}`}>
+        <section aria-label="Results" className={`min-h-0 flex-col bg-surface/70 md:flex ${side === "results" ? "flex" : "hidden"}`}>
           <div role="tablist" aria-label="Results panel" className="flex gap-4 border-b border-line px-4 pt-2">
             {(state.done ? (["results", "brief", "log"] as const) : (["results", "log"] as const)).map((t) => (
-              <button key={t} role="tab" aria-selected={right === t} onClick={() => setRight(t)} className={`pb-3 pt-1 text-sm font-medium focus-visible:outline-2 focus-visible:outline-accent ${right === t ? "border-b-2 border-accent text-ink" : "text-ink-3"}`}>
+              <button key={t} role="tab" aria-selected={right === t} onClick={() => setRight(t)} className={`border-b-2 pb-3 pt-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)] ${right === t ? "border-[var(--ol-gold,#C9A24A)] text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>
                 {t === "results" ? "Results" : t === "brief" ? "Brief" : "Decision log"} {t === "log" && logCount > 0 && <Tag>{logCount}</Tag>}
               </button>
             ))}

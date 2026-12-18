@@ -1,0 +1,163 @@
+/*
+ * Offer Lens app-screen theme (chat workspace, history, compare, negotiate).
+ * Colours that already exist as tokens (ink, ink-2, line, surface, canvas, sage, warn) are read from the
+ * global tokens. Only new values live here, with fallbacks, so this file works before and after the token change.
+ * Imported only from the workspace, the results pages and the history page.
+ */
+:root {
+  --ol-navy: #0f1e2e;
+  --ol-navy-hover: #1a3149;
+  --ol-cream: #fcfaf5;
+  --ol-gold: #c9a24a;
+  --ol-gold-soft: #f6ecd0;
+  --ol-gold-ink: #7d5f17;
+  --ol-border: color-mix(in srgb, var(--line, #e6dfcf) 100%, transparent);
+  --ol-grid: color-mix(in srgb, var(--ink, #0f1e2e) 13%, transparent);
+  --ol-r-card: 24px;
+  --ol-shadow-card: 0 1px 2px rgb(15 30 46 / 0.04), 0 4px 12px rgb(15 30 46 / 0.05), 0 18px 40px -12px rgb(15 30 46 / 0.08);
+  --ol-shadow-lift: 0 2px 4px rgb(15 30 46 / 0.05), 0 10px 24px rgb(15 30 46 / 0.08), 0 28px 56px -16px rgb(15 30 46 / 0.14);
+  --ol-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Cards ---------- */
+.ol-card {
+  border: 1px solid var(--line, #e6dfcf);
+  border-radius: var(--ol-r-card);
+  background: var(--surface, var(--ol-cream));
+  box-shadow: var(--ol-shadow-card);
+}
+.ol-card-lift { transition: transform 180ms var(--ol-ease), box-shadow 180ms var(--ol-ease); }
+.ol-card-lift:hover { transform: translateY(-2px); box-shadow: var(--ol-shadow-lift); }
+
+/* ---------- Chat bubbles ---------- */
+.ol-bubble-ai {
+  border: 1px solid var(--line, #e6dfcf);
+  border-radius: 22px 22px 22px 8px;
+  background: var(--surface, var(--ol-cream));
+  box-shadow: var(--ol-shadow-card);
+  padding: 14px 18px;
+}
+.ol-bubble-me {
+  border-radius: 22px 22px 8px 22px;
+  background: var(--ol-navy);
+  color: var(--ol-cream);
+  padding: 10px 18px;
+  box-shadow: 0 6px 16px -6px rgb(15 30 46 / 0.35);
+}
+/* Calmer message entrance: 260ms fade and 8px slide. Reduced motion is switched off in motion.css. */
+.ol-app .ol-enter { animation-duration: 260ms; animation-timing-function: ease-out; }
+
+/* ---------- Buttons: pills ---------- */
+/* The one primary button. Also applies to every .btn-fx (the shared primary) inside an app screen. */
+.ol-primary,
+.ol-app .btn-fx {
+  border-radius: 999px;
+  background: var(--ol-navy);
+  color: var(--ol-cream);
+  box-shadow: 0 1px 2px rgb(15 30 46 / 0.2), 0 6px 14px -4px rgb(15 30 46 / 0.35);
+  transition: transform 160ms ease-out, box-shadow 180ms ease-out, background-color 160ms ease-out;
+}
+.ol-primary::after,
+.ol-app .btn-fx::after { display: none; }
+.ol-primary:not(:disabled):hover,
+.ol-app .btn-fx:not(:disabled):hover {
+  background: var(--ol-navy-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgb(15 30 46 / 0.2), 0 12px 22px -6px rgb(15 30 46 / 0.4);
+}
+.ol-primary:not(:disabled):active,
+.ol-app .btn-fx:not(:disabled):active {
+  background: var(--ol-navy);
+  transform: scale(0.98);
+  box-shadow: 0 1px 2px rgb(15 30 46 / 0.2);
+  transition-duration: 80ms;
+}
+.ol-primary:disabled,
+.ol-app .btn-fx:disabled {
+  background: var(--line, #e6dfcf);
+  color: var(--ink-3, #6b7480);
+  box-shadow: none;
+}
+/* Quiet secondary: outlined pill */
+.ol-ghost {
+  border: 1px solid var(--line-strong, #d8cfbb);
+  border-radius: 999px;
+  background: transparent;
+  padding: 6px 16px !important;
+  min-height: 36px;
+  text-decoration: none !important;
+  transition: transform 160ms ease-out, background-color 150ms, border-color 150ms;
+}
+.ol-ghost:not(:disabled):hover { background: color-mix(in srgb, var(--ink, #0f1e2e) 5%, transparent); border-color: var(--ink-3, #6b7480); transform: translateY(-1px); }
+.ol-ghost:not(:disabled):active { transform: scale(0.98); }
+.ol-ghost:disabled { opacity: 0.55; }
+@media (max-width: 767px) { .ol-ghost { min-height: 44px; } }
+
+/* ---------- Inputs ---------- */
+.ol-field {
+  border-radius: 14px !important;
+  border-color: var(--line-strong, #d8cfbb) !important;
+  background: var(--ol-cream) !important;
+}
+.ol-field:focus-visible { border-color: var(--ol-navy) !important; outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--ol-gold) 28%, transparent) !important; }
+.ol-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  border: 1px solid var(--line-strong, #d8cfbb);
+  border-radius: 28px;
+  background: var(--surface, var(--ol-cream));
+  padding: 6px 6px 6px 8px;
+  box-shadow: var(--ol-shadow-card);
+  transition: box-shadow 180ms ease-out, border-color 180ms ease-out;
+}
+.ol-composer:focus-within { border-color: var(--ol-navy); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ol-gold) 28%, transparent), var(--ol-shadow-card); }
+.ol-composer textarea {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  resize: none;
+  padding: 10px 6px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+  outline: none;
+}
+.ol-composer textarea::placeholder { color: var(--ink-3, #6b7480); }
+.ol-composer .ol-send { height: 40px; padding: 0 20px; }
+
+/* ---------- Checkpoint cards ---------- */
+.ol-checkpoint { border-radius: var(--ol-r-card); overflow: hidden; background: var(--surface, var(--ol-cream)); box-shadow: var(--ol-shadow-lift); border: 1px solid var(--line, #e6dfcf); }
+.ol-checkpoint[data-state="waiting"] { border-color: color-mix(in srgb, var(--ol-gold) 70%, var(--line, #e6dfcf)); }
+.ol-checkpoint[data-state="approved"] { border-color: color-mix(in srgb, var(--sage, #5c7650) 45%, var(--line, #e6dfcf)); }
+.ol-checkpoint-head { background: var(--ol-gold-soft); }
+.ol-checkpoint[data-state="approved"] .ol-checkpoint-head { background: var(--sage-soft, #e2eadb); }
+.ol-checkpoint-foot { background: color-mix(in srgb, var(--ink, #0f1e2e) 3%, transparent); }
+.ol-pause-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ol-gold); animation: ol-breathe 2.4s ease-in-out infinite; }
+@keyframes ol-breathe { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ol-gold) 55%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+
+/* ---------- Rows, quotes, tags ---------- */
+.ol-row-low { border-radius: 16px; background: var(--warn-soft, #fbeac6); box-shadow: inset 3px 0 0 var(--warn-line, #e8c986); }
+.ol-quote { border-left: 2px solid var(--ol-gold); padding-left: 12px; font-style: italic; color: var(--ink-2); }
+.ol-approved { background: var(--sage-soft, #e2eadb); color: var(--sage-ink, #3d5632); }
+
+/* ---------- Chart ---------- */
+.ol-chart { border-radius: 20px; background: var(--ol-cream); border: 1px solid var(--line, #e6dfcf); padding: 12px 8px 4px 4px; }
+.ol-chart .recharts-line-curve { stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Tables ---------- */
+.ol-table-wrap { border: 1px solid var(--line, #e6dfcf); border-radius: 18px; background: var(--surface, var(--ol-cream)); overflow: hidden; }
+.ol-table thead th { background: color-mix(in srgb, var(--ink, #0f1e2e) 4%, transparent); }
+.ol-table tbody tr { transition: background-color 150ms; }
+.ol-table tbody tr:hover { background: color-mix(in srgb, var(--ol-gold) 10%, transparent); }
+
+/* ---------- Dialog (sign-in) ---------- */
+.ol-dialog-card { border-radius: 28px; box-shadow: var(--ol-shadow-lift); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ol-pause-dot { animation: none; }
+  .ol-card-lift:hover, .ol-ghost:not(:disabled):hover,
+  .ol-primary:not(:disabled):hover, .ol-app .btn-fx:not(:disabled):hover { transform: none; }
+  .ol-primary, .ol-app .btn-fx, .ol-ghost, .ol-composer { transition: none; }
+}

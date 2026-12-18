@@ -25,10 +25,10 @@ type Props = {
 
 function LeverItem({ lever, exits, selectedExit, badge, badgeLabel }: { lever: Lever; exits: number[]; selectedExit: number; badge: string; badgeLabel: string }) {
   return (
-    <li className="rounded-lg border border-line p-3">
+    <li className="rounded-2xl border border-line bg-surface p-4 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--ol-shadow-card,0_6px_18px_rgb(0_0_0/0.08))] motion-reduce:transition-none motion-reduce:hover:transform-none">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">{lever.term}</p>
-        <span className={`rounded-full px-2 py-0.5 text-xs ${badge}`}>{badgeLabel}</span>
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badge}`}>{badgeLabel}</span>
       </div>
       <p className="mt-0.5 text-sm text-ink-2">{lever.change}</p>
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums" aria-label={`Founder gain from ${lever.term}`}>
@@ -65,7 +65,7 @@ export function Negotiation({ baseline, sensitivity, walkAway, exits, selectedEx
               inputMode="decimal"
               min={0}
               step="0.5"
-              className="h-11 w-36 rounded-lg border border-line-strong bg-transparent px-3 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="ol-field h-11 w-36 rounded-full border border-line-strong bg-transparent px-4 tabular-nums"
               value={target === null ? "" : target / 1e6}
               onChange={(e) => onTargetChange(e.target.value === "" ? null : Math.max(0, Number(e.target.value)) * 1e6)}
               placeholder="e.g. 45"
@@ -74,7 +74,7 @@ export function Negotiation({ baseline, sensitivity, walkAway, exits, selectedEx
           <label className="text-sm">
             <span className="mb-1 block text-ink-2">At a sale price of</span>
             <select
-              className="h-11 rounded-lg border border-line-strong bg-transparent px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="ol-field h-11 rounded-full border border-line-strong bg-transparent px-4"
               value={selectedExit}
               onChange={(e) => onSelectExit(Number(e.target.value))}
             >
