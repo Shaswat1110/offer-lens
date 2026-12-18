@@ -4,7 +4,9 @@ import { formatMoney } from "@/lib/flow/fields";
 import type { Ask, FlowState, PriorityKey } from "@/lib/flow/types";
 import type { FlowAction } from "./useFlow";
 import { CheckpointCard } from "@/components/ui/checkpoint-card";
-import { Button, Tag, inputClass } from "./ui";
+import { Button, Tag, inputClass as baseInput } from "./ui";
+
+const inputClass = `${baseInput} ol-field`;
 
 const LABEL: Record<PriorityKey, { name: string; hint: string }> = {
   control: { name: "Control", hint: "Board seats, veto rights, who decides" },
@@ -15,7 +17,7 @@ const TONE = { "must-have": "warn", "nice-to-have": "info", "can-give-up": "neut
 
 function ArrowBtn({ dir, disabled, onClick, label }: { dir: "up" | "down"; disabled: boolean; onClick: () => void; label: string }) {
   return (
-    <button type="button" disabled={disabled} onClick={onClick} aria-label={label} className="grid size-8 place-items-center max-md:size-11 rounded-lg border border-line-strong bg-surface text-ink-2 shadow-card transition-[background-color,transform,opacity] hover:bg-soft hover:text-ink active:scale-90 disabled:opacity-30 disabled:shadow-none disabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+    <button type="button" disabled={disabled} onClick={onClick} aria-label={label} className="grid size-8 place-items-center max-md:size-11 rounded-full border border-line-strong bg-surface text-ink-2 transition-[background-color,transform,opacity] duration-150 hover:bg-soft hover:text-ink active:scale-90 disabled:opacity-30 disabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]">
       <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{dir === "up" ? <path d="M8 13V3m0 0L4 7m4-4 4 4" /> : <path d="M8 3v10m0 0 4-4m-4 4L4 9" />}</svg>
     </button>
   );
@@ -41,17 +43,17 @@ function AskRow({ ask, waiting, dispatch }: { ask: Ask; waiting: boolean; dispat
               setEditing(false);
             } else if (e.key === "Escape") setEditing(false);
           }} />
-          <Button onClick={() => (dispatch({ type: "EDIT_ASK", id: ask.id, text }), setEditing(false))}>Save</Button>
+          <Button className="ol-ghost" onClick={() => (dispatch({ type: "EDIT_ASK", id: ask.id, text }), setEditing(false))}>Save</Button>
         </div>
       ) : (
         <p className="text-sm text-ink-2">{ask.text}</p>
       )}
       {mid !== undefined && ask.founderGainAtExit[mid] > 0 && <p className="text-xs text-ink-3">You would receive about {formatMoney(ask.founderGainAtExit[mid])} more if the company sells for {formatMoney(mid)}.</p>}
       {waiting && !editing && (
-        <div className="flex gap-4">
-          <Button onClick={() => dispatch({ type: "SET_ASK_STATUS", id: ask.id, status: "accepted" })} aria-label={`Accept ask: ${ask.term}`}>Accept</Button>
-          <Button onClick={() => { setText(ask.text); setEditing(true); }} aria-label={`Edit ask: ${ask.term}`}>Edit</Button>
-          <Button onClick={() => dispatch({ type: "SET_ASK_STATUS", id: ask.id, status: "dropped" })} aria-label={`Drop ask: ${ask.term}`}>Drop</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button className="ol-ghost" onClick={() => dispatch({ type: "SET_ASK_STATUS", id: ask.id, status: "accepted" })} aria-label={`Accept ask: ${ask.term}`}>Accept</Button>
+          <Button className="ol-ghost" onClick={() => { setText(ask.text); setEditing(true); }} aria-label={`Edit ask: ${ask.term}`}>Edit</Button>
+          <Button className="ol-ghost" onClick={() => dispatch({ type: "SET_ASK_STATUS", id: ask.id, status: "dropped" })} aria-label={`Drop ask: ${ask.term}`}>Drop</Button>
         </div>
       )}
     </li>
@@ -77,7 +79,7 @@ export function PrioritiesCard({ state, dispatch }: { state: FlowState; dispatch
         waiting ? (
           <>
             <span>
-              {undecided > 0 && <Button onClick={() => state.asks.filter((a) => a.status === "suggested").forEach((a) => dispatch({ type: "SET_ASK_STATUS", id: a.id, status: "accepted" }))}>Accept all {undecided} remaining</Button>}
+              {undecided > 0 && <Button className="ol-ghost" onClick={() => state.asks.filter((a) => a.status === "suggested").forEach((a) => dispatch({ type: "SET_ASK_STATUS", id: a.id, status: "accepted" }))}>Accept all {undecided} remaining</Button>}
             </span>
             <Button
               id="approve-priorities"
@@ -97,7 +99,7 @@ export function PrioritiesCard({ state, dispatch }: { state: FlowState; dispatch
           <p className="mb-2 text-xs font-medium text-ink-2">What matters most? Top is most important.</p>
           <ol className="space-y-1.5">
             {order.map((k, i) => (
-              <li key={k} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-soft/60 px-3 py-2">
+              <li key={k} className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-soft/60 px-4 py-2.5">
                 <span className="text-sm">
                   <span className="mr-2 font-semibold text-ink-3">{i + 1}</span>
                   <span className="font-medium text-ink">{LABEL[k].name}</span>

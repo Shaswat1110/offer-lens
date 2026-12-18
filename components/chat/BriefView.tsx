@@ -33,13 +33,13 @@ export function BriefView({ state }: { state: FlowState }) {
     <article className="ol-enter space-y-7">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold tracking-[-0.02em] text-ink">Your offer brief</h2>
+          <h2 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink">Your offer brief</h2>
           <p className="mt-1 text-sm text-ink-3">Built from the terms you approved. Decision support, not legal advice.</p>
         </div>
         <button
           type="button"
           onClick={() => downloadBrief(state)}
-          className="inline-flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink shadow-card transition-[background-color,transform] hover:bg-soft active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="ol-ghost inline-flex h-10 items-center gap-2 bg-surface px-4 text-sm font-medium text-ink transition-[background-color,transform] hover:bg-soft active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]"
         >
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M8 2v8m0 0L5 7m3 3 3-3M3 13h10" /></svg>
           Download (optional)
@@ -47,7 +47,7 @@ export function BriefView({ state }: { state: FlowState }) {
       </header>
 
       <Section title="Approved terms">
-        <dl className="divide-y divide-line rounded-xl border border-line bg-surface">
+        <dl className="ol-card divide-y divide-line !rounded-[20px]">
           {FIELD_META.map((m) => {
             const v = terms ? terms[m.key] : state.draft[m.key];
             const q = state.extraction?.fields[m.key]?.quote;
@@ -56,7 +56,7 @@ export function BriefView({ state }: { state: FlowState }) {
                 <dt className="text-sm text-ink-2">{m.label}</dt>
                 <dd>
                   <span className="text-sm font-semibold text-ink">{formatField(m.kind, v) || "not set"}</span>
-                  {q && <p className="mt-1 border-l-2 border-line-strong pl-2.5 text-xs italic leading-5 text-ink-3">&ldquo;{q}&rdquo;</p>}
+                  {q && <p className="ol-quote mt-1 text-xs leading-5 !text-ink-3">&ldquo;{q}&rdquo;</p>}
                 </dd>
               </div>
             );
@@ -68,7 +68,7 @@ export function BriefView({ state }: { state: FlowState }) {
         <Section title="What you receive at each sale price">
           <ul className="space-y-2 sm:hidden">
             {state.payout.rows.map((r) => (
-              <li key={r.exit} className="rounded-xl border border-line bg-surface p-3">
+              <li key={r.exit} className="ol-card !rounded-2xl p-3.5">
                 <p className="text-sm font-semibold text-ink">Sale at {formatMoney(r.exit)}</p>
                 <dl className="mt-1.5 grid grid-cols-3 gap-2 text-xs">
                   <div><dt className="text-ink-3">You get</dt><dd className="text-sm font-semibold text-ink">{formatMoney(r.founderPayout)}</dd></div>
@@ -78,8 +78,8 @@ export function BriefView({ state }: { state: FlowState }) {
               </li>
             ))}
           </ul>
-          <div className="hidden overflow-x-auto rounded-xl border border-line bg-surface sm:block">
-            <table className="w-full min-w-[420px] text-sm">
+          <div className="ol-table-wrap hidden overflow-x-auto sm:block">
+            <table className="ol-table w-full min-w-[420px] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs text-ink-3">
                   <th scope="col" className="px-4 py-2 font-medium">Sale price</th>
@@ -108,7 +108,7 @@ export function BriefView({ state }: { state: FlowState }) {
         {asks.length ? (
           <ul className="space-y-2">
             {asks.map((a) => (
-              <li key={a.id} className="rounded-xl border border-line bg-surface p-3.5">
+              <li key={a.id} className="ol-card !rounded-2xl p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium text-ink">{a.term}</span>
                   <Tag tone={TONE[a.verdict]}>{a.verdict}</Tag>

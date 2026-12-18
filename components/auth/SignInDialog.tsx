@@ -57,9 +57,9 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
   }
 
   const primary =
-    "btn-fx flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent text-[15px] font-medium text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.98] active:bg-accent-press disabled:bg-line disabled:text-ink-3 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--ol-navy,#0F1E2E)] text-[15px] font-medium text-[var(--ol-cream,#FCFAF5)] shadow-[0_1px_2px_rgb(15_30_46/0.2),0_6px_14px_-4px_rgb(15_30_46/0.35)] transition-[background-color,transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:bg-[var(--ol-navy-hover,#1A3149)] active:scale-[0.98] disabled:translate-y-0 disabled:bg-line disabled:text-ink-3 disabled:shadow-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]";
   const field =
-    "h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-3 transition-shadow focus-visible:border-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/15";
+    "h-12 w-full rounded-full border border-line-strong bg-surface px-5 text-[15px] text-ink placeholder:text-ink-3 transition-shadow focus-visible:border-[var(--ol-navy,#0F1E2E)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ol-gold,#C9A24A)]/30";
   const spinner = <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />;
 
   return (
@@ -71,16 +71,16 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
         if (e.target === dialogRef.current) close();
       }}
     >
-      <div className="sheet-card relative overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-float">
-        <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-40 rounded-full opacity-60" style={{ background: "radial-gradient(closest-side, #f3c9b1, transparent)" }} />
-        <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 grid size-8 place-items-center rounded-lg text-ink-3 transition-colors hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">
+      <div className="sheet-card relative overflow-hidden rounded-[28px] border border-line bg-surface p-7 shadow-[0_2px_4px_rgb(15_30_46/0.05),0_10px_24px_rgb(15_30_46/0.08),0_28px_56px_-16px_rgb(15_30_46/0.2)]">
+        <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-40 rounded-full opacity-60" style={{ background: "radial-gradient(closest-side, var(--ol-gold-soft, #F6ECD0), transparent)" }} />
+        <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 grid size-9 place-items-center rounded-full text-ink-3 transition-colors hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </button>
 
         {step === "start" ? (
           <>
-            <h2 id="signin-title" className="relative text-xl font-semibold tracking-[-0.02em] text-ink">
-              Keep your offers <span className="font-serif font-normal italic text-accent-ink">safe.</span>
+            <h2 id="signin-title" className="relative font-serif text-2xl font-normal tracking-[-0.02em] text-ink">
+              Keep your offers <span className="italic text-[var(--ol-gold-ink,#7D5F17)]">safe.</span>
             </h2>
             <p className="relative mt-1.5 text-sm leading-relaxed text-ink-2">Optional. Your work is not lost if you skip it.</p>
             <button
@@ -94,7 +94,7 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
                   setBusy(null);
                 }
               }}
-              className="relative mt-5 flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-line-strong bg-white text-[15px] font-medium text-ink shadow-card transition-[transform,box-shadow,background-color] duration-150 hover:bg-soft hover:shadow-float active:scale-[0.98] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="relative mt-5 flex h-12 w-full items-center justify-center gap-3 rounded-full border border-line-strong bg-white text-[15px] font-medium text-ink transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-soft hover:shadow-[0_8px_20px_-6px_rgb(15_30_46/0.18)] active:scale-[0.98] disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]"
             >
               <GoogleIcon />
               {busy === "google" ? "Opening Google..." : "Continue with Google"}
@@ -119,7 +119,7 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
           </>
         ) : (
           <>
-            <h2 id="signin-title" className="relative text-xl font-semibold tracking-[-0.02em] text-ink">Check your email</h2>
+            <h2 id="signin-title" className="relative font-serif text-2xl font-normal tracking-[-0.02em] text-ink">Check your email</h2>
             <p className="relative mt-1.5 text-sm leading-relaxed text-ink-2">We sent a 6-digit code to <strong className="font-semibold text-ink">{email}</strong>.</p>
             <form
               className="relative mt-5 space-y-2.5"
@@ -161,7 +161,7 @@ function SignInSheet({ dialogRef, next }: { dialogRef: React.RefObject<HTMLDialo
         <button
           type="button"
           onClick={close}
-          className="relative mt-1 flex h-10 w-full items-center justify-center rounded-lg border border-line text-sm font-medium text-ink-2 transition-[background-color,transform] hover:bg-soft hover:text-ink active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="relative mt-1 flex h-11 w-full items-center justify-center rounded-full border border-line text-sm font-medium text-ink-2 transition-[background-color,transform] hover:bg-soft hover:text-ink active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ol-navy,#0F1E2E)]"
         >
           Maybe later
         </button>
